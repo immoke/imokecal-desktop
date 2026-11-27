@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { Calendar, CalendarAccount } from '../src/shared/event-model'
+import { CHINA_CALENDAR_URL } from '../src/shared/holiday-calendars'
 import {
   canRemoveLocalCalendar,
   classifyConnectError,
@@ -60,19 +61,21 @@ describe('groupCalendars', () => {
     ])
   })
 
-  it('gives calendars subscribed to by link a group of their own, before holidays', () => {
+  it('groups the built-in China feed with holidays and other links under subscriptions', () => {
     const groups = groupCalendars(
       [local],
       [
-        cal('Ngày lễ Việt Nam', LOCAL_ACCOUNT_ID, { isReadOnly: true, holidayType: 'vietnam' }),
-        cal('Fixtures', LOCAL_ACCOUNT_ID, { isReadOnly: true, subscriptionUrl: 'https://example.com/f.ics' }),
+        cal('Vietnam', LOCAL_ACCOUNT_ID, { isReadOnly: true, holidayType: 'vietnam' }),
+        cal('International', LOCAL_ACCOUNT_ID, { isReadOnly: true, holidayType: 'international' }),
+        cal('China', LOCAL_ACCOUNT_ID, { isReadOnly: true, name: 'Renamed feed', subscriptionUrl: CHINA_CALENDAR_URL }),
+        cal('Custom feed', LOCAL_ACCOUNT_ID, { isReadOnly: true, name: '中国日历', subscriptionUrl: 'https://example.com/f.ics' }),
         cal('Notes', LOCAL_ACCOUNT_ID)
       ]
     )
-    expect(groups.map((g) => [g.key, g.kind, g.calendars.map((c) => c.name)])).toEqual([
+    expect(groups.map((g) => [g.key, g.kind, g.calendars.map((c) => c.id).sort()])).toEqual([
       [LOCAL_ACCOUNT_ID, 'local', ['Notes']],
-      ['subscriptions', 'subscription', ['Fixtures']],
-      ['holidays', 'holidays', ['Ngày lễ Việt Nam']]
+      ['subscriptions', 'subscription', ['Custom feed']],
+      ['holidays', 'holidays', ['China', 'International', 'Vietnam']]
     ])
   })
 

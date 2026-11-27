@@ -1,5 +1,6 @@
 import type { Calendar, CalendarAccount } from '@shared/event-model'
 import { compareAccountsForSidebar, compareCalendarsForSidebar } from '@shared/calendar-order'
+import { CHINA_CALENDAR_URL } from '@shared/holiday-calendars'
 
 /**
  * How accounts and calendars are presented: grouped the way OneCalendar does it,
@@ -23,9 +24,9 @@ export interface CalendarGroup {
 /** The account seeded for calendars that live only on this computer. */
 export const LOCAL_ACCOUNT_ID = 'account-local-primary'
 
-/** Holiday subscriptions carry their type; a calendar merely named like one is not one. */
+/** Built-in holidays are identified by their type or their built-in feed URL. */
 function isHolidayCalendar(cal: Calendar): boolean {
-  return Boolean(cal.holidayType)
+  return Boolean(cal.holidayType) || cal.subscriptionUrl === CHINA_CALENDAR_URL
 }
 
 export function providerKind(account: CalendarAccount): ProviderKind {
