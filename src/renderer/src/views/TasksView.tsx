@@ -103,7 +103,8 @@ export default function TasksView({ workspace, dueOn, clearDate, onAddServer }: 
               onSave={() => changeTask(editor.task, 'delete')} onClose={() => setEditor(null)} />}
             <ContextMenu at={menu} onClose={() => setMenu(null)} entries={menu ? [
               { label: t('tasks.editTask'), icon: <Pencil className="h-3.5 w-3.5" />,
-                disabled: menu.task.readOnly || workspace.busy, onSelect: () => setEditor({ mode: 'edit', task: menu.task }) },
+                disabled: workspace.busy || (menu.task.readOnly && !menu.task.canEditSeries),
+                onSelect: () => setEditor({ mode: 'edit', task: menu.task }) },
               { label: t('tasks.deleteTask'), icon: <Trash2 className="h-3.5 w-3.5" />, danger: true,
                 disabled: menu.task.readOnly || workspace.busy, onSelect: () => setEditor({ mode: 'delete', task: menu.task }) }
             ] : []} />
@@ -124,7 +125,8 @@ export default function TasksView({ workspace, dueOn, clearDate, onAddServer }: 
                   ].filter(Boolean).join(' ') : ''
                   return (
                     <li key={task.id} className="flex min-h-12 items-center gap-3 rounded-md px-2.5 py-2 hover:bg-hover"
-                      title={task.readOnly ? t('tasks.readOnly') : undefined} onDoubleClick={() => void toggle(task)}>
+                      title={task.canEditSeries ? t('tasks.seriesTextOnly') : task.readOnly ? t('tasks.readOnly') : undefined}
+                      onDoubleClick={() => void toggle(task)}>
                         <button type="button" role="checkbox" aria-label={title} aria-checked={task.completed}
                           className="gc-icon-btn h-7 w-7 shrink-0" disabled={workspace.busy || task.readOnly}
                           onClick={(event) => { if (event.detail < 2) void toggle(task) }}

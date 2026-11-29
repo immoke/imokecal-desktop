@@ -28,8 +28,17 @@ const initial = [
   'STATUS:NEEDS-ACTION', 'PERCENT-COMPLETE:0', 'PERCENT_COMPLETE:0',
   'END:VTODO', 'END:VCALENDAR', ''
 ].join('\r\n')
-const recurring = initial.replace('UID:test-task', 'UID:weekly-task')
-  .replace('SUMMARY:Existing NAS task', 'SUMMARY:Weekly task\r\nDTSTART;VALUE=DATE:20220831\r\nRRULE:FREQ=WEEKLY')
+const recurring = [
+  'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//xrncal//Local fixture//EN',
+  'BEGIN:VTODO', 'UID:weekly-task', 'DTSTAMP:20261129T000000Z',
+  'SUMMARY:Weekly task', 'DTSTART;VALUE=DATE:20270113', 'DUE;VALUE=DATE:20270114',
+  'RRULE:FREQ=WEEKLY', 'STATUS:NEEDS-ACTION', 'X-NAS-TEST:value',
+  'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER;VALUE=DATE-TIME:20270114T010000Z',
+  'DESCRIPTION:Keep this alarm', 'END:VALARM', 'END:VTODO',
+  'BEGIN:VTODO', 'UID:weekly-task', 'DTSTAMP:20261129T000000Z',
+  'RECURRENCE-ID;VALUE=DATE:20270120', 'DTSTART;VALUE=DATE:20270120', 'DUE;VALUE=DATE:20270122',
+  'SUMMARY:Moved occurrence', 'END:VTODO', 'END:VCALENDAR', ''
+].join('\r\n')
 
 function xml(response: ServerResponse, body = '') {
   response.writeHead(207, { 'Content-Type': 'application/xml; charset=utf-8' })
@@ -67,6 +76,8 @@ test('reads an existing task and confirms complete and reopen through CalDAV', a
   let ics = initial
   let revision = 1
   let writes = 0
+  let seriesIcs = recurring
+  let seriesRevision = 1
   let taskRequests = 0
   let otherTaskRequests = 0
   let wrongWorkspaceRequests = 0
@@ -193,7 +204,8 @@ test('reads an existing task and confirms complete and reopen through CalDAV', a
         }
         const added = Array.from(newTasks).filter(([name]) => name.startsWith(path))
           .map(([name, data]) => resource(name, data.etag, data.body)).join('')
-        xml(response, (path === list ? resource(href, etag, ics) + resource(recurringHref, '"recurring"', recurring) : '') + added)
+        xml(response, (path === list
+          ? resource(href, etag, ics) + resource(recurringHref, `"recurring-${seriesRevision}"`, seriesIcs) : '') + added)
       } else {
         if (body.includes('name="VEVENT"')) wrongWorkspaceRequests++
         xml(response)
@@ -260,6 +272,17 @@ test('reads an existing task and confirms complete and reopen through CalDAV', a
       response.end(ics)
       return
     }
+    if (path === recurringHref) {
+      const seriesTag = `"recurring-${seriesRevision}"`
+      if (request.method === 'GET') {
+        response.writeHead(200, { 'Content-Type': 'text/calendar; charset=utf-8', ETag: seriesTag })
+        response.end(seriesIcs)
+      } else if (request.method === 'PUT' && request.headers['if-match'] === seriesTag) {
+        seriesIcs = body
+        response.writeHead(204, { ETag: `"recurring-${++seriesRevision}"` }).end()
+      } else response.writeHead(412).end()
+      return
+    }
     if (request.method === 'PUT' && request.url === href) {
       if (request.headers['if-match'] !== etag) {
         response.writeHead(412).end()
@@ -307,6 +330,43 @@ test('reads an existing task and confirms complete and reopen through CalDAV', a
       await page.getByRole('button', { name: 'Expand sidebar' }).click()
       await expect(page.getByRole('button', { name: 'Inbox test', exact: true })).toBeVisible()
       await page.screenshot({ path: testInfo.outputPath('task-view.png') })
+
+      const recurringChanges = await page.evaluate(async () => {
+        const service = window.xrncal.tasks
+        const [server] = await service.servers()
+        const weekly = (await service.list(server.id)).flatMap((collection) => collection.tasks)
+          .find((task) => task.title === 'Weekly task')!
+        const update = { title: weekly.title, dueDate: weekly.dueDate, listId: weekly.listId }
+        return [
+          (await service.update(server.id, weekly.id, { ...update, dueDate: '2027-01-15' })).status,
+          (await service.update(server.id, weekly.id, { ...update, reminderMinutes: [0] })).status,
+          (await service.setCompleted(server.id, weekly.id, true)).status,
+          await service.delete(server.id, weekly.id)
+        ]
+      })
+      expect(recurringChanges).toEqual(['readOnly', 'readOnly', 'readOnly', 'readOnly'])
+      expect(seriesRevision).toBe(1)
+      await page.getByRole('button', { name: 'Sync now', exact: true }).click()
+      await page.getByRole('button', { name: 'Task options for Weekly task' }).click()
+      await expect(page.getByRole('menuitem', { name: 'Delete task', exact: true })).toBeDisabled()
+      await page.getByRole('menuitem', { name: 'Edit', exact: true }).click()
+      const seriesEditor = page.getByRole('dialog', { name: 'Edit', exact: true })
+      await expect(seriesEditor.getByLabel('Due date (optional)')).toHaveValue('2027-01-14')
+      await expect(seriesEditor.getByLabel('Due date (optional)')).toBeDisabled()
+      await expect(seriesEditor.getByRole('combobox', { name: 'Category', exact: true })).toBeDisabled()
+      await expect(seriesEditor.getByText(/reminders in the original app/)).toBeVisible()
+      await seriesEditor.getByLabel('Task name').fill('Edited weekly task')
+      await seriesEditor.getByLabel('Task description').fill('New series notes')
+      await seriesEditor.getByRole('button', { name: 'Save task' }).click()
+      await expect(seriesEditor).toHaveCount(0)
+      await expect(page.getByRole('checkbox', { name: 'Edited weekly task' })).toBeDisabled()
+      expect(seriesRevision).toBe(2)
+      const schedule = (ics: string) => ics.split(/\r?\n/).filter((line) =>
+        /^(UID:|DTSTART[;:]|DUE[;:]|RRULE:|RECURRENCE-ID[;:]|TRIGGER[;:]|ACTION:|X-NAS-TEST:)/.test(line))
+      expect(schedule(seriesIcs)).toEqual(schedule(recurring))
+      expect(seriesIcs).toContain('SUMMARY:Moved occurrence')
+      expect(seriesIcs).toContain('DESCRIPTION:Keep this alarm')
+      expect(seriesIcs).toContain('DESCRIPTION:New series notes')
 
       await task.click()
       await expect(task).toHaveCount(0)

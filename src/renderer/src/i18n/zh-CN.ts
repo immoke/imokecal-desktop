@@ -22,6 +22,7 @@ export const zhCN = {
     untitled: '未命名任务', overdue: '已逾期 · {{date}}',
     changed: '服务器上的任务已变化，请刷新清单后重试。',
     readOnly: '此任务仅可查看。',
+    seriesTextOnly: '重复任务可编辑系列标题和描述。请在原应用中查看或调整提醒。',
     unconfirmed: '服务器尚未确认新的任务状态，请刷新查看。'
   },
   appName: 'xrncal',

@@ -54,7 +54,8 @@ function listedTask(item: CalDavItem, id: string, listId: string, listReadOnly: 
       description: parsed.description,
       reminderMinutes: parsed.reminderMinutes,
       completed: parsed.completed,
-      readOnly: listReadOnly || parsed.readOnly
+      readOnly: listReadOnly || parsed.readOnly,
+      canEditSeries: !listReadOnly && parsed.canEditSeries
     },
     href: item.href,
     etag: item.etag,
@@ -185,6 +186,14 @@ export class CalDavTaskSession {
     const before = snapshot?.get(id)
     if (!snapshot || !before) return { status: 'changed' }
     const matches: TaskMatch = (task) => sameDetails(task, input)
+    if (before.task.canEditSeries) {
+      if (input.listId !== before.task.listId || input.dueDate !== before.task.dueDate ||
+        (input.dueTime !== undefined && (input.dueTime ?? undefined) !== before.task.dueTime) ||
+        input.reminderMinutes !== undefined) return { status: 'readOnly' }
+      return this.updateTask(accountId, adapter, home.origin, id, matches, (copy) => writeTaskDetails(copy, {
+        title: input.title, description: input.description, dueDate: copy.dueDate
+      }), true)
+    }
     if (input.listId === before.task.listId) {
       return this.updateTask(accountId, adapter, home.origin, id, matches, (copy) => writeTaskDetails(copy, input))
     }
@@ -264,25 +273,27 @@ export class CalDavTaskSession {
     return 'deleted'
   }
 
-  private async readEditableTask(accountId: string, adapter: CalDavAdapter, accountOrigin: string, id: string) {
+  private async readEditableTask(
+    accountId: string, adapter: CalDavAdapter, accountOrigin: string, id: string, editSeriesText = false
+  ) {
     const snapshot = this.snapshots.get(accountId)
     const before = snapshot?.get(id)
     if (!snapshot || !before || new URL(before.href).origin !== accountOrigin) return { status: 'changed' as const }
-    if (before.task.readOnly) return { status: 'readOnly' as const }
+    if (editSeriesText ? !before.task.canEditSeries : before.task.readOnly) return { status: 'readOnly' as const }
     const resource = await readTaskAt(adapter, before.href)
     if (!resource) return { status: 'missing' as const }
     const live = readTaskIcs(resource.ics)
     if (!live || live.uid !== before.uid) return { status: 'changed' as const }
-    if (live.readOnly) return { status: 'readOnly' as const }
+    if (editSeriesText ? !live.canEditSeries : live.readOnly) return { status: 'readOnly' as const }
     return { status: 'ready' as const, snapshot, before, live, resource }
   }
 
   private async updateTask(
     accountId: string, adapter: CalDavAdapter, accountOrigin: string, id: string,
     matches: TaskMatch,
-    serialize: (copy: TaskCopy) => string
+    serialize: (copy: TaskCopy) => string, editSeriesText = false
   ): Promise<TaskUpdateResult> {
-    const source = await this.readEditableTask(accountId, adapter, accountOrigin, id)
+    const source = await this.readEditableTask(accountId, adapter, accountOrigin, id, editSeriesText)
     if (source.status !== 'ready') return { status: source.status === 'missing' ? 'changed' : source.status }
     const { snapshot, before, live, resource } = source
     let confirmed = resource

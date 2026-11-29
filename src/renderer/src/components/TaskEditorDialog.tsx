@@ -39,8 +39,9 @@ export function TaskEditorDialog(props: TaskEditorDialogProps) {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const deleting = props.mode === 'delete'
+  const seriesTextOnly = props.mode === 'edit' && props.task.canEditSeries
   const heading = t(props.mode === 'create' ? 'tasks.createTask' : deleting ? 'tasks.deleteTask' : 'tasks.editTask')
-  const canSave = !submitting && (deleting || (title.trim() && (dueDate || reminders.length === 0) &&
+  const canSave = !submitting && (deleting || (title.trim() && (seriesTextOnly || dueDate || reminders.length === 0) &&
     props.lists.some((list) => list.id === listId)))
   const onClose = props.onClose
   const nextReminder = TIMED_REMINDER_PRESETS.find((minutes) => !reminders.includes(minutes))
@@ -64,7 +65,7 @@ export function TaskEditorDialog(props: TaskEditorDialogProps) {
         if (description !== (props.task.description ?? '')) details.description = description
         const previous = props.task.reminderMinutes ?? []
         const minutes = [...reminders].sort((a, b) => a - b)
-        if (previous.join() !== minutes.join()) details.reminderMinutes = minutes
+        if (!seriesTextOnly && previous.join() !== minutes.join()) details.reminderMinutes = minutes
         await props.onSave({ ...details, listId })
       } else await props.onSave({ requestId, listId, ...details, description, reminderMinutes: reminders })
     } catch (error) {
@@ -105,14 +106,14 @@ export function TaskEditorDialog(props: TaskEditorDialogProps) {
               <TaskField icon={Clock}>
                 <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-2">
                   <input type="date" className={fieldClass} aria-label={t('tasks.taskDueDate')} value={dueDate}
-                    disabled={submitting} onChange={(event) => changeDate(event.target.value)} />
+                    disabled={submitting || seriesTextOnly} onChange={(event) => changeDate(event.target.value)} />
                   <input type="time" className={fieldClass} aria-label={t('tasks.taskDueTime')} value={dueTime}
-                    disabled={submitting || !dueDate} onChange={(event) => setDueTime(event.target.value)} />
+                    disabled={submitting || seriesTextOnly || !dueDate} onChange={(event) => setDueTime(event.target.value)} />
                 </div>
               </TaskField>
               <TaskField icon={Inbox}>
                 <select className={fieldClass} aria-label={t('tasks.taskCategory')} value={listId}
-                  disabled={submitting} onChange={(event) => setListId(event.target.value)}>
+                  disabled={submitting || seriesTextOnly} onChange={(event) => setListId(event.target.value)}>
                   {props.lists.map((list) => <option key={list.id} value={list.id}>{list.name || t('tasks.inbox')}</option>)}
                 </select>
               </TaskField>
@@ -122,7 +123,7 @@ export function TaskEditorDialog(props: TaskEditorDialogProps) {
                   value={description} disabled={submitting} onChange={(event) => setDescription(event.target.value)} />
               </TaskField>
               <TaskField icon={Bell}>
-                <div className="grid gap-2">
+                {seriesTextOnly ? <p className="py-1.5 text-xs text-secondary">{t('tasks.seriesTextOnly')}</p> : <div className="grid gap-2">
                   {reminders.map((minutes, index) => (
                     <div key={minutes} className="flex items-center gap-2">
                       <select className={fieldClass} aria-label={`${t('reminders.label')} ${index + 1}`} value={minutes} disabled={submitting}
@@ -151,7 +152,7 @@ export function TaskEditorDialog(props: TaskEditorDialogProps) {
                     </button>
                     {!dueDate && <span className="text-xs text-muted">{t('tasks.reminderNeedsDue')}</span>}
                   </div>
-                </div>
+                </div>}
               </TaskField>
             </div>
           )}

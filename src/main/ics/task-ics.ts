@@ -32,6 +32,11 @@ export function readTaskIcs(ics: string) {
   const status = task.getFirstPropertyValue('status')
   const complete = task.getFirstPropertyValue('percent-complete') ?? task.getFirstPropertyValue('percent_complete')
   const due = readDeadline(task)
+  const recurring = tasks.length > 1 || ['rrule', 'rdate', 'exrule', 'exdate', 'recurrence-id'].some(
+    (property) => task.hasProperty(property)
+  )
+  const canEditSeries = recurring && status !== 'CANCELLED' && !task.hasProperty('recurrence-id') &&
+    tasks.every((item) => item === task || (item.hasProperty('recurrence-id') && item.getFirstPropertyValue('uid') === uid))
   return {
     calendar,
     task,
@@ -44,8 +49,8 @@ export function readTaskIcs(ics: string) {
       return minutes === undefined ? [] : [minutes]
     }))).sort((a, b) => a - b),
     completed: status === 'COMPLETED' || Number(complete) === 100 || task.hasProperty('completed'),
-    readOnly: status === 'CANCELLED' || tasks.length > 1 || task.hasProperty('rrule') ||
-      task.hasProperty('rdate') || task.hasProperty('recurrence-id')
+    readOnly: status === 'CANCELLED' || recurring,
+    canEditSeries
   }
 }
 

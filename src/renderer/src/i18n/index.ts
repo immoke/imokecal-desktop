@@ -30,6 +30,7 @@ export const resources = {
         untitled: 'Untitled task', overdue: 'Overdue · {{date}}',
         changed: 'This task changed on the server. Refresh the list and try again.',
         readOnly: 'This task can only be viewed.',
+        seriesTextOnly: 'You can edit the title and description of the series. View or change its reminders in the original app.',
         unconfirmed: 'The server has not confirmed the updated status. Refresh to check.'
       },
       common: {
@@ -746,6 +747,7 @@ export const resources = {
         untitled: 'Công việc chưa có tên', overdue: 'Quá hạn · {{date}}',
         changed: 'Công việc đã thay đổi trên máy chủ. Hãy làm mới rồi thử lại.',
         readOnly: 'Chỉ có thể xem công việc này.',
+        seriesTextOnly: 'Bạn có thể sửa tiêu đề và mô tả của chuỗi công việc. Xem hoặc đổi lời nhắc trong ứng dụng gốc.',
         unconfirmed: 'Máy chủ chưa xác nhận trạng thái mới. Hãy làm mới để kiểm tra.'
       },
       common: {

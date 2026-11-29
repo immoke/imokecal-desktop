@@ -4,6 +4,8 @@ export interface CalDavTask extends Omit<TaskDetails, 'dueTime'> {
   dueTime?: string
   completed: boolean
   readOnly: boolean
+  /** A recurring task whose master title and description can be edited. */
+  canEditSeries?: boolean
 }
 
 export const MAX_TASK_TITLE_LENGTH = 255
