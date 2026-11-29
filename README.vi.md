@@ -14,7 +14,7 @@ Xernnn là tác giả của [dự án xrncal gốc](https://github.com/Xernnn/xr
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.2.0.4-5865F2?style=flat-square" alt="Phiên bản 1.2.0.4">
+  <img src="https://img.shields.io/badge/version-1.2.0.5-5865F2?style=flat-square" alt="Phiên bản 1.2.0.5">
   <img src="https://img.shields.io/badge/Windows-10%2F11-1A73E8?style=flat-square" alt="Windows">
   <img src="https://img.shields.io/badge/Linux-AppImage-34C77B?style=flat-square" alt="Linux">
   <img src="https://img.shields.io/badge/Electron-44-47848F?style=flat-square" alt="Electron">
@@ -146,7 +146,7 @@ Giao diện và cách dùng của xrncal theo One Calendar (Code Spark), app kh�
 
 ## Cài đặt
 
-Phiên bản 1.2.0.4 có bộ cài Windows x64, gói ZIP Windows x64 chạy trực tiếp và AppImage Linux x64. [Tải xuống và xem ghi chú phát hành](https://github.com/immoke/xrncal-desktop/releases/tag/v1.2.0.4)
+Phiên bản 1.2.0.5 có bộ cài Windows x64, gói ZIP Windows x64 chạy trực tiếp và AppImage Linux x64. [Tải xuống và xem ghi chú phát hành](https://github.com/immoke/xrncal-desktop/releases/tag/v1.2.0.5)
 
 - **Windows 10/11.** Chạy `xrncal-Setup-<phiên bản>.exe`. Nếu SmartScreen cảnh báo bộ cài chưa được ký số, hãy kiểm tra nguồn tải trước khi chọn *More info → Run anyway*.
 - **Windows portable:** Giải nén toàn bộ `xrncal-<phiên bản>-windows-x64-portable.zip` vào thư mục có quyền ghi rồi chạy trực tiếp `xrncal.exe`. Giữ `portable.flag` và các tệp còn lại cạnh tệp EXE. Lần chạy đầu tạo `xrncal.sqlite` trong cùng thư mục.

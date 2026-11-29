@@ -14,7 +14,7 @@ and released it under the [MIT License](LICENSE).
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.2.0.4-5865F2?style=flat-square" alt="Version 1.2.0.4">
+  <img src="https://img.shields.io/badge/version-1.2.0.5-5865F2?style=flat-square" alt="Version 1.2.0.5">
   <img src="https://img.shields.io/badge/Windows-10%2F11-1A73E8?style=flat-square" alt="Windows">
   <img src="https://img.shields.io/badge/Linux-AppImage-34C77B?style=flat-square" alt="Linux">
   <img src="https://img.shields.io/badge/Electron-44-47848F?style=flat-square" alt="Electron">
@@ -146,7 +146,7 @@ The way xrncal looks and behaves follows One Calendar (Code Spark), which has no
 
 ## Install
 
-Version 1.2.0.4 provides a Windows x64 installer, a Windows x64 portable ZIP, and a Linux x64 AppImage. [Downloads and release notes](https://github.com/immoke/xrncal-desktop/releases/tag/v1.2.0.4)
+Version 1.2.0.5 provides a Windows x64 installer, a Windows x64 portable ZIP, and a Linux x64 AppImage. [Downloads and release notes](https://github.com/immoke/xrncal-desktop/releases/tag/v1.2.0.5)
 
 - **Windows 10/11:** Run `xrncal-Setup-<version>.exe`. If SmartScreen prompts for an unsigned installer, verify the download source before choosing *More info → Run anyway*.
 - **Windows portable:** Extract the entire `xrncal-<version>-windows-x64-portable.zip` to a writable folder and run `xrncal.exe` directly. Keep `portable.flag` and the other files beside it. The first launch creates `xrncal.sqlite` in the same folder.

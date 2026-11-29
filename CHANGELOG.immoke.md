@@ -2,6 +2,12 @@
 
 本页记录 immoke 分支的公开版本与待发布版本，按版本从新到旧排列。
 
+## 1.2.0.5
+
+- 中国日历现在与越南、国际日历一起显示在侧栏的「节假日日历」分组。已启用的中国日历会自动归入该分组，无需重新订阅。
+- 中国日历继续从原在线 ICS 地址刷新。通过其他链接添加的日历仍显示在「订阅」分组。
+- 提供 Windows x64 安装版、Windows x64 绿色 ZIP 和 Linux x64 AppImage。 [发行说明](docs/releases/1.2.0.5.md) · [GitHub 发行页](https://github.com/immoke/xrncal-desktop/releases/tag/v1.2.0.5)
+
 ## 1.2.0.4
 
 ### 群晖任务

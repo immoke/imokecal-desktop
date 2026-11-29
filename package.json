@@ -1,7 +1,7 @@
 {
   "name": "xrncal",
-  "version": "1.2.4",
-  "shortVersion": "1.2.0.4",
+  "version": "1.2.5",
+  "shortVersion": "1.2.0.5",
   "description": "Desktop Calendar for Windows and Linux with modern UX and multi-provider sync",
   "private": true,
   "license": "MIT",
