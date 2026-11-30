@@ -8,6 +8,8 @@ export const resources = {
     translation: {
       appName: 'xrncal',
       tasks: {
+        showOnCalendar: 'Show tasks on calendar',
+        refreshOnCalendar: 'Refresh calendar tasks',
         title: 'Tasks', calendar: 'Calendar', account: 'CalDAV server', switchWorkspace: 'Switch between calendar and tasks',
         collapseSidebar: 'Collapse sidebar', expandSidebar: 'Expand sidebar', clearDate: 'Clear date filter', syncServer: 'Sync a server',
         createList: 'New category', editList: 'Edit category', deleteList: 'Delete category',
@@ -733,6 +735,8 @@ export const resources = {
       appName: 'xrncal',
       tasks: {
         title: 'Việc cần làm', calendar: 'Lịch', account: 'Máy chủ CalDAV', switchWorkspace: 'Chuyển giữa lịch và công việc',
+        showOnCalendar: 'Hiển thị công việc trên lịch',
+        refreshOnCalendar: 'Làm mới công việc trên lịch',
         collapseSidebar: 'Thu gọn thanh bên', expandSidebar: 'Mở thanh bên', clearDate: 'Bỏ lọc theo ngày', syncServer: 'Đồng bộ một máy chủ',
         createList: 'Thêm danh mục', editList: 'Sửa danh mục', deleteList: 'Xóa danh mục',
         createTask: 'Tạo tác vụ', taskTitle: 'Tên tác vụ', taskCategory: 'Danh mục', taskDueDate: 'Hạn chót (tùy chọn)', saveTask: 'Lưu tác vụ',

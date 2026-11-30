@@ -10,6 +10,8 @@ import { formatClockTime } from '@shared/time-format'
 import { useDisplayPreferences } from '../context/DisplayPreferencesContext'
 import LunarLabel from '../components/LunarLabel'
 import { useToday } from '../hooks/use-now'
+import { isCalendarTask } from '../lib/calendar-task-items'
+import { CalendarTaskMark } from '../components/EventPill'
 
 interface ListViewProps {
   anchorDate: DateTime
@@ -230,6 +232,7 @@ export const ListView: React.FC<ListViewProps> = ({
 
             <div className="grid gap-2 pl-1">
               {items.map((occ, idx) => {
+                const task = isCalendarTask(occ) ? occ.task : undefined
                 const startDt = DateTime.fromISO(occ.startUtc, { zone: 'utc' }).setZone('local')
                 const endDt = DateTime.fromISO(occ.endUtc, { zone: 'utc' }).setZone('local')
                 return (
@@ -238,7 +241,8 @@ export const ListView: React.FC<ListViewProps> = ({
                     key={occ.id}
                     onClick={() => onSelectOccurrence?.(occ)}
                     data-selected-occurrence={selectedOccurrenceId === occ.id || undefined}
-                    data-occurrence-id={occ.id}
+                    data-occurrence-id={task ? undefined : occ.id}
+                    data-calendar-task={task ? occ.id : undefined}
                     className={`gc-event gc-stack-card-3d relative flex w-full cursor-pointer flex-col gap-1 rounded-[3px] px-3.5 py-3 text-left shadow-xs sm:flex-row sm:items-center sm:justify-between ${
                       occ.allDay ? 'gc-event-all-day' : 'gc-event-timed bg-surface hover:bg-hover'
                     } ${
@@ -251,7 +255,8 @@ export const ListView: React.FC<ListViewProps> = ({
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <h4 className="text-sm font-semibold">{occ.title}</h4>
+                        {task && <CalendarTaskMark completed={task.completed} />}
+                        <h4 className={`text-sm font-semibold ${task?.completed ? 'line-through opacity-75' : ''}`}>{occ.title}</h4>
                         {occ.isRecurring && <Repeat className="h-3.5 w-3.5 opacity-80" />}
                       </div>
                     </div>
@@ -260,7 +265,8 @@ export const ListView: React.FC<ListViewProps> = ({
                         <Clock className="h-3.5 w-3.5" />
                         {occ.allDay
                           ? t('list.allDay')
-                          : `${formatClockTime(startDt, timeFormat)} - ${formatClockTime(endDt, timeFormat)}`}
+                          : task ? formatClockTime(startDt, timeFormat)
+                            : `${formatClockTime(startDt, timeFormat)} - ${formatClockTime(endDt, timeFormat)}`}
                       </span>
                       {occ.location && (
                         <span className="inline-flex max-w-[150px] items-center gap-1 truncate">

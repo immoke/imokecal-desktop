@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DateTime } from 'luxon'
+import { Copy, ListChecks, Pencil, Plus, RefreshCw } from 'lucide-react'
 import type { ExpandedOccurrence } from '@shared/event-model'
+import type { CalDavTask } from '@shared/task-model'
 import type { KeyCommand } from '@shared/keyboard-commands'
 import {
   sortForCursor,
@@ -52,7 +54,9 @@ import AppHeader from './components/shell/AppHeader'
 import AppSidebar from './components/shell/AppSidebar'
 import { SidebarTaskLists } from './components/shell/SidebarTaskLists'
 import TaskServersDialog from './components/TaskServersDialog'
+import { TaskEditorDialog } from './components/TaskEditorDialog'
 import ConnectionReuseBar from './components/ConnectionReuseBar'
+import { calendarTaskItems, isCalendarTask } from './lib/calendar-task-items'
 import { useEventDnD } from './dnd/use-event-dnd'
 import { NotionToaster, toast, showFriendlyError, ContextMenu } from './components/ui'
 import { DisplayPreferencesProvider, displayPreferencesOf } from './context/DisplayPreferencesContext'
@@ -91,6 +95,12 @@ const CalendarApp: React.FC = () => {
 
   const [selectedView, setCurrentView] = useState<CalendarViewType>()
   const [showTasks, setShowTasks] = useState(false)
+  const [showCalendarTasks, setShowCalendarTasks] = useState(() => localStorage.getItem('xrncal.calendarTasks') === 'true')
+  const [calendarTaskEditor, setCalendarTaskEditor] = useState<
+    | { mode: 'create'; serverId: string; dueDate: string; copyFrom?: CalDavTask }
+    | { mode: 'edit'; serverId: string; task: CalDavTask }
+    | null
+  >(null)
   const [showTaskServers, setShowTaskServers] = useState(false)
   const [taskMonth, setTaskMonth] = useState<DateTime>(() => DateTime.local())
   const [taskDay, setTaskDay] = useState<string | null>(null)
@@ -137,7 +147,25 @@ const CalendarApp: React.FC = () => {
   // Held back until the settings are in: the week start decides the range.
   const data = useCalendarData(queryRange, ready)
   const { calendars, accounts, occurrences, conflicts, reload } = data
-  const taskWorkspace = useTaskWorkspace(showTasks)
+  const taskWorkspace = useTaskWorkspace(showTasks || (ready && showCalendarTasks), !showTasks && showCalendarTasks)
+  const { selectServer: selectTaskServer } = taskWorkspace
+  const calendarTasks = useMemo(() => {
+    if (!showCalendarTasks || showTasks) return []
+    const first = DateTime.fromISO(queryRange.startUtc).toLocal().toISODate()!
+    const last = DateTime.fromISO(queryRange.endUtc).toLocal().toISODate()!
+    return taskWorkspace.sources.flatMap((server) =>
+      calendarTaskItems(server.id, taskWorkspace.snapshots[server.id]?.lists ?? [], t('tasks.untitled'))
+    ).filter(({ task }) => task.dueDate! >= first && task.dueDate! <= last)
+  }, [showCalendarTasks, showTasks, queryRange.startUtc, queryRange.endUtc, taskWorkspace.sources, taskWorkspace.snapshots, t])
+  const calendarItems = useMemo(() => calendarTasks.length ? [...occurrences, ...calendarTasks] : occurrences,
+    [occurrences, calendarTasks])
+  const calendarTaskServer = [taskWorkspace.account, ...taskWorkspace.sources].find((server) =>
+    server && taskWorkspace.snapshots[server.id]?.lists.some((list) => list.canEdit))
+  const taskEditorLists = calendarTaskEditor ? taskWorkspace.snapshots[calendarTaskEditor.serverId]?.lists ?? [] : []
+  const writableTaskLists = taskEditorLists.filter((list) => list.canEdit)
+  const calendarTaskEditorList = calendarTaskEditor?.mode === 'create'
+    ? writableTaskLists.find((list) => list.id === calendarTaskEditor.copyFrom?.listId) ?? writableTaskLists[0]
+    : undefined
   const connectionRefreshKey = JSON.stringify([
     accounts.map(({ id, updatedAt }) => [id, updatedAt]), taskWorkspace.sources
   ])
@@ -248,16 +276,26 @@ const CalendarApp: React.FC = () => {
   const handleSelectOccurrence = useCallback(
     (occ: ExpandedOccurrence) => {
       if (wasJustDragging()) return
+      if (isCalendarTask(occ)) {
+        if (!occ.task.readOnly || occ.task.canEditSeries) {
+          setCalendarTaskEditor({ mode: 'edit', serverId: occ.taskServerId, task: occ.task })
+        } else {
+          selectTaskServer(occ.taskServerId)
+          setTaskDay(occ.task.dueDate ?? null)
+          setShowTasks(true)
+        }
+        return
+      }
       setSelection({ occurrenceId: occ.id, eventId: occ.eventId })
       openEditor({ occurrence: occ, initialClientX: clientXOf(occ.id) })
     },
-    [wasJustDragging, openEditor, clientXOf]
+    [wasJustDragging, openEditor, clientXOf, selectTaskServer]
   )
 
   // Week view middle-click gesture: delete the occurrence without opening the editor.
   const handleQuickDeleteOccurrence = useCallback(
     (occ: ExpandedOccurrence) => {
-      if (wasJustDragging()) return
+      if (wasJustDragging() || isCalendarTask(occ)) return
       deleteOccurrence(occ, { confirm: false })
     },
     [wasJustDragging, deleteOccurrence]
@@ -269,11 +307,26 @@ const CalendarApp: React.FC = () => {
   )
   const handlePrev = useCallback(() => page(-1), [page])
   const handleNext = useCallback(() => page(1), [page])
+  const stepMonths = useCallback((months: number) => setAnchorDate((date) => date.plus({ months })), [])
   const handleToday = useCallback(() => setAnchorDate(DateTime.local()), [])
+
+  function newCalendarTask(day: DateTime) {
+    if (calendarTaskServer) setCalendarTaskEditor({ mode: 'create', serverId: calendarTaskServer.id, dueDate: day.toISODate() ?? '' })
+  }
 
   const contextMenu = useCalendarContextMenu({
     occurrences,
     calendars,
+    taskItems: calendarTasks,
+    taskEntries: ({ task, taskServerId }) => [
+      { label: t('tasks.editTask'), icon: <Pencil className="h-3.5 w-3.5" />,
+        disabled: taskWorkspace.busy || (task.readOnly && !task.canEditSeries),
+        onSelect: () => setCalendarTaskEditor({ mode: 'edit', serverId: taskServerId, task }) },
+      { label: t('contextMenu.duplicate'), icon: <Copy className="h-3.5 w-3.5" />,
+        disabled: taskWorkspace.busy || !taskWorkspace.snapshots[taskServerId]?.lists.some((list) => list.canEdit),
+        onSelect: () => setCalendarTaskEditor({ mode: 'create', serverId: taskServerId, dueDate: '', copyFrom: task }) }
+    ],
+    newTaskAt: showCalendarTasks && !showTasks && calendarTaskServer ? newCalendarTask : undefined,
     defaultEventMinutes,
     select: (occ) => setSelection({ occurrenceId: occ.id, eventId: occ.eventId }),
     open: handleSelectOccurrence,
@@ -358,6 +411,7 @@ const CalendarApp: React.FC = () => {
   // through a dialog and switch the view behind it.
   const isOverlayOpen =
     isEditorOpen ||
+    Boolean(calendarTaskEditor) ||
     Boolean(contextMenu.menu) ||
     Boolean(ics.files) ||
     welcomeOpen ||
@@ -374,6 +428,7 @@ const CalendarApp: React.FC = () => {
   // per press. Handling it here as well would close two layers with one press.
   const ownsEscape =
     isEditorOpen ||
+    Boolean(calendarTaskEditor) ||
     isSearchPaletteOpen ||
     Boolean(pendingDrop) ||
     Boolean(accountsDialog) ||
@@ -585,7 +640,7 @@ const CalendarApp: React.FC = () => {
           <AppSidebar
             collapsed={sidebarCollapsed}
             anchorDate={showTasks ? taskMonth : anchorDate}
-            occurrences={showTasks ? [] : occurrences}
+            occurrences={showTasks ? [] : calendarItems}
             dateColors={showTasks ? taskDateColors : undefined}
             firstDayOfWeek={firstDayOfWeek}
             onSelectDate={showTasks ? (date) => { setTaskMonth(date); setTaskDay(date.toISODate()) } : setAnchorDate}
@@ -606,6 +661,36 @@ const CalendarApp: React.FC = () => {
               )
             }
             onAddAccount={() => setAccountsDialog([{ name: 'list' }, { name: 'add' }])}
+            afterCalendars={
+              <section aria-label={t('tasks.title')} className="border-t border-hairline pt-2">
+                <div className="flex items-center gap-1 px-1.5">
+                  <h2 className="mr-auto text-[11px] font-medium text-muted">{t('tasks.title')}</h2>
+                  {showCalendarTasks && <>
+                    <button type="button" className="gc-icon-btn" aria-label={t('tasks.refreshOnCalendar')}
+                      disabled={taskWorkspace.busy || taskWorkspace.sources.length === 0} onClick={() => void taskWorkspace.sync()}>
+                      <RefreshCw className="h-3.5 w-3.5" />
+                    </button>
+                    <button type="button" className="gc-icon-btn" aria-label={t('tasks.createTask')}
+                      disabled={!calendarTaskServer || taskWorkspace.busy} onClick={() => newCalendarTask(anchorDate)}>
+                      <Plus className="h-4 w-4" />
+                    </button>
+                  </>}
+                </div>
+                <button type="button" role="checkbox" aria-checked={showCalendarTasks}
+                  className={`mt-1 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs hover:bg-hover ${showCalendarTasks ? 'text-accent' : 'text-secondary'}`}
+                  onClick={() => {
+                    const enabled = !showCalendarTasks
+                    setShowCalendarTasks(enabled)
+                    localStorage.setItem('xrncal.calendarTasks', String(enabled))
+                  }}>
+                  <ListChecks className="h-3.5 w-3.5 shrink-0" />{t('tasks.showOnCalendar')}
+                </button>
+                {showCalendarTasks && taskWorkspace.serversReady && taskWorkspace.sources.length === 0 &&
+                  <button type="button" className="gc-btn mt-1" onClick={() => { setShowTasks(true); setShowTaskServers(true) }}>
+                    {t('tasks.addAccount')}
+                  </button>}
+              </section>
+            }
           >
             {showTasks ? <SidebarTaskLists key={taskWorkspace.account?.id} workspace={taskWorkspace} /> : undefined}
           </AppSidebar>
@@ -632,13 +717,12 @@ const CalendarApp: React.FC = () => {
           {currentView === 'month' && (
             <MonthView
               anchorDate={anchorDate}
-              occurrences={occurrences}
+              occurrences={calendarItems}
               showLunar={settings.showLunar}
               showWeekNumbers={settings.showWeekNumbers}
               onSelectDate={(date) => openEditorForDate(date, lastX())}
               onSelectOccurrence={handleSelectOccurrence}
-              onPrevMonth={handlePrev}
-              onNextMonth={handleNext}
+              onStepMonths={stepMonths}
               draggedOccurrenceId={draggedOccurrence?.id}
               selectedOccurrenceId={selection?.occurrenceId}
               dropTarget={dropTarget}
@@ -652,7 +736,7 @@ const CalendarApp: React.FC = () => {
           {currentView === 'week' && (
             <WeekView
               anchorDate={anchorDate}
-              occurrences={occurrences}
+              occurrences={calendarItems}
               showLunar={settings.showLunar}
               showWeekNumbers={settings.showWeekNumbers}
               previewSlot={draftPreview}
@@ -678,7 +762,7 @@ const CalendarApp: React.FC = () => {
           {currentView === 'day' && (
             <DayView
               anchorDate={anchorDate}
-              occurrences={occurrences}
+              occurrences={calendarItems}
               showLunar={settings.showLunar}
               previewSlot={draftPreview}
               onSelectSlot={(start, end, meta) => openEditorForSlot(start, end, meta?.allDay, meta?.clientX)}
@@ -700,7 +784,7 @@ const CalendarApp: React.FC = () => {
           {currentView === 'year' && (
             <YearView
               anchorDate={anchorDate}
-              occurrences={occurrences}
+              occurrences={calendarItems}
               showLunar={settings.showLunar}
               onPrevYear={handlePrev}
               onNextYear={handleNext}
@@ -718,7 +802,7 @@ const CalendarApp: React.FC = () => {
           {currentView === 'list' && (
             <ListView
               anchorDate={anchorDate}
-              occurrences={occurrences}
+              occurrences={calendarItems}
               showLunar={settings.showLunar}
               selectedOccurrenceId={selection?.occurrenceId}
               onSelectOccurrence={handleSelectOccurrence}
@@ -731,6 +815,25 @@ const CalendarApp: React.FC = () => {
       </div>
 
       {showTaskServers && <TaskServersDialog workspace={taskWorkspace} onClose={() => setShowTaskServers(false)} />}
+      {calendarTaskEditor?.mode === 'create' && calendarTaskEditorList && (
+        <TaskEditorDialog mode="create" copyFrom={calendarTaskEditor.copyFrom} lists={writableTaskLists}
+          defaultDueDate={calendarTaskEditor.dueDate} defaultListId={calendarTaskEditorList.id}
+          onClose={() => setCalendarTaskEditor(null)}
+          onSave={async (details) => {
+            await taskWorkspace.createTask(details, calendarTaskEditor.serverId)
+            setCalendarTaskEditor(null)
+          }} />
+      )}
+      {calendarTaskEditor?.mode === 'edit' && (
+        <TaskEditorDialog mode="edit" task={calendarTaskEditor.task} defaultListId={calendarTaskEditor.task.listId}
+          lists={taskEditorLists.filter((list) => list.canEdit || list.id === calendarTaskEditor.task.listId)}
+          onClose={() => setCalendarTaskEditor(null)}
+          onSave={async (details) => {
+            const result = await taskWorkspace.changeTask(calendarTaskEditor.task.id, details, calendarTaskEditor.serverId)
+            if (result !== 'saved') throw new Error(t(`tasks.${result}`))
+            setCalendarTaskEditor(null)
+          }} />
+      )}
 
       <SearchPaletteModal
         isOpen={isSearchPaletteOpen}
@@ -770,7 +873,7 @@ const CalendarApp: React.FC = () => {
           calendars={calendars}
           accounts={accounts}
           data={editorData}
-          onSave={commands.saveEvent}
+          onSave={(payload) => commands.saveEvent(payload, Boolean(editorData?.copyDraft))}
           onDelete={commands.deleteEvent}
           onDataChanged={reload}
           onEditSeries={(event) => openEditor({ event, initialClientX: editorData?.initialClientX })}

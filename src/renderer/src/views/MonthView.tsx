@@ -7,6 +7,7 @@ import { Layers } from 'lucide-react'
 import type { ExpandedOccurrence } from '@shared/event-model'
 import { formatClockTime } from '@shared/time-format'
 import { useWheelNavigation } from '../hooks/use-wheel-navigation'
+import { isCalendarTask } from '../lib/calendar-task-items'
 import { useDisplayPreferences } from '../context/DisplayPreferencesContext'
 import LunarLabel from '../components/LunarLabel'
 import WeekNumber from '../components/WeekNumber'
@@ -28,9 +29,7 @@ interface MonthViewProps {
   dropTarget?: CalendarDropTarget | null
   onSelectDate?: (date: DateTime) => void
   onSelectOccurrence?: (occ: ExpandedOccurrence) => void
-  /** Wheel / trackpad past the threshold steps a month, as in the other views. */
-  onPrevMonth?: () => void
-  onNextMonth?: () => void
+  onStepMonths?: (months: number) => void
   onDragStart?: (e: React.DragEvent, occ: ExpandedOccurrence) => void
   onDragEnd?: () => void
   onDragOverTarget?: (target: CalendarDropTarget) => void
@@ -170,6 +169,7 @@ const MonthDayCell: React.FC<MonthDayCellProps> = ({
               isDragging={draggedOccurrenceId === occ.id}
               isSelected={selectedOccurrenceId === occ.id}
               occurrenceId={occ.id}
+              task={isCalendarTask(occ) ? occ.task : undefined}
               title={occ.title}
               color={occ.color}
               time={occ.allDay ? undefined : formatClockTime(occTime, timeFormat)}
@@ -221,8 +221,7 @@ export const MonthView: React.FC<MonthViewProps> = ({
   dropTarget,
   onSelectDate,
   onSelectOccurrence,
-  onPrevMonth,
-  onNextMonth,
+  onStepMonths,
   onDragStart,
   onDragEnd,
   onDragOverTarget,
@@ -233,10 +232,9 @@ export const MonthView: React.FC<MonthViewProps> = ({
   const weeksGridRef = useRef<HTMLDivElement>(null)
   const [maxVisible, setMaxVisible] = useState(2)
 
-  // The whole month fits the page, so nothing here scrolls and a flick
-  // anywhere steps a month. The peek popover is portalled and scrolls its own
-  // list; the hook leaves it alone.
-  const handleWheel = useWheelNavigation({ onPrev: onPrevMonth, onNext: onNextMonth })
+  // The whole month fits the page. Scroll distance controls how many months
+  // to advance. The portalled peek popover scrolls its own list.
+  const handleWheel = useWheelNavigation({ onMonths: onStepMonths })
 
   // Dragging an event out of the peek should dismiss it.
   const [dragSeen, setDragSeen] = useState(draggedOccurrenceId)

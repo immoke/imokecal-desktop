@@ -1,4 +1,5 @@
 import React, { useRef } from 'react'
+import { Circle, CircleCheck } from 'lucide-react'
 import { DEFAULT_EVENT_COLOR } from '@shared/mini-calendar-grid'
 
 interface EventPillProps {
@@ -12,6 +13,7 @@ interface EventPillProps {
   isSelected?: boolean
   /** Marks the pill for the right-click menu, which finds the event by it. */
   occurrenceId?: string
+  task?: { completed: boolean }
   onClick?: (e: React.MouseEvent) => void
   /** Fired on non-primary button (used for middle-click delete). */
   onAuxClick?: (e: React.MouseEvent) => void
@@ -29,6 +31,7 @@ export const EventPill: React.FC<EventPillProps> = ({
   isDragging = false,
   isSelected = false,
   occurrenceId,
+  task,
   onClick,
   onAuxClick,
   draggable,
@@ -38,6 +41,10 @@ export const EventPill: React.FC<EventPillProps> = ({
   const dragStartedRef = useRef(false)
 
   const handleDragStart = (e: React.DragEvent) => {
+    if (task) {
+      e.preventDefault()
+      return
+    }
     dragStartedRef.current = true
     onDragStart?.(e)
   }
@@ -67,12 +74,12 @@ export const EventPill: React.FC<EventPillProps> = ({
     if (e.button !== 1) return
     e.preventDefault()
     e.stopPropagation()
-    onAuxClick?.(e)
+    if (!task) onAuxClick?.(e)
   }
 
   return (
     <div
-      draggable={draggable}
+      draggable={draggable && !task}
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
       onClick={handleClick}
@@ -80,7 +87,8 @@ export const EventPill: React.FC<EventPillProps> = ({
       onAuxClick={handleAuxClick}
       title={title}
       data-selected-occurrence={isSelected || undefined}
-      data-occurrence-id={occurrenceId}
+      data-occurrence-id={task ? undefined : occurrenceId}
+      data-calendar-task={task ? occurrenceId : undefined}
       className={`gc-event flex w-full min-w-0 items-center ${
         time ? 'gc-event-timed relative ps-3.5 hover:bg-hover' : 'gc-event-all-day'
       } ${
@@ -90,15 +98,21 @@ export const EventPill: React.FC<EventPillProps> = ({
         dense
           ? 'gc-event-dense rounded-[4px] px-1.5 py-0.5 text-[11px] leading-tight'
           : 'rounded-[6px] px-2 py-1 text-[13px]'
-      } ${draggable ? 'cursor-grab active:cursor-grabbing' : ''} ${isDragging ? 'is-dragging' : ''} ${
+      } ${task ? 'cursor-pointer' : draggable ? 'cursor-grab active:cursor-grabbing' : ''} ${isDragging ? 'is-dragging' : ''} ${
         isSelected ? 'is-key-selected' : ''
       } ${className}`}
       style={{ '--gc-event-color': color || DEFAULT_EVENT_COLOR } as React.CSSProperties}
     >
       {time ? <span className="shrink-0 opacity-90 font-mono text-[10px] mr-1">{time}</span> : null}
-      <span className="min-w-0 flex-1 truncate font-medium">{title}</span>
+      {task && <CalendarTaskMark completed={task.completed} />}
+      <span className={`min-w-0 flex-1 truncate font-medium ${task?.completed ? 'line-through opacity-75' : ''}`}>{title}</span>
     </div>
   )
+}
+
+export function CalendarTaskMark({ completed }: { completed: boolean }) {
+  const Icon = completed ? CircleCheck : Circle
+  return <Icon aria-hidden="true" className="mr-1 h-3 w-3 shrink-0" />
 }
 
 export default EventPill

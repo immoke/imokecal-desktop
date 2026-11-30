@@ -1,5 +1,7 @@
 export const zhCN = {
   tasks: {
+    showOnCalendar: '在日历中显示任务',
+    refreshOnCalendar: '刷新日历中的任务',
     title: '任务', calendar: '日历', account: 'CalDAV 服务器', switchWorkspace: '切换日历或任务',
     collapseSidebar: '折叠侧边栏', expandSidebar: '展开侧边栏', clearDate: '清除日期筛选', syncServer: '同步指定服务器',
     createList: '新建分类', editList: '修改分类', deleteList: '删除分类',
@@ -634,7 +636,7 @@ export const zhCN = {
   contextMenu: {
     edit: '编辑',
     open: '打开',
-    duplicate: '创建副本',
+    duplicate: '复制',
     copyToMine: '复制到我的日历',
     newEventHere: '在此新建日程',
     openDay: '打开这一天'

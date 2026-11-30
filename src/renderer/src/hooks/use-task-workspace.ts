@@ -8,7 +8,7 @@ interface Snapshot {
   error?: string
 }
 
-export function useTaskWorkspace(enabled: boolean) {
+export function useTaskWorkspace(enabled: boolean, loadAll = false) {
   const api = window.xrncal?.tasks
   const [sources, setSources] = useState<TaskServer[]>([])
   const [serversReady, setServersReady] = useState(false)
@@ -77,11 +77,12 @@ export function useTaskWorkspace(enabled: boolean) {
   // Opening a task workspace loads the selected account. The toolbar can
   // then refresh one account or all connected CalDAV accounts on demand.
   useEffect(() => {
-    if (!enabled || !id || snapshot || syncing || saving) return
+    const needsLoad = loadAll ? sources.some((source) => !snapshots[source.id]) : Boolean(id && !snapshot)
+    if (!enabled || !needsLoad || syncing || saving) return
     let live = true
-    queueMicrotask(() => { if (live) void sync(id, false) })
+    queueMicrotask(() => { if (live) void sync(loadAll ? undefined : id, false) })
     return () => { live = false }
-  }, [enabled, id, saving, snapshot, sync, syncing])
+  }, [enabled, id, loadAll, saving, snapshot, snapshots, sources, sync, syncing])
 
   async function changeList(change: CalDavTaskListChange) {
     if (!id || !api || pending.current) throw new Error('Task server is busy')
@@ -96,19 +97,19 @@ export function useTaskWorkspace(enabled: boolean) {
     }
   }
 
-  async function createTask(input: CreateTaskInput): Promise<CalDavTask> {
-    if (!id || !api || pending.current) throw new Error('Task server is busy')
+  async function createTask(input: CreateTaskInput, accountId = id): Promise<CalDavTask> {
+    if (!accountId || !api || pending.current) throw new Error('Task server is busy')
     pending.current = true
     setSaving(true)
     try {
-      const task = await api.create(id, input)
+      const task = await api.create(accountId, input)
       setSnapshots((current) => {
-        const active = current[id]
+        const active = current[accountId]
         if (!active) return current
         const lists = active.lists.map((list) => list.id === input.listId
           ? { ...list, tasks: [...list.tasks.filter((entry) => entry.id !== task.id), task] }
           : list)
-        return { ...current, [id]: { ...active, lists } }
+        return { ...current, [accountId]: { ...active, lists } }
       })
       return task
     } finally {
@@ -117,19 +118,19 @@ export function useTaskWorkspace(enabled: boolean) {
     }
   }
 
-  async function changeTask(taskId: string, details: UpdateTaskInput | boolean | 'delete') {
-    if (!id || !api || pending.current) throw new Error('Task server is busy')
+  async function changeTask(taskId: string, details: UpdateTaskInput | boolean | 'delete', accountId = id) {
+    if (!accountId || !api || pending.current) throw new Error('Task server is busy')
     pending.current = true
     setSaving(true)
     try {
-      const result = details === 'delete' ? await api.delete(id, taskId) : typeof details === 'boolean'
-        ? await api.setCompleted(id, taskId, details)
-        : await api.update(id, taskId, details)
+      const result = details === 'delete' ? await api.delete(accountId, taskId) : typeof details === 'boolean'
+        ? await api.setCompleted(accountId, taskId, details)
+        : await api.update(accountId, taskId, details)
       const status = typeof result === 'string' ? result : result.status
       if (status !== 'saved' && status !== 'deleted') return status
       const saved = typeof result !== 'string' && result.status === 'saved' ? result.task : null
       setSnapshots((current) => {
-        const active = current[id]
+        const active = current[accountId]
         if (!active) return current
         const lists = active.lists.map((list) => {
           const index = list.tasks.findIndex((item) => item.id === taskId)
@@ -141,7 +142,7 @@ export function useTaskWorkspace(enabled: boolean) {
           }
           return index < 0 ? list : { ...list, tasks: list.tasks.filter((item) => item.id !== taskId) }
         })
-        return { ...current, [id]: { lists } }
+        return { ...current, [accountId]: { lists } }
       })
       return status
     } finally {
@@ -198,7 +199,7 @@ export function useTaskWorkspace(enabled: boolean) {
   }
 
   return {
-    sources, account, lists, selectedList, selectList, selectServer, sync, changeList, createTask, changeTask,
+    sources, account, lists, snapshots, selectedList, selectList, selectServer, sync, changeList, createTask, changeTask,
     saveServer, reuseServer, removeServer, serversReady, serverError,
     busy: syncing || saving, syncing, saving, loading: Boolean(id && !snapshot && api), error: snapshot?.error
   }

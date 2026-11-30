@@ -35,6 +35,7 @@ test('a fresh profile opens on the welcome, which can be finished without an acc
   const running = await launchApp({ welcome: true })
   try {
     const { page } = running
+    await page.getByRole('button', { name: 'English', exact: true }).click()
     const welcome = page.getByRole('dialog', { name: 'Welcome to xrncal' })
     await expect(welcome).toBeVisible()
     await welcome.getByRole('button', { name: 'Next', exact: true }).click()
@@ -155,7 +156,15 @@ test('a click on the grid or an event opens the editor; right-click duplicates',
     await expect(menu.getByRole('menuitemradio')).toHaveCount(0)
     await menu.getByRole('menuitem', { name: 'Duplicate' }).click()
     await expect(page.getByPlaceholder('Event title…')).toHaveValue('Pick up the cake')
+    await expect(page.getByRole('dialog', { name: 'New event' })).toBeVisible()
+    await expect.poll(() => page.evaluate(async () => (await window.xrncal.events.search('cake')).length)).toBe(1)
     await page.keyboard.press('Escape')
+    await expect(title).toBeHidden()
+    await expect.poll(() => page.evaluate(async () => (await window.xrncal.events.search('cake')).length)).toBe(1)
+    await pill.click({ button: 'right' })
+    await menu.getByRole('menuitem', { name: 'Duplicate' }).click()
+    await expect(title).toHaveValue('Pick up the cake')
+    await page.keyboard.press('Control+Enter')
     await expect
       .poll(() => page.evaluate(async () => (await window.xrncal.events.search('cake')).length))
       .toBe(2)
@@ -229,6 +238,7 @@ test('an .ics file opened with xrncal is imported after the welcome', async () =
   const running = await launchApp({ welcome: true, args: [file] })
   try {
     const { page } = running
+    await page.getByRole('button', { name: 'English', exact: true }).click()
     const welcome = page.getByRole('dialog', { name: 'Welcome to xrncal' })
     await expect(welcome).toBeVisible()
     // Not both at once: the import waits for the welcome.

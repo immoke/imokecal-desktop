@@ -21,6 +21,13 @@ export const WHEEL_DELTA_THRESHOLD = 8
  */
 export const WHEEL_GESTURE_GAP_MS = 220
 
+export function monthWheelStep(delta: number, remainder: number): { months: number; remainder: number } {
+  const pixelsPerMonth = 100
+  const total = Math.sign(remainder) === Math.sign(delta) ? delta + remainder : delta
+  const months = Math.max(-12, Math.min(12, Math.trunc(total / pixelsPerMonth)))
+  return { months, remainder: total % pixelsPerMonth }
+}
+
 /** The bit of a scroll container this decision needs. */
 export interface ScrollerMetrics {
   scrollTop: number

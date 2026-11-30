@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DateTime } from 'luxon'
-import { Check, MoreHorizontal, Pencil, Plus, Trash2, X } from 'lucide-react'
+import { Check, Copy, MoreHorizontal, Pencil, Plus, Trash2, X } from 'lucide-react'
 import type { CalDavTask, CalDavTaskList, CreateTaskInput, UpdateTaskInput } from '@shared/task-model'
 import { formatClockTimeStr } from '@shared/time-format'
 import type { TaskWorkspace } from '../hooks/use-task-workspace'
@@ -9,7 +9,7 @@ import { useDisplayPreferences } from '../context/DisplayPreferencesContext'
 import { TaskEditorDialog } from '../components/TaskEditorDialog'
 import { ContextMenu } from '../components/ui'
 
-type TaskEditor = { mode: 'create' } | { mode: 'edit' | 'delete'; task: CalDavTask }
+type TaskEditor = { mode: 'create'; copyFrom?: CalDavTask } | { mode: 'edit' | 'delete'; task: CalDavTask }
 
 export default function TasksView({ workspace, dueOn, clearDate, onAddServer }: {
   workspace: TaskWorkspace
@@ -93,8 +93,9 @@ export default function TasksView({ workspace, dueOn, clearDate, onAddServer }: 
                 </button>
               </div>
             </div>
-            {editor?.mode === 'create' && defaultList && <TaskEditorDialog mode="create"
-              lists={writableLists} defaultListId={defaultList.id} defaultDueDate={dueOn ?? ''}
+            {editor?.mode === 'create' && defaultList && <TaskEditorDialog mode="create" copyFrom={editor.copyFrom}
+              lists={writableLists} defaultListId={writableLists.find((list) => list.id === editor.copyFrom?.listId)?.id ?? defaultList.id}
+              defaultDueDate={editor.copyFrom ? '' : dueOn ?? ''}
               onSave={createTask} onClose={() => setEditor(null)} />}
             {editor?.mode === 'edit' && <TaskEditorDialog mode="edit" task={editor.task} defaultListId={editor.task.listId}
               lists={workspace.lists.filter((list) => list.canEdit || list.id === editor.task.listId)}
@@ -105,6 +106,9 @@ export default function TasksView({ workspace, dueOn, clearDate, onAddServer }: 
               { label: t('tasks.editTask'), icon: <Pencil className="h-3.5 w-3.5" />,
                 disabled: workspace.busy || (menu.task.readOnly && !menu.task.canEditSeries),
                 onSelect: () => setEditor({ mode: 'edit', task: menu.task }) },
+              { label: t('contextMenu.duplicate'), icon: <Copy className="h-3.5 w-3.5" />,
+                disabled: workspace.busy || !defaultList,
+                onSelect: () => setEditor({ mode: 'create', copyFrom: menu.task }) },
               { label: t('tasks.deleteTask'), icon: <Trash2 className="h-3.5 w-3.5" />, danger: true,
                 disabled: menu.task.readOnly || workspace.busy, onSelect: () => setEditor({ mode: 'delete', task: menu.task }) }
             ] : []} />
@@ -126,7 +130,11 @@ export default function TasksView({ workspace, dueOn, clearDate, onAddServer }: 
                   return (
                     <li key={task.id} className="flex min-h-12 items-center gap-3 rounded-md px-2.5 py-2 hover:bg-hover"
                       title={task.canEditSeries ? t('tasks.seriesTextOnly') : task.readOnly ? t('tasks.readOnly') : undefined}
-                      onDoubleClick={() => void toggle(task)}>
+                      onDoubleClick={() => void toggle(task)}
+                      onContextMenu={(event) => {
+                        event.preventDefault()
+                        setMenu({ x: event.clientX, y: event.clientY, task })
+                      }}>
                         <button type="button" role="checkbox" aria-label={title} aria-checked={task.completed}
                           className="gc-icon-btn h-7 w-7 shrink-0" disabled={workspace.busy || task.readOnly}
                           onClick={(event) => { if (event.detail < 2) void toggle(task) }}

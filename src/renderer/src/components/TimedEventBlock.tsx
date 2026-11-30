@@ -7,6 +7,8 @@ import type { ResizeEdge } from '../dnd/resize-math'
 import type { TimedLayout } from '../dnd/layout-timed-events'
 import { formatClockTime, type TimeFormatPref } from '@shared/time-format'
 import { useDisplayPreferences } from '../context/DisplayPreferencesContext'
+import { isCalendarTask } from '../lib/calendar-task-items'
+import { CalendarTaskMark } from './EventPill'
 
 interface TimedEventBlockProps {
   layout: TimedLayout
@@ -63,6 +65,7 @@ export const TimedEventBlock: React.FC<TimedEventBlockProps> = ({
 }) => {
   const { timeFormat } = useDisplayPreferences()
   const { occ } = layout
+  const task = isCalendarTask(occ) ? occ.task : undefined
   const startDt = DateTime.fromISO(occ.startUtc, { zone: 'utc' }).setZone('local')
   const endDt = DateTime.fromISO(occ.endUtc, { zone: 'utc' }).setZone('local')
   const durationMin = endDt.diff(startDt, 'minutes').minutes
@@ -71,9 +74,9 @@ export const TimedEventBlock: React.FC<TimedEventBlockProps> = ({
 
   return (
     <div
-      draggable={!isResizing}
+      draggable={!task && !isResizing}
       onDragStart={(e) => {
-        if (document.body.classList.contains('is-event-resizing')) {
+        if (task || document.body.classList.contains('is-event-resizing')) {
           e.preventDefault()
           return
         }
@@ -93,10 +96,11 @@ export const TimedEventBlock: React.FC<TimedEventBlockProps> = ({
         if (e.button !== 1) return
         e.preventDefault()
         e.stopPropagation()
-        onDelete?.(occ)
+        if (!task) onDelete?.(occ)
       }}
       data-selected-occurrence={isSelected || undefined}
-      data-occurrence-id={occ.id}
+      data-occurrence-id={task ? undefined : occ.id}
+      data-calendar-task={task ? occ.id : undefined}
       style={{
         top: `${layout.topPos}px`,
         height: `${Math.max(minHeight, layout.height - 2)}px`,
@@ -108,7 +112,7 @@ export const TimedEventBlock: React.FC<TimedEventBlockProps> = ({
         '--gc-event-color': layout.effectiveColor,
         borderRadius: 6
       } as React.CSSProperties}
-      className={`gc-event gc-event-timed absolute min-w-0 cursor-grab overflow-hidden bg-dialog p-1.5 ps-3.5 text-xs before:top-1.5 before:transform-none hover:shadow-md active:cursor-grabbing ${
+      className={`gc-event gc-event-timed absolute min-w-0 overflow-hidden bg-dialog p-1.5 ps-3.5 text-xs before:top-1.5 before:transform-none hover:shadow-md ${task ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'} ${
         layout.isNested
           ? 'z-30 border-2 border-hairline shadow-md hover:z-40'
           : 'z-10 border border-hairline shadow-xs hover:z-20'
@@ -121,13 +125,14 @@ export const TimedEventBlock: React.FC<TimedEventBlockProps> = ({
         style={layout.contentWidthPercent < 100 ? { maxWidth: `${layout.contentWidthPercent}%` } : undefined}
       >
         <div className="flex items-start justify-between gap-1 min-w-0">
-          <span className="min-w-0 flex-1 whitespace-normal break-words text-xs font-semibold leading-tight">
+          {task && <CalendarTaskMark completed={task.completed} />}
+          <span className={`min-w-0 flex-1 whitespace-normal break-words text-xs font-semibold leading-tight ${task?.completed ? 'line-through opacity-75' : ''}`}>
             {occ.title}
           </span>
           {occ.isRecurring && <Repeat className="h-2.5 w-2.5 opacity-80 shrink-0" />}
         </div>
         <div className="font-mono text-[10px] whitespace-normal break-words opacity-90 mt-0.5">
-          {timeCaption(segment, startDt, endDt, timeFormat)}
+          {task ? formatClockTime(startDt, timeFormat) : timeCaption(segment, startDt, endDt, timeFormat)}
         </div>
         {durationMin >= 40 && occ.location && segment.isFirst && (
           <div className="flex items-center gap-1 text-[10px] opacity-85 truncate mt-0.5">
@@ -137,14 +142,14 @@ export const TimedEventBlock: React.FC<TimedEventBlockProps> = ({
         )}
       </div>
 
-      {showNorth && (
+      {!task && showNorth && (
         <div
           className="absolute inset-x-0 top-0 z-20 h-2 cursor-ns-resize"
           onMouseDown={(e) => e.preventDefault()}
           onPointerDown={(e) => onResizeStart(e, occ, 'n')}
         />
       )}
-      {showSouth && (
+      {!task && showSouth && (
         <div
           className="absolute inset-x-0 bottom-0 z-20 h-2 cursor-ns-resize"
           onMouseDown={(e) => e.preventDefault()}

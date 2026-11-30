@@ -20,7 +20,7 @@ interface CategoryChoices {
 type TaskEditorDialogProps = {
   onClose: () => void
 } & (
-  | (CategoryChoices & { mode: 'create'; defaultDueDate: string; onSave: (input: CreateTaskInput) => Promise<void> })
+  | (CategoryChoices & { mode: 'create'; defaultDueDate: string; copyFrom?: CalDavTask; onSave: (input: CreateTaskInput) => Promise<void> })
   | (CategoryChoices & { mode: 'edit'; task: CalDavTask; onSave: (input: UpdateTaskInput) => Promise<void> })
   | { mode: 'delete'; task: CalDavTask; onSave: () => Promise<void> }
 )
@@ -30,12 +30,13 @@ export function TaskEditorDialog(props: TaskEditorDialogProps) {
   const { timeFormat } = useDisplayPreferences()
   const { ref: formRef, onKeyDown: trapTab } = useDialogFocus<HTMLFormElement>()
   const [requestId] = useState(() => crypto.randomUUID())
-  const [title, setTitle] = useState(props.mode === 'create' ? '' : props.task.title)
+  const initial = props.mode === 'create' ? props.copyFrom : props.task
+  const [title, setTitle] = useState(initial?.title ?? '')
   const [listId, setListId] = useState(props.mode === 'delete' ? '' : props.defaultListId)
-  const [dueDate, setDueDate] = useState(props.mode === 'create' ? props.defaultDueDate : props.task.dueDate ?? '')
-  const [dueTime, setDueTime] = useState(props.mode === 'create' ? '' : props.task.dueTime ?? '')
-  const [description, setDescription] = useState(props.mode === 'create' ? '' : props.task.description ?? '')
-  const [reminders, setReminders] = useState(props.mode === 'create' ? [] : props.task.reminderMinutes ?? [])
+  const [dueDate, setDueDate] = useState(initial?.dueDate ?? (props.mode === 'create' ? props.defaultDueDate : ''))
+  const [dueTime, setDueTime] = useState(initial?.dueTime ?? '')
+  const [description, setDescription] = useState(initial?.description ?? '')
+  const [reminders, setReminders] = useState(initial?.reminderMinutes ?? [])
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const deleting = props.mode === 'delete'

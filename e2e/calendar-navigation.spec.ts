@@ -1,6 +1,28 @@
 import { expect, test } from '@playwright/test'
 import { launchApp } from './app'
 
+test('rapid month scrolling can advance several months in one gesture', async () => {
+  const running = await launchApp({ useDefaultView: true })
+  try {
+    const { page } = running
+    const header = page.getByRole('banner')
+    const year = header.getByRole('combobox', { name: 'Select year' })
+    const month = header.getByRole('combobox', { name: 'Select month' })
+    await year.selectOption('2027')
+    await month.selectOption('2')
+    const cell = page.locator('[data-day][data-all-day-slot]').nth(17)
+    await cell.hover()
+    await page.mouse.wheel(0, 300)
+    await expect(month).toHaveValue('5')
+    await page.mouse.wheel(0, -100)
+    await page.mouse.wheel(0, -100)
+    await expect(month).toHaveValue('3')
+    expect(running.errors).toEqual([])
+  } finally {
+    await running.close()
+  }
+})
+
 test('selects year and month in either header and shows a Thursday series when opened from the grid', async () => {
   const running = await launchApp({ useDefaultView: true })
   try {

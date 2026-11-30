@@ -58,6 +58,7 @@ import { parseEntry, applyEntry, ENTRY_WEEKDAYS, type EntrySlot, type ParsedEntr
 export interface EventEditorInitialData {
   occurrence?: ExpandedOccurrence
   event?: CalendarEvent
+  copyDraft?: CalendarEvent
   initialStart?: DateTime
   initialEnd?: DateTime
   initialCalendarId?: string
@@ -304,8 +305,9 @@ export function initialForm(
     }
   }
 
-  if (data?.event) {
-    const evt = data.event
+  const editableEvent = data?.event ?? data?.copyDraft
+  if (editableEvent) {
+    const evt = editableEvent
     const evtZone = zoneForEditing(evt.tzid, Boolean(evt.rrule), zoneAt(zoneHistory, evt.dtStartUtc) ?? userTz)
     const shownIn = evt.allDay || evt.lunarRule ? 'utc' : evtZone
     const startLocal = DateTime.fromISO(evt.dtStartUtc, { zone: 'utc' }).setZone(shownIn)
@@ -525,7 +527,7 @@ export const EventEditorDialog: React.FC<EventEditorDialogProps> = ({
   // words are deleted; `frozen` once a date, time or repeat was then changed
   // by hand, which typing no longer overrides. × turns it off for this event.
   const [titleEntry, setTitleEntry] = useState<{ base: ScheduleFields; frozen: boolean } | null>(null)
-  const [titleEntryOff, setTitleEntryOff] = useState(false)
+  const [titleEntryOff, setTitleEntryOff] = useState(Boolean(data?.copyDraft))
   const today = useToday()
   const entryContext = useMemo(() => ({ today, firstDayOfWeek }), [today, firstDayOfWeek])
   const readsTitle = !isEditing && !titleEntryOff

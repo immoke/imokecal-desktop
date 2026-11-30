@@ -207,13 +207,15 @@ export function useEventCommands(deps: EventCommandDeps) {
     [calendars, dragSnapMinutes, reload, pushUndo, t]
   )
 
-  const saveEvent = async (payload: EditorSavePayload): Promise<void> => {
+  const saveEvent = async (payload: EditorSavePayload, isCopy = false): Promise<void> => {
     if (!window.xrncal?.events || saving.current) return
+    const events = window.xrncal.events
     saving.current = true
 
     try {
       if (payload.isNew) {
-        await window.xrncal.events.create(payload.input as CreateEventInput)
+        const created = await events.create(payload.input as CreateEventInput)
+        if (isCopy) pushUndo(() => events.delete(created.id))
         closeEditor()
         await reload()
       } else if (payload.eventId) {
@@ -341,26 +343,34 @@ export function useEventCommands(deps: EventCommandDeps) {
     }
   }
 
-  /** A copy of one occurrence as an event of its own, opened in the editor to
-   *  be moved or renamed. Out of a read-only calendar it lands in the default one. */
+  /** Start a separate new draft from the visible occurrence. */
   const duplicateOccurrence = async (occ: ExpandedOccurrence): Promise<void> => {
     if (!window.xrncal?.events) return
-    const events = window.xrncal.events
     const source = calendars.find((c) => c.id === occ.calendarId)
-    const target = source?.isReadOnly ? defaultCalendarFor(calendars)?.id : occ.calendarId
+    const target = source && !source.isReadOnly ? source : defaultCalendarFor(calendars)
     try {
-      const copied = await events.copy({
-        sourceEventId: occ.eventId,
-        dtStartUtc: occ.startUtc,
-        dtEndUtc: occ.endUtc,
-        targetCalendarId: target,
-        copyInstanceOnly: true,
-        allDay: occ.allDay
+      const original = await window.xrncal.events.getById(occ.eventId)
+      if (!original || !target || target.isReadOnly) throw new Error(t('toast.copyFailed'))
+      openEditor({
+        copyDraft: {
+          ...original.event,
+          calendarId: target.id,
+          title: occ.title,
+          notes: occ.notes,
+          location: occ.location,
+          dtStartUtc: occ.startUtc,
+          dtEndUtc: occ.endUtc,
+          tzid: occ.tzid,
+          allDay: occ.allDay,
+          color: occ.color === target.color ? undefined : occ.color,
+          rrule: undefined,
+          rdate: undefined,
+          exdate: undefined,
+          lunarRule: undefined,
+          attendees: []
+        },
+        initialClientX: clientXOf(occ.id)
       })
-      pushUndo(() => events.delete(copied.id))
-      await reload()
-      // The copy sits where the original does.
-      openEditor({ event: copied, initialClientX: clientXOf(occ.id) })
     } catch (err) {
       showFriendlyError(err, t('toast.copyFailed'))
     }

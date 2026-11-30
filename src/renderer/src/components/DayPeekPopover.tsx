@@ -8,6 +8,7 @@ import type { ExpandedOccurrence } from '@shared/event-model'
 import { formatClockTime } from '@shared/time-format'
 import { useDisplayPreferences } from '../context/DisplayPreferencesContext'
 import EventPill from './EventPill'
+import { isCalendarTask } from '../lib/calendar-task-items'
 
 export interface DayPeekData {
   day: DateTime
@@ -108,6 +109,7 @@ export const DayPeekPopover: React.FC<DayPeekPopoverProps> = ({
     <EventPill
       key={occ.id}
       occurrenceId={occ.id}
+      task={isCalendarTask(occ) ? occ.task : undefined}
       title={occ.title}
       color={occ.color}
       time={
@@ -127,6 +129,7 @@ export const DayPeekPopover: React.FC<DayPeekPopoverProps> = ({
     <div
       ref={panelRef}
       role="dialog"
+      data-calendar-peek
       aria-label={day.toFormat('cccc, dd/MM/yyyy')}
       style={{ ...(style ?? { left: -9999, top: -9999, width: MIN_WIDTH }), position: 'fixed' }}
       className="z-[9999] flex max-h-[60vh] flex-col overflow-hidden rounded-[4px] border border-hairline bg-surface text-primary shadow-xl select-none"

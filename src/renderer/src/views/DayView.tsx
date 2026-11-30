@@ -17,6 +17,7 @@ import { layoutTimedSegments } from '../dnd/layout-timed-events'
 import { useEventResize } from '../dnd/use-event-resize'
 import { useSlotDragSelect } from '../dnd/use-slot-drag-select'
 import { useWheelNavigation } from '../hooks/use-wheel-navigation'
+import { isCalendarTask } from '../lib/calendar-task-items'
 import { useDisplayPreferences, HOUR_HEIGHT_BY_SIZE } from '../context/DisplayPreferencesContext'
 import type { EventEditorDraftPreview } from '../editor/EventEditorDialog'
 import { useToday } from '../hooks/use-now'
@@ -239,6 +240,7 @@ export const DayView: React.FC<DayViewProps> = ({
               isDragging={draggedOccurrenceId === occ.id}
               isSelected={selectedOccurrenceId === occ.id}
               occurrenceId={occ.id}
+              task={isCalendarTask(occ) ? occ.task : undefined}
               title={occ.title}
               color={occ.color}
               onDragStart={(e) => onDragStart?.(e, occ)}

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useEffectEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DateTime } from 'luxon'
-import { CalendarPlus, Copy, CalendarDays, Pencil, Trash2 } from 'lucide-react'
+import { CalendarPlus, Copy, CalendarDays, ListPlus, Pencil, Trash2 } from 'lucide-react'
 import type { Calendar, ExpandedOccurrence } from '@shared/event-model'
 import { atClockMinutes } from '@shared/clock-minutes'
 import { newEventEnd } from '@shared/event-length'
 import type { ContextMenuEntry } from '../components/ui'
+import type { CalendarTaskItem } from '../lib/calendar-task-items'
 
 export interface OpenContextMenu {
   at: { x: number; y: number }
@@ -16,6 +17,9 @@ export interface OpenContextMenu {
 interface ContextMenuActions {
   occurrences: ExpandedOccurrence[]
   calendars: Calendar[]
+  taskItems?: CalendarTaskItem[]
+  taskEntries?: (item: CalendarTaskItem) => ContextMenuEntry[]
+  newTaskAt?: (day: DateTime) => void
   /** How long "New event here" makes an event on the hour grid (Settings). */
   defaultEventMinutes: number
   /** Put the keyboard cursor on the event right-clicked. */
@@ -59,8 +63,19 @@ export function useCalendarContextMenu(actions: ContextMenuActions): {
   // listener is bound once rather than after every render.
   const onContextMenu = useEffectEvent((e: MouseEvent): void => {
     const target = e.target as HTMLElement
-    if (target.closest('input, textarea, [contenteditable="true"], [role="dialog"], [role="menu"]')) return
+    if (e.defaultPrevented || target.closest('input, textarea, [contenteditable="true"], [role="menu"]')) return
+    const dialog = target.closest('[role="dialog"]')
+    if (dialog && !dialog.hasAttribute('data-calendar-peek')) return
     const at = { x: e.clientX, y: e.clientY }
+
+    const taskEl = target.closest<HTMLElement>('[data-calendar-task]')
+    if (taskEl) {
+      const item = actions.taskItems?.find((task) => task.id === taskEl.dataset.calendarTask)
+      if (!item || !actions.taskEntries) return
+      e.preventDefault()
+      setMenu({ at, label: item.title, entries: actions.taskEntries(item) })
+      return
+    }
 
     const eventEl = target.closest<HTMLElement>('[data-occurrence-id]')
     if (eventEl) {
@@ -80,7 +95,7 @@ export function useCalendarContextMenu(actions: ContextMenuActions): {
             onSelect: () => actions.open(occ)
           },
           {
-            label: readOnly ? t('contextMenu.copyToMine') : t('contextMenu.duplicate'),
+            label: t('contextMenu.duplicate'),
             icon: <Copy className="h-3.5 w-3.5" />,
             onSelect: () => actions.duplicate(occ)
           },
@@ -119,6 +134,11 @@ export function useCalendarContextMenu(actions: ContextMenuActions): {
           icon: <CalendarPlus className="h-3.5 w-3.5" />,
           onSelect: () => actions.newEventAt(slot.start, slot.end, slot.allDay, at.x)
         },
+        ...(actions.newTaskAt ? [{
+          label: t('tasks.createTask'),
+          icon: <ListPlus className="h-3.5 w-3.5" />,
+          onSelect: () => actions.newTaskAt?.(day)
+        }] : []),
         {
           label: t('contextMenu.openDay'),
           icon: <CalendarDays className="h-3.5 w-3.5" />,

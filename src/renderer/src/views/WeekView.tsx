@@ -17,6 +17,7 @@ import { layoutAllDayEvents } from '../dnd/layout-allday-events'
 import { useEventResize } from '../dnd/use-event-resize'
 import { useSlotDragSelect } from '../dnd/use-slot-drag-select'
 import { useWheelNavigation } from '../hooks/use-wheel-navigation'
+import { isCalendarTask } from '../lib/calendar-task-items'
 import { useDisplayPreferences, HOUR_HEIGHT_BY_SIZE } from '../context/DisplayPreferencesContext'
 import type { EventEditorDraftPreview } from '../editor/EventEditorDialog'
 import { useToday } from '../hooks/use-now'
@@ -344,6 +345,7 @@ export const WeekView: React.FC<WeekViewProps> = ({
                       isDragging={draggedOccurrenceId === l.occ.id}
                       isSelected={selectedOccurrenceId === l.occ.id}
                       occurrenceId={l.occ.id}
+                      task={isCalendarTask(l.occ) ? l.occ.task : undefined}
                       title={l.occ.title}
                       color={l.occ.color}
                       onDragStart={(e) => onDragStart?.(e, l.occ)}

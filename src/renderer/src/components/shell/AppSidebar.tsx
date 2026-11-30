@@ -20,6 +20,7 @@ interface AppSidebarProps {
   onOpenAccount: (accountId: string | null) => void
   onAddAccount: () => void
   children?: React.ReactNode
+  afterCalendars?: React.ReactNode
   dateColors?: ReadonlyMap<string, readonly string[]>
 }
 
@@ -39,6 +40,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
   onOpenAccount,
   onAddAccount,
   children,
+  afterCalendars,
   dateColors
 }) => {
   if (collapsed) return null
@@ -54,7 +56,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         onPrevMonth={onPrevMonth}
         onNextMonth={onNextMonth}
       />
-      {children ?? <SidebarCalendars
+      {children ?? <><SidebarCalendars
         accounts={accounts}
         calendars={calendars}
         onToggleVisibility={onToggleCalendarVisibility}
@@ -62,7 +64,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         onChangeColor={onChangeCalendarColor}
         onOpenAccount={onOpenAccount}
         onAddAccount={onAddAccount}
-      />}
+      />{afterCalendars}</>}
     </aside>
   )
 }
