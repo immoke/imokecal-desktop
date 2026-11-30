@@ -1,5 +1,5 @@
 import { ipcMain } from 'electron'
-import { IPC_CHANNELS, type ConnectCalDavInput, type ProviderStatus } from '@shared/ipc-contract'
+import { IPC_CHANNELS, type ConnectionWorkspace, type ConnectCalDavInput, type ProviderStatus, type ReusableConnection } from '@shared/ipc-contract'
 import { isOAuthProvider, type OAuthClientInfo, type OAuthProvider } from '@shared/oauth-client'
 import { getDatabase } from '../db/database'
 import { GoogleOAuthManager } from '../oauth/google-oauth'
@@ -15,6 +15,7 @@ import { AccountsRepo } from '../db/repos/accounts-repo'
 import { detachAccount } from '../db/repos/detach-account'
 import { settleDefaultCalendar } from '../db/repos/default-calendar'
 import type { CalendarAccount } from '@shared/event-model'
+import { listTaskServerSignIns, saveTaskServer } from '../task-servers'
 
 let syncWorkerInstance: SyncWorker | null = null
 
@@ -32,12 +33,55 @@ function requireOAuthProvider(provider: unknown): OAuthProvider {
   return provider
 }
 
+interface SavedConnection {
+  id: string
+  name: string
+  address: URL
+  username: string
+  password: string
+  synology?: boolean
+}
+
+function connectionAddress(raw: string): URL | undefined {
+  const url = URL.parse(raw)
+  if (url && ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password &&
+    !url.search && !url.hash && !sendsPasswordInClear(url.href)) return url
+  return undefined
+}
+
+function sameConnection(a: SavedConnection, b: SavedConnection): boolean {
+  return a.username === b.username && a.address.origin === b.address.origin
+}
+
+function requireWorkspace(value: unknown): ConnectionWorkspace {
+  if (value !== 'calendar' && value !== 'tasks') throw new Error('Invalid connection workspace')
+  return value
+}
+
 export function registerAuthSyncIpcHandlers(): void {
   const db = getDatabase()
   const googleOAuth = new GoogleOAuthManager(db)
   const msOAuth = new MicrosoftOAuthManager(db)
   const secureStore = new SecureStore(db)
   const accounts = new AccountsRepo(db)
+
+  const calendarConnections = (): SavedConnection[] => accounts.listActive('caldav').flatMap((account) => {
+    const credentials = secureStore.getToken<CalDavCredentials & { provider?: string }>(account.id)
+    if (!credentials || typeof credentials.url !== 'string' || !credentials.username || !credentials.password) return []
+    const address = connectionAddress(credentials.url)
+    if (!address) return []
+    const synology = credentials.provider === 'synology' ||
+      ((credentials.provider === undefined || credentials.provider === 'generic') &&
+        (/\/caldav\.php(?:\/|$)/i.test(address.pathname) ||
+          address.pathname.replace(/\/+$/, '').endsWith(`/caldav/${encodeURIComponent(credentials.username)}`)))
+    return [{ id: account.id, name: account.name, address, username: credentials.username, password: credentials.password, synology }]
+  })
+  const taskConnections = (): SavedConnection[] => listTaskServerSignIns().flatMap((server) => {
+    const address = connectionAddress(server.homeUrl)
+    return address && server.username && server.password
+      ? [{ id: server.id, name: server.name, address, username: server.username, password: server.password }]
+      : []
+  })
 
   if (!syncWorkerInstance) {
     initSync(() => ({
@@ -58,6 +102,7 @@ export function registerAuthSyncIpcHandlers(): void {
   ipcMain.removeHandler(IPC_CHANNELS.AUTH.GET_OAUTH_CLIENT)
   ipcMain.removeHandler(IPC_CHANNELS.AUTH.SAVE_OAUTH_CLIENT)
   ipcMain.removeHandler(IPC_CHANNELS.AUTH.CLEAR_OAUTH_CLIENT)
+  for (const channel of Object.values(IPC_CHANNELS.CONNECTIONS)) ipcMain.removeHandler(channel)
   ipcMain.removeHandler(IPC_CHANNELS.SYNC.TRIGGER_NOW)
   ipcMain.removeHandler(IPC_CHANNELS.SYNC.GET_STATUS)
 
@@ -130,60 +175,84 @@ export function registerAuthSyncIpcHandlers(): void {
     }
   })
 
-  // CalDAV Connection
+  async function connectCalDav(input: ConnectCalDavInput, reused?: SavedConnection): Promise<CalendarAccount> {
+    if (!secureStore.isAvailable()) {
+      throw new Error('OS Keyring encryption is unavailable. Cannot store credentials securely.')
+    }
+    const normalizedUrl = reused?.address.href ?? normalizeCalDavUrl(input.provider, input.serverUrl, input.username)
+    if (sendsPasswordInClear(normalizedUrl)) {
+      throw new Error('Use https:// for this server: on http:// the password would cross the internet unencrypted')
+    }
+    const adapter = new CalDavAdapter({ url: normalizedUrl, username: input.username, password: input.password })
+    const found = await adapter.locateCalendarHome(Boolean(reused))
+    // Discover the event collections before copying a task login. A server
+    // must never nominate a different origin to receive an existing password.
+    if (reused && connectionAddress(found.url)?.origin !== reused.address.origin) {
+      throw new Error('The saved connection resolved to a different server')
+    }
+    const calendars = reused ? found.calendars.filter((calendar) => calendar.supportsEvents !== false &&
+      connectionAddress(calendar.href)?.origin === reused.address.origin) : found.calendars
+    if (calendars.length === 0) throw new Error(`No calendars found at ${normalizedUrl}`)
+
+    if (reused) {
+      const existing = calendarConnections().find((connection) => sameConnection(connection, reused))
+      if (existing) return accounts.get(existing.id)!
+    }
+    const { accountId, takeOver } = resolveCalDavAccount(
+      { homeUrl: found.url, username: input.username, calendarIds: calendars.map((calendar) => calendar.href) },
+      accounts, (id) => secureStore.getToken<CalDavCredentials>(id)
+    )
+    const displayName = input.name?.trim() || defaultCalDavName(input.provider, normalizedUrl)
+    const account = db.transaction(() => {
+      secureStore.storeToken(accountId, {
+        url: found.url, username: input.username, password: input.password, provider: input.provider
+      })
+      const saved = accounts.upsert({ id: accountId, type: 'caldav', name: displayName, email: input.username })
+      accounts.moveCalendars(takeOver, accountId)
+      return saved
+    })()
+    if (reused) syncWorkerInstance?.syncNow(accountId).catch(() => {})
+    else syncWorkerInstance?.triggerSync().catch(() => {})
+    return account
+  }
+
   ipcMain.handle(IPC_CHANNELS.AUTH.CONNECT_CALDAV, async (_event, input: ConnectCalDavInput) => {
     try {
-      if (!secureStore.isAvailable()) {
-        throw new Error('OS Keyring encryption is unavailable. Cannot store credentials securely.')
-      }
-
-      const normalizedUrl = normalizeCalDavUrl(input.provider, input.serverUrl, input.username)
-      if (sendsPasswordInClear(normalizedUrl)) {
-        throw new Error('Use https:// for this server: on http:// the password would cross the internet unencrypted')
-      }
-      const adapter = new CalDavAdapter({
-        url: normalizedUrl,
-        username: input.username,
-        password: input.password
-      })
-
-      // Follow the address down to where the calendars actually are, so a bare
-      // server URL works. An account with nothing to show is refused here
-      // rather than connected empty - the old behaviour, which looked like a
-      // sync bug.
-      const { url: calendarHomeUrl, calendars } = await adapter.locateCalendarHome()
-      if (calendars.length === 0) {
-        throw new Error(`No calendars found at ${normalizedUrl}`)
-      }
-
-      const { accountId, takeOver } = resolveCalDavAccount(
-        { homeUrl: calendarHomeUrl, username: input.username, calendarIds: calendars.map((c) => c.href) },
-        accounts,
-        (id) => secureStore.getToken<CalDavCredentials>(id)
-      )
-      const displayName = input.name?.trim() || defaultCalDavName(input.provider, normalizedUrl)
-
-      // Store credentials encrypted in SecureStore
-      secureStore.storeToken(accountId, {
-        url: calendarHomeUrl,
-        username: input.username,
-        password: input.password,
-        provider: input.provider
-      })
-
-      const account = db.transaction(() => {
-        const saved = accounts.upsert({ id: accountId, type: 'caldav', name: displayName, email: input.username })
-        accounts.moveCalendars(takeOver, accountId)
-        return saved
-      })()
-
-      if (syncWorkerInstance) {
-        syncWorkerInstance.triggerSync().catch(() => {})
-      }
-
-      return { success: true, account }
+      return { success: true, account: await connectCalDav(input) }
     } catch (err) {
       return { success: false, message: describeError(err) }
+    }
+  })
+
+  ipcMain.handle(IPC_CHANNELS.CONNECTIONS.LIST_REUSABLE, (_event, value: unknown): ReusableConnection[] => {
+    const target = requireWorkspace(value)
+    const calendars = calendarConnections()
+    const tasks = taskConnections()
+    const sources = target === 'tasks' ? calendars.filter((connection) => connection.synology) : tasks
+    const configured = target === 'tasks' ? tasks : calendars
+    return sources.filter((source) => !configured.some((connection) => sameConnection(connection, source)))
+      .map(({ id, name, username, address }) => ({ id, name, username, host: address.host }))
+  })
+
+  ipcMain.handle(IPC_CHANNELS.CONNECTIONS.REUSE, async (_event, value: unknown, sourceId: unknown): Promise<string> => {
+    const target = requireWorkspace(value)
+    if (typeof sourceId !== 'string') throw new Error('Invalid connection ID')
+    const from = target === 'tasks' ? calendarConnections().filter((connection) => connection.synology) : taskConnections()
+    const source = from.find((connection) => connection.id === sourceId)
+    if (!source) throw new Error('The saved connection is no longer available')
+    const configured = target === 'tasks' ? taskConnections() : calendarConnections()
+    const existing = configured.find((connection) => sameConnection(connection, source))
+    if (existing) return existing.id
+
+    const { name, username, password, address } = source
+    try {
+      const saved = target === 'tasks'
+        ? await saveTaskServer({ name, username, password, serverUrl: address.href }, true)
+        : await connectCalDav({ provider: 'synology', name, username, password }, source)
+      return saved.id
+    } catch {
+      // Keep a server's response out of this IPC result when using a saved secret.
+      throw new Error('Could not reuse the saved connection')
     }
   })
 

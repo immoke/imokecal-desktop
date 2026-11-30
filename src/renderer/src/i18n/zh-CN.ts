@@ -25,6 +25,14 @@ export const zhCN = {
     seriesTextOnly: '重复任务可编辑系列标题和描述。请在原应用中查看或调整提醒。',
     unconfirmed: '服务器尚未确认新的任务状态，请刷新查看。'
   },
+  connectionReuse: {
+    fromCalendar: '可复用已有的群晖日历连接',
+    fromTasks: '可复用已有的群晖任务连接',
+    addToTasks: '复用到任务',
+    addToCalendar: '复用到日历',
+    connecting: '正在连接…',
+    failed: '无法复用此连接。请检查原连接，或在当前工作区手动添加。'
+  },
   appName: 'xrncal',
   common: {
     cancel: '取消',

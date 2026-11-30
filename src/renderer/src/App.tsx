@@ -52,6 +52,7 @@ import AppHeader from './components/shell/AppHeader'
 import AppSidebar from './components/shell/AppSidebar'
 import { SidebarTaskLists } from './components/shell/SidebarTaskLists'
 import TaskServersDialog from './components/TaskServersDialog'
+import ConnectionReuseBar from './components/ConnectionReuseBar'
 import { useEventDnD } from './dnd/use-event-dnd'
 import { NotionToaster, toast, showFriendlyError, ContextMenu } from './components/ui'
 import { DisplayPreferencesProvider, displayPreferencesOf } from './context/DisplayPreferencesContext'
@@ -137,6 +138,9 @@ const CalendarApp: React.FC = () => {
   const data = useCalendarData(queryRange, ready)
   const { calendars, accounts, occurrences, conflicts, reload } = data
   const taskWorkspace = useTaskWorkspace(showTasks)
+  const connectionRefreshKey = JSON.stringify([
+    accounts.map(({ id, updatedAt }) => [id, updatedAt]), taskWorkspace.sources
+  ])
   const taskDateColors = useMemo(() => {
     const colors = new Map<string, string[]>()
     for (const list of taskWorkspace.selectedList ? [taskWorkspace.selectedList] : taskWorkspace.lists) {
@@ -607,6 +611,19 @@ const CalendarApp: React.FC = () => {
           </AppSidebar>
         )}
 
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        {ready && !welcomeOpen && (!showTasks || taskWorkspace.serversReady) && (
+          <ConnectionReuseBar key={showTasks ? 'tasks' : 'calendar'} target={showTasks ? 'tasks' : 'calendar'}
+            refreshKey={connectionRefreshKey} onReuse={async (sourceId) => {
+              if (showTasks) await taskWorkspace.reuseServer(sourceId)
+              else {
+                const api = window.xrncal?.connections
+                if (!api) throw new Error('Calendar connection is unavailable')
+                await api.reuse('calendar', sourceId)
+                await reload()
+              }
+            }} />
+        )}
         {showTasks ? (
           <TasksView key={taskWorkspace.account?.id} workspace={taskWorkspace} dueOn={taskDay} clearDate={() => setTaskDay(null)}
             onAddServer={() => setShowTaskServers(true)} />
@@ -710,6 +727,7 @@ const CalendarApp: React.FC = () => {
             />
           )}
         </main>}
+        </div>
       </div>
 
       {showTaskServers && <TaskServersDialog workspace={taskWorkspace} onClose={() => setShowTaskServers(false)} />}

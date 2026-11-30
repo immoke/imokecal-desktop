@@ -12,31 +12,34 @@ interface SavedTaskServer extends TaskServer {
 
 const tokenId = 'task-workspace:servers'
 const credentialStore = () => new SecureStore(getDatabase())
-const records = () => credentialStore().getToken<SavedTaskServer[]>(tokenId) ?? []
 const publicServer = ({ id, name, serverUrl, username }: SavedTaskServer): TaskServer => ({ id, name, serverUrl, username })
 
+export function listTaskServerSignIns(): SavedTaskServer[] {
+  return credentialStore().getToken<SavedTaskServer[]>(tokenId) ?? []
+}
+
 export function listTaskServers(): TaskServer[] {
-  return records().map(publicServer)
+  return listTaskServerSignIns().map(publicServer)
 }
 
 export function getTaskServer(id: string): SavedTaskServer {
-  const server = records().find((record) => record.id === id)
+  const server = listTaskServerSignIns().find((record) => record.id === id)
   if (!server) throw new Error('Task server is not configured')
   return server
 }
 
 export function removeTaskServer(id: string): void {
-  const remaining = records().filter((record) => record.id !== id)
+  const remaining = listTaskServerSignIns().filter((record) => record.id !== id)
   if (remaining.length) credentialStore().storeToken(tokenId, remaining)
   else credentialStore().deleteToken(tokenId)
 }
 
-export async function saveTaskServer(input: TaskServerInput): Promise<TaskServer> {
+export async function saveTaskServer(input: TaskServerInput, reuseSavedAddress = false): Promise<TaskServer> {
   const previous = input.id ? getTaskServer(input.id) : undefined
   const serverUrl = input.serverUrl.trim()
   const username = input.username.trim()
   if (serverUrl.includes('://') && !/^https?:\/\//i.test(serverUrl)) throw new Error('Invalid Synology server address')
-  const address = new URL(normalizeCalDavUrl('synology', serverUrl, username))
+  const address = new URL(reuseSavedAddress ? serverUrl : normalizeCalDavUrl('synology', serverUrl, username))
   if (!['http:', 'https:'].includes(address.protocol) || address.username || address.password ||
     address.search || address.hash || sendsPasswordInClear(address.href)) throw new Error('Invalid Synology server address')
 
@@ -60,13 +63,16 @@ export async function saveTaskServer(input: TaskServerInput): Promise<TaskServer
     name: input.name.trim() || address.hostname,
     serverUrl, username, password, homeUrl
   }
-  const current = records()
+  const current = listTaskServerSignIns()
   const latest = current.find((record) => record.id === saved.id)
   if (previous && (!latest || latest.homeUrl !== previous.homeUrl || latest.password !== previous.password ||
     latest.name !== previous.name || latest.username !== previous.username || latest.serverUrl !== previous.serverUrl)) {
     throw new Error('Task server settings have changed')
   }
-  if (current.some((record) => record.id !== saved.id && record.homeUrl === homeUrl && record.username === username)) {
+  const duplicate = current.find((record) => record.id !== saved.id && record.username === username &&
+    (reuseSavedAddress ? URL.parse(record.homeUrl)?.origin === address.origin : record.homeUrl === homeUrl))
+  if (duplicate) {
+    if (reuseSavedAddress) return publicServer(duplicate)
     throw new Error('This Synology task server is already configured')
   }
   credentialStore().storeToken(tokenId, previous ? current.map((record) => record.id === saved.id ? saved : record) : [...current, saved])

@@ -33,6 +33,14 @@ export const resources = {
         seriesTextOnly: 'You can edit the title and description of the series. View or change its reminders in the original app.',
         unconfirmed: 'The server has not confirmed the updated status. Refresh to check.'
       },
+      connectionReuse: {
+        fromCalendar: 'Reuse a saved Synology calendar connection',
+        fromTasks: 'Reuse a saved Synology task connection',
+        addToTasks: 'Use for Tasks',
+        addToCalendar: 'Use for Calendar',
+        connecting: 'Connecting…',
+        failed: 'Could not reuse this connection. Check the original connection or add it manually.'
+      },
       common: {
         cancel: 'Cancel',
         copy: 'Copy',
@@ -749,6 +757,14 @@ export const resources = {
         readOnly: 'Chỉ có thể xem công việc này.',
         seriesTextOnly: 'Bạn có thể sửa tiêu đề và mô tả của chuỗi công việc. Xem hoặc đổi lời nhắc trong ứng dụng gốc.',
         unconfirmed: 'Máy chủ chưa xác nhận trạng thái mới. Hãy làm mới để kiểm tra.'
+      },
+      connectionReuse: {
+        fromCalendar: 'Dùng lại kết nối lịch Synology đã lưu',
+        fromTasks: 'Dùng lại kết nối công việc Synology đã lưu',
+        addToTasks: 'Dùng cho công việc',
+        addToCalendar: 'Dùng cho lịch',
+        connecting: 'Đang kết nối…',
+        failed: 'Không dùng lại được kết nối này. Hãy kiểm tra kết nối gốc hoặc thêm thủ công.'
       },
       common: {
         cancel: 'Hủy',

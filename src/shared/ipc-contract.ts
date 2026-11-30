@@ -63,6 +63,10 @@ export const IPC_CHANNELS = {
     SAVE_OAUTH_CLIENT: 'xrncal:auth:save-oauth-client',
     CLEAR_OAUTH_CLIENT: 'xrncal:auth:clear-oauth-client'
   },
+  CONNECTIONS: {
+    LIST_REUSABLE: 'xrncal:connections:list-reusable',
+    REUSE: 'xrncal:connections:reuse'
+  },
   SYNC: {
     TRIGGER_NOW: 'xrncal:sync:trigger-now',
     GET_STATUS: 'xrncal:sync:get-status',
@@ -233,6 +237,15 @@ export interface ConnectCalDavInput {
   name?: string
 }
 
+export type ConnectionWorkspace = 'calendar' | 'tasks'
+
+export interface ReusableConnection {
+  id: string
+  name: string
+  username: string
+  host: string
+}
+
 export interface XrncalAPI {
   app: {
     getVersion: () => Promise<string>
@@ -274,6 +287,10 @@ export interface XrncalAPI {
     /** Throws when the details are invalid or there is no keyring to encrypt them with. */
     saveOAuthClient: (provider: OAuthProvider, client: OAuthClientForm) => Promise<void>
     clearOAuthClient: (provider: OAuthProvider) => Promise<void>
+  }
+  connections: {
+    listReusable: (target: ConnectionWorkspace) => Promise<ReusableConnection[]>
+    reuse: (target: ConnectionWorkspace, sourceId: string) => Promise<string>
   }
   sync: {
     /** Sync all configured sources, or one remote account or online subscription. */

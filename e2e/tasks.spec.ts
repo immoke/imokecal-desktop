@@ -72,6 +72,97 @@ async function addTaskServer(page: Page, name: string, address: string) {
   await expect(dialog).toHaveCount(0)
 }
 
+async function listenForReuseTest(name: string) {
+  const requests = { events: 0, tasks: 0 }
+  const server = createServer(async (request, response) => {
+    if (request.headers.authorization !== auth) {
+      response.writeHead(401).end()
+      return
+    }
+    if (request.method === 'PROPFIND') {
+      xml(response, collection(list, `${name} inbox`, 'VTODO') + collection(`${home}calendar/`, `${name} calendar`, 'VEVENT'))
+    } else if (request.method === 'REPORT') {
+      const chunks: Buffer[] = []
+      for await (const chunk of request) chunks.push(Buffer.from(chunk))
+      const taskQuery = Buffer.concat(chunks).toString().includes('name="VTODO"')
+      if (taskQuery) requests.tasks++
+      else requests.events++
+      xml(response, taskQuery ? resource(href, '"reuse-fixture"', initial.replace('Existing NAS task', `${name} task`)) : '')
+    } else response.writeHead(405).end()
+  })
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  const address = server.address()
+  if (!address || typeof address === 'string') throw new Error('Missing mock server address')
+  return {
+    url: `http://127.0.0.1:${address.port}${home}`,
+    requests,
+    close: () => new Promise<void>((resolve) => server.close(() => resolve()))
+  }
+}
+
+test('reuses saved Synology connections in either workspace on confirmation', async () => {
+  const calendarServer = await listenForReuseTest('Calendar source')
+  const taskServer = await listenForReuseTest('Task source')
+  try {
+    const running = await launchApp()
+    const { page } = running
+    async function switchTo(from: 'Tasks' | 'Calendar', target: 'Tasks' | 'Calendar') {
+      await page.getByRole('banner').getByRole('button', { name: from, exact: true }).click()
+      await page.getByRole('menuitem', { name: target, exact: true }).click()
+    }
+    try {
+      const calendar = await page.evaluate(async (url) => window.xrncal.auth.connectCalDav({
+        provider: 'generic', serverUrl: url, username: 'task-test', password: 'fixture-only', name: 'Calendar first'
+      }), calendarServer.url)
+      expect(calendar.success, calendar.message).toBe(true)
+      await page.reload()
+      await expect(page.getByText('Calendar source calendar', { exact: true })).toBeVisible()
+      await switchTo('Calendar', 'Tasks')
+
+      const fromCalendar = page.getByRole('region', { name: 'Reuse a saved Synology calendar connection' })
+      await expect(fromCalendar.getByText(/Calendar first · task-test@/)).toBeVisible()
+      expect(calendarServer.requests.tasks).toBe(0)
+      const candidates = await page.evaluate(() => window.xrncal.connections.listReusable('tasks'))
+      expect(candidates).toHaveLength(1)
+      expect(Object.keys(candidates[0]).sort()).toEqual(['host', 'id', 'name', 'username'])
+      await fromCalendar.getByRole('button', { name: 'Use for Tasks' }).click()
+      await expect(page.getByRole('checkbox', { name: 'Calendar source task' })).toBeVisible()
+      await expect(fromCalendar).toHaveCount(0)
+      expect(calendarServer.requests.tasks).toBeGreaterThan(0)
+      expect(await page.evaluate(() => window.xrncal.tasks.servers())).toHaveLength(1)
+      const converted = await page.evaluate((sourceId) => window.xrncal.connections.reuse('tasks', sourceId), candidates[0].id)
+      expect((await page.evaluate(() => window.xrncal.tasks.servers())).map((server) => server.id)).toEqual([converted])
+
+      await page.getByRole('button', { name: 'Task servers', exact: true }).click()
+      await addTaskServer(page, 'Tasks first', taskServer.url)
+      await expect(page.getByRole('checkbox', { name: 'Task source task' })).toBeVisible()
+      expect(taskServer.requests.events).toBe(0)
+      await switchTo('Tasks', 'Calendar')
+      const fromTasks = page.getByRole('region', { name: 'Reuse a saved Synology task connection' })
+      await expect(fromTasks.getByText(/Tasks first · task-test@/)).toBeVisible()
+      expect(taskServer.requests.events).toBe(0)
+      await fromTasks.getByRole('button', { name: 'Use for Calendar' }).click()
+      await expect(page.getByText('Task source calendar', { exact: true })).toBeVisible()
+      await expect(fromTasks).toHaveCount(0)
+      expect(taskServer.requests.events).toBeGreaterThan(0)
+
+      await switchTo('Calendar', 'Tasks')
+      await page.getByRole('button', { name: 'Task servers', exact: true }).click()
+      await page.getByRole('button', { name: 'Remove server Calendar first', exact: true }).click()
+      await page.getByRole('button', { name: 'Remove task server', exact: true }).click()
+      await expect(page.getByRole('button', { name: 'Use for Tasks' })).toBeVisible()
+      await switchTo('Tasks', 'Calendar')
+      await expect(page.getByText('Calendar source calendar', { exact: true })).toBeVisible()
+      expect(running.errors).toEqual([])
+    } finally {
+      await running.close()
+    }
+  } finally {
+    await Promise.all([calendarServer.close(), taskServer.close()])
+  }
+})
+
 test('reads an existing task and confirms complete and reopen through CalDAV', async ({ request: web }, testInfo) => {
   let ics = initial
   let revision = 1

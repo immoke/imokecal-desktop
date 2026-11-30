@@ -150,19 +150,36 @@ export function useTaskWorkspace(enabled: boolean) {
     }
   }
 
-  async function saveServer(input: TaskServerInput) {
+  async function connectServer(save: () => Promise<TaskServer>) {
     if (!api || pending.current) throw new Error('Task server is busy')
     pending.current = true
     setSaving(true)
     try {
-      const saved = await api.saveServer(input)
-      setSources((current) => input.id ? current.map((item) => item.id === saved.id ? saved : item) : [...current, saved])
+      const saved = await save()
+      setSources((current) => current.some((item) => item.id === saved.id)
+        ? current.map((item) => item.id === saved.id ? saved : item) : [...current, saved])
       setSnapshots((current) => Object.fromEntries(Object.entries(current).filter(([id]) => id !== saved.id)))
       selectServer(saved.id)
     } finally {
       pending.current = false
       setSaving(false)
     }
+  }
+
+  async function saveServer(input: TaskServerInput) {
+    if (!api) throw new Error('Task server is unavailable')
+    await connectServer(() => api.saveServer(input))
+  }
+
+  async function reuseServer(sourceId: string) {
+    const connections = window.xrncal?.connections
+    if (!api || !connections) throw new Error('Task server is unavailable')
+    await connectServer(async () => {
+      const id = await connections.reuse('tasks', sourceId)
+      const saved = (await api.servers()).find((server) => server.id === id)
+      if (!saved) throw new Error('Task server is unavailable')
+      return saved
+    })
   }
 
   async function removeServer(id: string) {
@@ -182,7 +199,7 @@ export function useTaskWorkspace(enabled: boolean) {
 
   return {
     sources, account, lists, selectedList, selectList, selectServer, sync, changeList, createTask, changeTask,
-    saveServer, removeServer, serversReady, serverError,
+    saveServer, reuseServer, removeServer, serversReady, serverError,
     busy: syncing || saving, syncing, saving, loading: Boolean(id && !snapshot && api), error: snapshot?.error
   }
 }

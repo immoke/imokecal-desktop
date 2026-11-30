@@ -166,9 +166,9 @@ export class CalDavAdapter {
    * Returns the URL to store as the account's base, so every later sync lists
    * calendars with the single PROPFIND in `discoverCalendars`.
    */
-  async locateCalendarHome(): Promise<{ url: string; calendars: CalDavCalendarDescriptor[] }> {
+  async locateCalendarHome(includeComponentSet = false): Promise<{ url: string; calendars: CalDavCalendarDescriptor[] }> {
     const start = this.creds.url
-    const here = await this.calendarsAt(start)
+    const here = await this.calendarsAt(start, includeComponentSet)
     if (here.length > 0) return { url: start, calendars: here }
 
     const principal =
@@ -179,14 +179,14 @@ export class CalDavAdapter {
     const home = await this.propHref(principal, 'calendar-home-set')
     if (!home) return { url: start, calendars: [] }
 
-    return { url: home, calendars: await this.calendarsAt(home) }
+    return { url: home, calendars: await this.calendarsAt(home, includeComponentSet) }
   }
 
   /** Calendars directly under `url`; none (rather than an error) when the server
    *  will not list it, so discovery can move on. A 401 still throws. */
-  private async calendarsAt(url: string): Promise<CalDavCalendarDescriptor[]> {
+  private async calendarsAt(url: string, includeComponentSet: boolean): Promise<CalDavCalendarDescriptor[]> {
     const res = await this.propfind(url, '1', `<D:resourcetype/>
-    <D:displayname/>
+    <D:displayname/>${includeComponentSet ? '\n    <C:supported-calendar-component-set/>' : ''}
     <I:calendar-color/>
     <CS:getctag/>
     <D:current-user-privilege-set/>`)

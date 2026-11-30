@@ -90,6 +90,10 @@ describe('IPC Channels and Contracts', () => {
         saveOAuthClient: async () => undefined,
         clearOAuthClient: async () => undefined
       },
+      connections: {
+        listReusable: async () => [],
+        reuse: async () => 'fixture'
+      },
       sync: {
         triggerNow: async () => ({ success: true, pulledCount: 0, pushedCount: 0, errorCount: 0 }),
         getStatus: async () => ({ isSyncing: false, pendingPushesCount: 0, connectedAccounts: [] }),

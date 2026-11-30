@@ -34,6 +34,10 @@ const xrncalApi: XrncalAPI = {
     saveOAuthClient: (provider, client) => ipcRenderer.invoke(IPC_CHANNELS.AUTH.SAVE_OAUTH_CLIENT, provider, client),
     clearOAuthClient: (provider) => ipcRenderer.invoke(IPC_CHANNELS.AUTH.CLEAR_OAUTH_CLIENT, provider)
   },
+  connections: {
+    listReusable: (target) => ipcRenderer.invoke(IPC_CHANNELS.CONNECTIONS.LIST_REUSABLE, target),
+    reuse: (target, sourceId) => ipcRenderer.invoke(IPC_CHANNELS.CONNECTIONS.REUSE, target, sourceId)
+  },
   sync: {
     triggerNow: (sourceId) => ipcRenderer.invoke(IPC_CHANNELS.SYNC.TRIGGER_NOW, sourceId),
     getStatus: () => ipcRenderer.invoke(IPC_CHANNELS.SYNC.GET_STATUS),
