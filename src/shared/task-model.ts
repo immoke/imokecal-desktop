@@ -3,6 +3,7 @@ export interface CalDavTask extends Omit<TaskDetails, 'dueTime'> {
   listId: string
   dueTime?: string
   completed: boolean
+  completedAt?: string
   readOnly: boolean
   /** A recurring task whose master title and description can be edited. */
   canEditSeries?: boolean

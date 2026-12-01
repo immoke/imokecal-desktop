@@ -3,10 +3,11 @@ import { Link2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { ConnectionWorkspace, ReusableConnection } from '@shared/ipc-contract'
 
-export default function ConnectionReuseBar({ target, refreshKey, onReuse }: {
+export default function ConnectionReuseBar({ target, refreshKey, onReuse, compact = false }: {
   target: ConnectionWorkspace
   refreshKey: string
   onReuse: (sourceId: string) => Promise<void>
+  compact?: boolean
 }) {
   const { t } = useTranslation()
   const api = window.xrncal?.connections
@@ -45,7 +46,7 @@ export default function ConnectionReuseBar({ target, refreshKey, onReuse }: {
   }
 
   return (
-    <section aria-label={heading} className="shrink-0 border-b border-hairline bg-surface px-5 py-2.5">
+    <section aria-label={heading} className={compact ? 'px-1.5 py-2' : 'shrink-0 border-b border-hairline bg-surface px-5 py-2.5'}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <Link2 className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
         <span className="text-sm font-medium text-primary">{heading}</span>

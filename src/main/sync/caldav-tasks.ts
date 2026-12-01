@@ -54,6 +54,7 @@ function listedTask(item: CalDavItem, id: string, listId: string, listReadOnly: 
       description: parsed.description,
       reminderMinutes: parsed.reminderMinutes,
       completed: parsed.completed,
+      completedAt: parsed.completedAt,
       readOnly: listReadOnly || parsed.readOnly,
       canEditSeries: !listReadOnly && parsed.canEditSeries
     },

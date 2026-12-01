@@ -7,7 +7,7 @@ import type { AccountsPageProps, AccountsView } from './accounts-nav'
 import {
   AccountDetailView,
   AccountListView,
-  NewLocalCalendarView,
+  NewCalendarView,
   RemoveAccountView,
   RemoveCalendarView
 } from './AccountViews'
@@ -99,17 +99,19 @@ export const AccountsDialog: React.FC<AccountsDialogProps> = (props) => {
           ? t('accounts.removeTitle')
           : view.name === 'removeCalendar'
             ? t('accounts.deleteCalendar')
-            : view.name === 'add'
-            ? t('addAccount.title')
-            : view.name === 'connect'
-              ? t(`addAccount.providers.${view.provider}.title`)
-              : view.name === 'local'
-                ? t('addAccount.providers.local.action')
-                : view.name === 'holidays'
-                  ? t('holidays.title')
-                  : view.name === 'subscriptions'
-                    ? t('subscriptions.title')
-                    : t('addAccount.allSet')
+            : view.name === 'newCalendar'
+              ? t('calendarList.createCalendar')
+              : view.name === 'add'
+                ? t('addAccount.title')
+                : view.name === 'connect'
+                  ? t(`addAccount.providers.${view.provider}.title`)
+                  : view.name === 'local'
+                    ? t('addAccount.providers.local.action')
+                    : view.name === 'holidays'
+                      ? t('holidays.title')
+                      : view.name === 'subscriptions'
+                        ? t('subscriptions.title')
+                        : t('addAccount.allSet')
 
   return (
     <div className="gc-overlay select-none" onMouseDown={onClose}>
@@ -141,7 +143,8 @@ export const AccountsDialog: React.FC<AccountsDialogProps> = (props) => {
           )}
           {view.name === 'add' && <ProviderPickView {...page} />}
           {view.name === 'connect' && <ConnectView key={view.provider} {...page} provider={view.provider} />}
-          {view.name === 'local' && <NewLocalCalendarView {...page} />}
+          {(view.name === 'local' || view.name === 'newCalendar') &&
+            <NewCalendarView key={view.name} {...page} chooseAccount={view.name === 'newCalendar'} />}
           {view.name === 'holidays' && <HolidaysView {...page} />}
           {view.name === 'subscriptions' && <SubscriptionsView {...page} />}
           {view.name === 'choose' && <ChooseCalendarsView {...page} accountId={view.accountId} />}

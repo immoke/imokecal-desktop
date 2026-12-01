@@ -18,7 +18,8 @@ import {
   HardDriveUpload,
   FileUp,
   FileText,
-  Printer
+  Printer,
+  ListChecks
 } from 'lucide-react'
 import { useSettings } from '../context/SettingsContext'
 import { useDialogFocus } from '../hooks/use-dialog-focus'
@@ -36,12 +37,13 @@ import { DateTime } from 'luxon'
 import AppearanceSettings from './AppearanceSettings'
 
 /** `null` is the panel's root list; anything else is the one level below it. */
-export type SettingsSection = 'general' | 'appearance' | 'view'
+export type SettingsSection = 'general' | 'appearance' | 'view' | 'tasks'
 
 const SECTIONS: { id: SettingsSection; icon: typeof SlidersHorizontal }[] = [
   { id: 'appearance', icon: Palette },
   { id: 'general', icon: SlidersHorizontal },
-  { id: 'view', icon: CalendarRange }
+  { id: 'view', icon: CalendarRange },
+  { id: 'tasks', icon: ListChecks }
 ]
 
 interface SettingsPanelProps {
@@ -52,6 +54,7 @@ interface SettingsPanelProps {
 
   /** Opens the accounts dialog, which owns calendars and accounts now. */
   onManageAccounts: () => void
+  onManageTaskServers?: () => void
 
   onOpenShortcuts: () => void
   /** Pick .ics files to import. */
@@ -77,10 +80,11 @@ const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, ch
   </div>
 )
 
-const Toggle: React.FC<{ on: boolean; onChange: (next: boolean) => void }> = ({ on, onChange }) => {
+const Toggle: React.FC<{ on: boolean; onChange: (next: boolean) => void; label?: string }> = ({ on, onChange, label }) => {
   const { t } = useTranslation()
   return (
-    <button type="button" className={on ? 'gc-btn-primary' : 'gc-btn'} onClick={() => onChange(!on)}>
+    <button type="button" className={on ? 'gc-btn-primary' : 'gc-btn'} aria-label={label}
+      aria-pressed={label ? on : undefined} onClick={() => onChange(!on)}>
       {on ? t('common.on') : t('common.off')}
     </button>
   )
@@ -173,7 +177,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = (props) => {
               ? t('settings.title')
               : t(`settings.tab${props.section![0].toUpperCase()}${props.section!.slice(1)}`)}
           </h3>
-          <button type="button" onClick={props.onClose} className="gc-icon-btn">
+          <button type="button" onClick={props.onClose} className="gc-icon-btn" aria-label={t('common.close')}>
             <X className="h-4 w-4" />
           </button>
         </header>
@@ -516,6 +520,19 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = (props) => {
                 </div>
               )}
 
+              {props.section === 'tasks' && (
+                <>
+                  <Row label={t('tasks.showOnCalendar')}>
+                    <Toggle label={t('tasks.showOnCalendar')} on={settings.showTasksOnCalendar}
+                      onChange={(next) => void setSetting('showTasksOnCalendar', next)} />
+                  </Row>
+                  {props.onManageTaskServers && (
+                    <button type="button" className="gc-btn mt-3" onClick={props.onManageTaskServers}>
+                      {t('tasks.servers')}
+                    </button>
+                  )}
+                </>
+              )}
               {props.section === 'view' && (
                 <div>
                   <Row label={t('settings.weekStart')}>

@@ -16,6 +16,7 @@ import { detachAccount } from '../db/repos/detach-account'
 import { settleDefaultCalendar } from '../db/repos/default-calendar'
 import type { CalendarAccount } from '@shared/event-model'
 import { listTaskServerSignIns, saveTaskServer } from '../task-servers'
+import { createSynologyEventCalendar } from '../sync/synology-calendars'
 
 let syncWorkerInstance: SyncWorker | null = null
 
@@ -102,6 +103,8 @@ export function registerAuthSyncIpcHandlers(): void {
   ipcMain.removeHandler(IPC_CHANNELS.AUTH.GET_OAUTH_CLIENT)
   ipcMain.removeHandler(IPC_CHANNELS.AUTH.SAVE_OAUTH_CLIENT)
   ipcMain.removeHandler(IPC_CHANNELS.AUTH.CLEAR_OAUTH_CLIENT)
+  ipcMain.removeHandler(IPC_CHANNELS.CALENDAR.SYNOLOGY_ACCOUNTS)
+  ipcMain.removeHandler(IPC_CHANNELS.CALENDAR.CREATE_SYNOLOGY)
   for (const channel of Object.values(IPC_CHANNELS.CONNECTIONS)) ipcMain.removeHandler(channel)
   ipcMain.removeHandler(IPC_CHANNELS.SYNC.TRIGGER_NOW)
   ipcMain.removeHandler(IPC_CHANNELS.SYNC.GET_STATUS)
@@ -268,6 +271,27 @@ export function registerAuthSyncIpcHandlers(): void {
 
   // Accounts & Sync
   ipcMain.handle(IPC_CHANNELS.AUTH.LIST_ACCOUNTS, (): CalendarAccount[] => accounts.list())
+  ipcMain.handle(IPC_CHANNELS.CALENDAR.SYNOLOGY_ACCOUNTS, () =>
+    calendarConnections().filter((connection) => connection.synology)
+      .map(({ id, name, username }) => ({ id, name, email: username }))
+  )
+  ipcMain.handle(IPC_CHANNELS.CALENDAR.CREATE_SYNOLOGY, async (_event, accountId: unknown, input: unknown) => {
+    if (typeof accountId !== 'string' || typeof input !== 'object' || input === null) {
+      throw new Error('Invalid new calendar')
+    }
+    const { name, color } = input as Record<string, unknown>
+    if (typeof name !== 'string' || !name.trim() || name.trim().length > 120 ||
+      typeof color !== 'string' || !/^#[a-f\d]{6}$/i.test(color)) {
+      throw new Error('Invalid calendar name or colour')
+    }
+    const connection = calendarConnections().find((item) => item.synology && item.id === accountId)
+    if (!connection) throw new Error('The Synology account is no longer connected')
+    const { address, username, password } = connection
+    await createSynologyEventCalendar({ url: address.href, username, password }, { name: name.trim(), color: color.toUpperCase() })
+    // Refresh the existing CalDAV collections after the server has accepted the create.
+    // A later sync failure must not turn a successful create into a retry.
+    syncWorkerInstance?.syncNow(accountId).catch(() => {})
+  })
 
   // Keep the data, drop the provider. See detachAccount for why the account row
   // can only be deleted after its calendars have been re-homed.

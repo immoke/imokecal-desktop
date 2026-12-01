@@ -60,6 +60,8 @@ test('selects year and month in either header and shows a Thursday series when o
     await year.selectOption('2027')
     await month.selectOption('2')
     await expect(sidebar.getByRole('combobox', { name: '选择年份' })).toHaveValue('2027')
+    await expect(page.locator('[data-day="2027-02-01"]').getByText('2月', { exact: true })).toBeVisible()
+    await expect(page.locator('[data-day="2027-02-02"]').getByText('2', { exact: true })).toBeVisible()
 
     const sidebarMonth = sidebar.getByRole('combobox', { name: '选择月份' })
     await expect(sidebarMonth).toHaveValue('2')

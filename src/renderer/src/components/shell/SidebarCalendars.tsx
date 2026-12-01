@@ -24,7 +24,7 @@ interface SidebarCalendarsProps {
   /** Opens the accounts dialog, on this account's page when one is given -
    *  or, for `'subscriptions'`, on the subscriptions page. */
   onOpenAccount: (accountId: string | null) => void
-  onAddAccount: () => void
+  onAddCalendar: () => void
 }
 
 const COLLAPSED_KEY = 'xrncal.sidebar.collapsedGroups'
@@ -49,7 +49,7 @@ export const SidebarCalendars: React.FC<SidebarCalendarsProps> = ({
   onSetVisibility,
   onChangeColor,
   onOpenAccount,
-  onAddAccount
+  onAddCalendar
 }) => {
   const { t } = useTranslation()
   const [collapsed, setCollapsed] = useState<Set<string>>(readCollapsed)
@@ -82,26 +82,19 @@ export const SidebarCalendars: React.FC<SidebarCalendarsProps> = ({
           : group.account?.name || t(`addAccount.providers.${group.kind}.title`)
 
   return (
-    <section className="flex min-h-0 flex-col gap-1" aria-label={t('calendarList.title')}>
+    <section className="flex shrink-0 flex-col gap-1" aria-label={t('calendarList.title')}>
       <div className="flex items-center justify-between px-1.5">
         <span className="text-[11px] font-medium text-muted">{t('calendarList.title')}</span>
         <button
           type="button"
           className="gc-icon-btn h-6 w-6"
-          onClick={onAddAccount}
-          title={t('addAccount.title')}
-          aria-label={t('addAccount.title')}
+          onClick={onAddCalendar}
+          title={t('calendarList.createCalendar')}
+          aria-label={t('calendarList.createCalendar')}
         >
           <Plus className="h-3.5 w-3.5" />
         </button>
       </div>
-
-      {groups.length === 0 && (
-        <button type="button" onClick={onAddAccount} className="gc-btn mx-1.5 justify-center">
-          <Plus className="h-3.5 w-3.5" />
-          {t('addAccount.title')}
-        </button>
-      )}
 
       {groups.map((group) => {
         const isCollapsed = collapsed.has(group.key)

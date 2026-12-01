@@ -8,7 +8,7 @@ interface Snapshot {
   error?: string
 }
 
-export function useTaskWorkspace(enabled: boolean, loadAll = false) {
+export function useTaskWorkspace(enabled: boolean) {
   const api = window.xrncal?.tasks
   const [sources, setSources] = useState<TaskServer[]>([])
   const [serversReady, setServersReady] = useState(false)
@@ -74,15 +74,14 @@ export function useTaskWorkspace(enabled: boolean, loadAll = false) {
     }
   }, [api, id, readServers, selectServer, sources])
 
-  // Opening a task workspace loads the selected account. The toolbar can
-  // then refresh one account or all connected CalDAV accounts on demand.
+  // Load any missing task source for the calendar and sidebar.
   useEffect(() => {
-    const needsLoad = loadAll ? sources.some((source) => !snapshots[source.id]) : Boolean(id && !snapshot)
+    const needsLoad = sources.some((source) => !snapshots[source.id])
     if (!enabled || !needsLoad || syncing || saving) return
     let live = true
-    queueMicrotask(() => { if (live) void sync(loadAll ? undefined : id, false) })
+    queueMicrotask(() => { if (live) void sync() })
     return () => { live = false }
-  }, [enabled, id, loadAll, saving, snapshot, snapshots, sources, sync, syncing])
+  }, [enabled, saving, snapshots, sources, sync, syncing])
 
   async function changeList(change: CalDavTaskListChange) {
     if (!id || !api || pending.current) throw new Error('Task server is busy')

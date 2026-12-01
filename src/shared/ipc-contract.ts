@@ -86,6 +86,8 @@ export const IPC_CHANNELS = {
   CALENDAR: {
     LIST: 'xrncal:calendar:list',
     CREATE: 'xrncal:calendar:create',
+    SYNOLOGY_ACCOUNTS: 'xrncal:calendar:synology-accounts',
+    CREATE_SYNOLOGY: 'xrncal:calendar:create-synology',
     UPDATE: 'xrncal:calendar:update',
     DELETE: 'xrncal:calendar:delete',
     EVENT_COUNT: 'xrncal:calendar:event-count'
@@ -309,6 +311,8 @@ export interface XrncalAPI {
   calendars: {
     list: () => Promise<Calendar[]>
     create: (data: { name: string; color: string }) => Promise<Calendar>
+    synologyAccounts: () => Promise<Pick<CalendarAccount, 'id' | 'name' | 'email'>[]>
+    createSynology: (accountId: string, data: { name: string; color: string }) => Promise<void>
     update: (id: string, data: Partial<Pick<Calendar, 'name' | 'color' | 'isVisible'>>) => Promise<Calendar>
     /** Remove a calendar and its events, or with `moveEventsTo`, after moving
      *  its events there (a calendar on this computer only). The default

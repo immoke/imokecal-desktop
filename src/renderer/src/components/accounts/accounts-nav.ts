@@ -16,6 +16,7 @@ export type AccountsView =
   | { name: 'add' }
   | { name: 'connect'; provider: 'google' | 'graph' | 'icloud' | 'caldav' }
   | { name: 'local' }
+  | { name: 'newCalendar' }
   | { name: 'holidays' }
   | { name: 'subscriptions' }
   | { name: 'choose'; accountId: string }

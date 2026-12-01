@@ -27,9 +27,10 @@ function collectionId(href: string): string {
   return decodeURIComponent(path).replace(/\/+$/, '')
 }
 
-/** Synology's Calendar API supports list operations on servers that refuse
- * WebDAV collection deletion. The saved CalDAV sign-in stays in main. */
-export async function changeSynologyTaskList(credentials: CalDavCredentials, change: CalDavTaskListChange): Promise<void> {
+type CalendarApi = <T>(method: string, params: Record<string, string | boolean>) => Promise<T | undefined>
+type CalendarDetails = { name: string; color: string }
+
+async function withSynologyCalendar(credentials: CalDavCredentials, use: (call: CalendarApi) => Promise<void>): Promise<void> {
   const url = new URL('/webapi/entry.cgi', credentials.url).href
   async function request<T>(params: Record<string, string>, token?: string): Promise<T | undefined> {
     const response = await fetchWithTimeout(url, {
@@ -63,11 +64,29 @@ export async function changeSynologyTaskList(credentials: CalDavCredentials, cha
     return request<T>({ api: 'SYNO.Cal.Cal', version: '5', method, _sid: sid, ...values }, token)
   }
   try {
+    await use(call)
+  } finally {
+    await request({ ...auth, method: 'logout', _sid: sid }, token).catch(() => undefined)
+  }
+}
+
+async function createCalendar(call: CalendarApi, type: 'event' | 'todo', details: CalendarDetails): Promise<void> {
+  await call('create', {
+    ...calendarFlags,
+    cal_type: type, cal_displayname: details.name, cal_description: '', cal_color: details.color
+  })
+}
+
+export function createSynologyEventCalendar(credentials: CalDavCredentials, details: CalendarDetails): Promise<void> {
+  return withSynologyCalendar(credentials, (call) => createCalendar(call, 'event', details))
+}
+
+/** Synology's Calendar API supports list operations on servers that refuse
+ * WebDAV collection deletion. The saved CalDAV sign-in stays in main. */
+export function changeSynologyTaskList(credentials: CalDavCredentials, change: CalDavTaskListChange): Promise<void> {
+  return withSynologyCalendar(credentials, async (call) => {
     if (change.action === 'create') {
-      await call('create', {
-        ...calendarFlags,
-        cal_type: 'todo', cal_displayname: change.details.name, cal_description: '', cal_color: change.details.color
-      })
+      await createCalendar(call, 'todo', change.details)
       return
     }
 
@@ -94,7 +113,5 @@ export async function changeSynologyTaskList(credentials: CalDavCredentials, cha
         cal_description: current.cal_description ?? ''
       })
     }
-  } finally {
-    await request({ ...auth, method: 'logout', _sid: sid }, token).catch(() => undefined)
-  }
+  })
 }

@@ -49,6 +49,7 @@ describe('IPC Channels and Contracts', () => {
           showLunar: true,
           showWeekNumbers: true,
           showMiniCalendar: false,
+          showTasksOnCalendar: true,
           firstDayOfWeek: 1,
           timeFormat: '24h',
           dateFormat: 'yyyy/MM/dd',
@@ -106,6 +107,8 @@ describe('IPC Channels and Contracts', () => {
         onChanged: () => () => {}
       },
       calendars: {
+        synologyAccounts: async () => [],
+        createSynology: async () => {},
         list: async () => [],
         create: async (d) => ({
           id: 'c1',

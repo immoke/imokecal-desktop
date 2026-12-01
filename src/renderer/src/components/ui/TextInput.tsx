@@ -16,6 +16,7 @@ interface TextInputProps {
   clearable?: boolean
   disabled?: boolean
   required?: boolean
+  maxLength?: number
   error?: string
   autoFocus?: boolean
   className?: string
@@ -35,6 +36,7 @@ export const TextInput: React.FC<TextInputProps> = ({
   clearable = false,
   disabled = false,
   required = false,
+  maxLength,
   error,
   autoFocus = false,
   className = '',
@@ -81,6 +83,7 @@ export const TextInput: React.FC<TextInputProps> = ({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
+          maxLength={maxLength}
           autoFocus={autoFocus}
           onKeyDown={onKeyDown}
           className={`w-full bg-transparent text-xs text-primary placeholder:text-muted border-none outline-none focus:outline-none focus:ring-0 focus-visible:outline-none ${inputClassName}`}

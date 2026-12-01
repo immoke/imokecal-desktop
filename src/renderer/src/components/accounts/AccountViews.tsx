@@ -1,8 +1,8 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DateTime } from 'luxon'
 import { AlertTriangle, ChevronRight, Loader2, Palette, Plus, RotateCw, Trash2 } from 'lucide-react'
-import type { Calendar, SyncStatus } from '@shared/event-model'
+import type { Calendar, CalendarAccount, SyncStatus } from '@shared/event-model'
 import { CALENDAR_COLOR_PALETTE } from '../../lib/calendar-colors'
 import {
   canRemoveLocalCalendar,
@@ -543,7 +543,7 @@ export const RemoveCalendarView: React.FC<AccountsPageProps & { calendarId: stri
 
 /* ----------------------------------------------------------- new local */
 
-export const NewLocalCalendarView: React.FC<AccountsPageProps> = (props) => {
+export const NewCalendarView: React.FC<AccountsPageProps & { chooseAccount: boolean }> = (props) => {
   const { t } = useTranslation()
   const [name, setName] = useState('')
   const [color, setColor] = useState(() => {
@@ -551,16 +551,32 @@ export const NewLocalCalendarView: React.FC<AccountsPageProps> = (props) => {
     return CALENDAR_COLOR_PALETTE.find((hex) => !used.has(hex.toLowerCase())) ?? CALENDAR_COLOR_PALETTE[0]
   })
   const [busy, setBusy] = useState(false)
+  const [accountId, setAccountId] = useState(LOCAL_ACCOUNT_ID)
+  const [synologyAccounts, setSynologyAccounts] = useState<Pick<CalendarAccount, 'id' | 'name' | 'email'>[]>([])
+
+  useEffect(() => {
+    if (!props.chooseAccount) return
+    let live = true
+    window.xrncal?.calendars.synologyAccounts().then((accounts) => {
+      if (live) setSynologyAccounts(accounts)
+    }).catch((error: unknown) => {
+      if (live) showFriendlyError(error, t('accounts.calendarCreateFailed'))
+    })
+    return () => { live = false }
+  }, [props.chooseAccount, t])
 
   const create = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!name.trim() || !window.xrncal?.calendars) return
+    if (!name.trim() || busy || !window.xrncal?.calendars) return
     setBusy(true)
     try {
-      await window.xrncal.calendars.create({ name: name.trim(), color })
+      const details = { name: name.trim(), color }
+      if (accountId === LOCAL_ACCOUNT_ID) await window.xrncal.calendars.create(details)
+      else await window.xrncal.calendars.createSynology(accountId, details)
       await props.refresh()
       toast.success(t('accounts.calendarCreated'), { description: name.trim() })
-      props.reset([{ name: 'list' }, { name: 'account', accountId: LOCAL_ACCOUNT_ID }])
+      if (props.chooseAccount) props.close()
+      else props.reset([{ name: 'list' }, { name: 'account', accountId: LOCAL_ACCOUNT_ID }])
     } catch (err) {
       showFriendlyError(err, t('accounts.calendarCreateFailed'))
       setBusy(false)
@@ -569,7 +585,7 @@ export const NewLocalCalendarView: React.FC<AccountsPageProps> = (props) => {
 
   const preview: Calendar = {
     id: '__new__',
-    accountId: LOCAL_ACCOUNT_ID,
+    accountId,
     name,
     color,
     isVisible: true,
@@ -587,13 +603,34 @@ export const NewLocalCalendarView: React.FC<AccountsPageProps> = (props) => {
         placeholder={t('addAccount.local.placeholder')}
         value={name}
         onChange={setName}
+        maxLength={120}
+        disabled={busy}
         autoFocus
       />
+      {props.chooseAccount && (
+        <label className="text-xs text-muted">
+          {t('calendarList.createIn')}
+          <select className="gc-input mt-1 block w-full px-2 py-1.5 text-sm" value={accountId} disabled={busy}
+            onChange={(event) => setAccountId(event.target.value)}>
+            <option value={LOCAL_ACCOUNT_ID}>{t('calendarList.thisComputer')}</option>
+            {synologyAccounts.map((account) => (
+              <option key={account.id} value={account.id}>
+                {account.email ? `${account.name} · ${account.email}` : account.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <div>
         <div className="mb-1 text-xs text-muted">{t('calendarList.color')}</div>
         <ColorPalette calendar={preview} calendars={props.calendars} onPick={setColor} />
       </div>
-      <div className="flex justify-end">
+      <div className="flex items-center justify-end gap-2">
+        {props.chooseAccount && (
+          <button type="button" className="gc-btn mr-auto" disabled={busy} onClick={() => props.push({ name: 'add' })}>
+            {t('addAccount.title')}
+          </button>
+        )}
         <button type="submit" className="gc-btn-primary" disabled={!name.trim() || busy}>
           {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
           {t('addAccount.local.create')}

@@ -10,12 +10,12 @@ type Editor = { action: 'create' } | { action: 'update' | 'delete'; list: CalDav
 
 export function SidebarTaskLists({ workspace }: { workspace: TaskWorkspace }) {
   const { t } = useTranslation()
-  const [menu, setMenu] = useState<{ x: number; y: number; list: CalDavTaskList } | null>(null)
+  const [menu, setMenu] = useState<{ x: number; y: number; list: CalDavTaskList; anchor: HTMLElement } | null>(null)
   const [editor, setEditor] = useState<Editor | null>(null)
 
   function openMenu(event: MouseEvent<HTMLButtonElement>, list: CalDavTaskList) {
     const rect = event.currentTarget.getBoundingClientRect()
-    setMenu({ x: rect.left, y: rect.bottom + 3, list })
+    setMenu({ x: rect.left, y: rect.bottom + 3, list, anchor: event.currentTarget })
   }
 
   return (
@@ -57,7 +57,7 @@ export function SidebarTaskLists({ workspace }: { workspace: TaskWorkspace }) {
           </div>
         )
       })}
-      <ContextMenu at={menu} onClose={() => setMenu(null)} entries={menu ? [
+      <ContextMenu at={menu} anchor={menu?.anchor} onClose={() => setMenu(null)} entries={menu ? [
         { label: t('tasks.editList'), icon: <Pencil className="h-3.5 w-3.5" />, onSelect: () => setEditor({ action: 'update', list: menu.list }) },
         { label: t('tasks.deleteList'), icon: <Trash2 className="h-3.5 w-3.5" />, danger: true, disabled: !menu.list.canDelete, onSelect: () => setEditor({ action: 'delete', list: menu.list }) }
       ] : []} />

@@ -132,7 +132,7 @@ const MonthDayCell: React.FC<MonthDayCellProps> = ({
                 : 'text-muted'
           }`}
         >
-          {isMonthStart ? day.setLocale(i18n.language).toFormat('d LLL') : day.day}
+          {isMonthStart ? day.setLocale(i18n.language).toFormat('LLL') : day.day}
         </span>
         <div className="flex items-center gap-1">
           {totalItems >= 2 && (

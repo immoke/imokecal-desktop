@@ -31,6 +31,7 @@ export function readTaskIcs(ics: string) {
 
   const status = task.getFirstPropertyValue('status')
   const complete = task.getFirstPropertyValue('percent-complete') ?? task.getFirstPropertyValue('percent_complete')
+  const completion = task.getFirstPropertyValue('completed')
   const due = readDeadline(task)
   const recurring = tasks.length > 1 || ['rrule', 'rdate', 'exrule', 'exdate', 'recurrence-id'].some(
     (property) => task.hasProperty(property)
@@ -49,6 +50,7 @@ export function readTaskIcs(ics: string) {
       return minutes === undefined ? [] : [minutes]
     }))).sort((a, b) => a - b),
     completed: status === 'COMPLETED' || Number(complete) === 100 || task.hasProperty('completed'),
+    completedAt: completion instanceof ICAL.Time ? DateTime.fromISO(completion.toString()).toUTC().toISO() ?? undefined : undefined,
     readOnly: status === 'CANCELLED' || recurring,
     canEditSeries
   }

@@ -31,6 +31,7 @@ export function registerSettingsIpcHandlers(): void {
       throw new Error(`Invalid value for setting ${key}`)
     }
     if (key === 'defaultView' && !isCalendarView(value)) throw new Error('Invalid value for setting defaultView')
+    if (key === 'showTasksOnCalendar' && typeof value !== 'boolean') throw new Error('Invalid value for setting showTasksOnCalendar')
     const saved = settingsRepo.setSetting(key, value as AppSettings[typeof key])
     applySettingEffect(key, value as AppSettings[typeof key])
     return saved

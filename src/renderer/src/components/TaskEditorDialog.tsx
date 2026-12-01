@@ -41,8 +41,10 @@ export function TaskEditorDialog(props: TaskEditorDialogProps) {
   const [error, setError] = useState('')
   const deleting = props.mode === 'delete'
   const seriesTextOnly = props.mode === 'edit' && props.task.canEditSeries
-  const heading = t(props.mode === 'create' ? 'tasks.createTask' : deleting ? 'tasks.deleteTask' : 'tasks.editTask')
-  const canSave = !submitting && (deleting || (title.trim() && (seriesTextOnly || dueDate || reminders.length === 0) &&
+  const readOnly = props.mode === 'edit' && props.task.readOnly && !seriesTextOnly
+  const heading = t(props.mode === 'create' ? 'tasks.createTask' : deleting ? 'tasks.deleteTask' :
+    readOnly ? 'tasks.taskDetails' : 'tasks.editTask')
+  const canSave = !readOnly && !submitting && (deleting || (title.trim() && (seriesTextOnly || dueDate || reminders.length === 0) &&
     props.lists.some((list) => list.id === listId)))
   const onClose = props.onClose
   const nextReminder = TIMED_REMINDER_PRESETS.find((minutes) => !reminders.includes(minutes))
@@ -98,7 +100,7 @@ export function TaskEditorDialog(props: TaskEditorDialogProps) {
         </header>
         <div className="overflow-y-auto px-5 py-4">
           {deleting ? <p className="text-sm">{t('tasks.deleteTaskConfirm', { name: title || t('tasks.untitled') })}</p> : (
-            <div className="grid gap-2.5">
+            <fieldset className="grid min-w-0 gap-2.5" disabled={readOnly}>
               <TaskField icon={Type}>
                 <input className={`${fieldClass} font-medium`} required autoFocus maxLength={MAX_TASK_TITLE_LENGTH}
                   aria-label={t('tasks.taskTitle')} placeholder={t('tasks.titlePlaceholder')}
@@ -155,15 +157,16 @@ export function TaskEditorDialog(props: TaskEditorDialogProps) {
                   </div>
                 </div>}
               </TaskField>
-            </div>
+            </fieldset>
           )}
           {error && <p role="alert" className="mt-3 break-words text-sm text-today">{error}</p>}
         </div>
         <footer className="flex shrink-0 justify-end gap-2 border-t border-hairline bg-surface/60 px-5 py-3">
-          <button type="button" className="gc-btn" autoFocus={deleting} disabled={submitting} onClick={onClose}>{t('common.cancel')}</button>
-          <button type="submit" className={deleting ? 'gc-btn text-today' : 'gc-btn-primary min-w-24'} disabled={!canSave}>
+          <button type="button" className="gc-btn" autoFocus={deleting || readOnly} disabled={submitting}
+            onClick={onClose}>{t(readOnly ? 'common.close' : 'common.cancel')}</button>
+          {!readOnly && <button type="submit" className={deleting ? 'gc-btn text-today' : 'gc-btn-primary min-w-24'} disabled={!canSave}>
             {t(deleting ? 'common.delete' : 'tasks.saveTask')}
-          </button>
+          </button>}
         </footer>
       </form>
     </div>

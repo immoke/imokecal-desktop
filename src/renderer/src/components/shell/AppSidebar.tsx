@@ -18,10 +18,8 @@ interface AppSidebarProps {
   onSetCalendarsVisibility: (changes: { id: string; isVisible: boolean }[]) => void
   onChangeCalendarColor: (cal: Calendar, hex: string) => void
   onOpenAccount: (accountId: string | null) => void
-  onAddAccount: () => void
-  children?: React.ReactNode
+  onAddCalendar: () => void
   afterCalendars?: React.ReactNode
-  dateColors?: ReadonlyMap<string, readonly string[]>
 }
 
 export const AppSidebar: React.FC<AppSidebarProps> = ({
@@ -38,33 +36,31 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
   onSetCalendarsVisibility,
   onChangeCalendarColor,
   onOpenAccount,
-  onAddAccount,
-  children,
-  afterCalendars,
-  dateColors
+  onAddCalendar,
+  afterCalendars
 }) => {
   if (collapsed) return null
 
   return (
-    <aside className="flex w-64 shrink-0 flex-col gap-4 overflow-y-auto border-r border-hairline bg-sidebar p-3.5 select-none">
+    <aside className="flex w-64 shrink-0 flex-col gap-4 overflow-y-auto border-r border-hairline bg-sidebar p-3.5 select-none [&>*]:shrink-0">
       <MiniCalendar
         anchorDate={anchorDate}
         occurrences={occurrences}
-        dateColors={dateColors}
         firstDayOfWeek={firstDayOfWeek}
         onSelectDate={onSelectDate}
         onPrevMonth={onPrevMonth}
         onNextMonth={onNextMonth}
       />
-      {children ?? <><SidebarCalendars
+      <SidebarCalendars
         accounts={accounts}
         calendars={calendars}
         onToggleVisibility={onToggleCalendarVisibility}
         onSetVisibility={onSetCalendarsVisibility}
         onChangeColor={onChangeCalendarColor}
         onOpenAccount={onOpenAccount}
-        onAddAccount={onAddAccount}
-      />{afterCalendars}</>}
+        onAddCalendar={onAddCalendar}
+      />
+      {afterCalendars}
     </aside>
   )
 }

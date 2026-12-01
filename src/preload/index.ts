@@ -64,6 +64,8 @@ const xrncalApi: XrncalAPI = {
     list: () => ipcRenderer.invoke(IPC_CHANNELS.CALENDAR.LIST),
     create: (data: { name: string; color: string }) =>
       ipcRenderer.invoke(IPC_CHANNELS.CALENDAR.CREATE, data),
+    synologyAccounts: () => ipcRenderer.invoke(IPC_CHANNELS.CALENDAR.SYNOLOGY_ACCOUNTS),
+    createSynology: (accountId, data) => ipcRenderer.invoke(IPC_CHANNELS.CALENDAR.CREATE_SYNOLOGY, accountId, data),
     update: (id: string, data: Partial<Pick<Calendar, 'name' | 'color' | 'isVisible'>>) =>
       ipcRenderer.invoke(IPC_CHANNELS.CALENDAR.UPDATE, id, data),
     delete: (id: string, options?: { moveEventsTo?: string }) =>

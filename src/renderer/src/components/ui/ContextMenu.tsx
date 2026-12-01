@@ -17,6 +17,8 @@ export type ContextMenuEntry =
 interface ContextMenuProps {
   /** Viewport point the menu opens at; null closes it. */
   at: { x: number; y: number } | null
+  /** The sidebar may have just scrolled the clicked control into view. */
+  anchor?: HTMLElement
   entries: ContextMenuEntry[]
   onClose: () => void
   /** Accessible name, e.g. the event's title. */
@@ -33,8 +35,9 @@ const isUnselectable = (entry: ContextMenuEntry): boolean =>
  * arrows walk it, Enter picks, Escape, a click elsewhere, scrolling or
  * resizing closes it - like a native menu, which a renderer cannot draw.
  */
-export const ContextMenu: React.FC<ContextMenuProps> = ({ at, entries, onClose, label }) => {
+export const ContextMenu: React.FC<ContextMenuProps> = ({ at, anchor, entries, onClose, label }) => {
   const ref = useRef<HTMLDivElement>(null)
+  const anchorPosition = useRef<DOMRect | undefined>(undefined)
   const [position, setPosition] = useState<{ left: number; top: number } | null>(null)
   const [active, setActive] = useState(-1)
 
@@ -44,12 +47,13 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({ at, entries, onClose, 
       return
     }
     const box = ref.current.getBoundingClientRect()
+    anchorPosition.current = anchor?.getBoundingClientRect()
     const left = Math.min(at.x, window.innerWidth - box.width - MARGIN)
     const top = at.y + box.height > window.innerHeight - MARGIN ? Math.max(MARGIN, at.y - box.height) : at.y
     setPosition({ left: Math.max(MARGIN, left), top })
     setActive(-1)
-    ref.current.focus()
-  }, [at])
+    ref.current.focus({ preventScroll: true })
+  }, [at, anchor])
 
   useEffect(() => {
     if (!at) return
@@ -75,21 +79,26 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({ at, entries, onClose, 
     const onPointerDown = (e: MouseEvent): void => {
       if (!ref.current?.contains(e.target as Node)) onClose()
     }
+    const onScroll = (): void => {
+      const previous = anchorPosition.current
+      const current = anchor?.getBoundingClientRect()
+      if (!previous || !current || !anchor?.isConnected || current.x !== previous.x || current.y !== previous.y) onClose()
+    }
     // Capture, so the calendar's own Escape and arrow handling never sees
     // keys meant for the menu.
     window.addEventListener('keydown', onKey, true)
     window.addEventListener('mousedown', onPointerDown, true)
     window.addEventListener('resize', onClose)
-    window.addEventListener('scroll', onClose, true)
+    window.addEventListener('scroll', onScroll, true)
     window.addEventListener('blur', onClose)
     return () => {
       window.removeEventListener('keydown', onKey, true)
       window.removeEventListener('mousedown', onPointerDown, true)
       window.removeEventListener('resize', onClose)
-      window.removeEventListener('scroll', onClose, true)
+      window.removeEventListener('scroll', onScroll, true)
       window.removeEventListener('blur', onClose)
     }
-  }, [at, entries, active, onClose])
+  }, [at, anchor, entries, active, onClose])
 
   if (!at || typeof document === 'undefined') return null
 

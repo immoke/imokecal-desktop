@@ -8,13 +8,12 @@ interface SyncButtonsProps {
   accounts: CalendarAccount[]
   syncing: boolean
   onSync: (sourceId?: string) => void
-  sourceLabel?: string
-  sources?: Pick<CalendarAccount, 'id' | 'name'>[]
+  taskServers: Pick<CalendarAccount, 'id' | 'name'>[]
 }
 
-export const SyncButtons: React.FC<SyncButtonsProps> = ({ calendars, accounts, syncing, onSync, sourceLabel, sources: providedSources }) => {
+export const SyncButtons: React.FC<SyncButtonsProps> = ({ calendars, accounts, syncing, onSync, taskServers }) => {
   const { t } = useTranslation()
-  const sourceName = sourceLabel ?? t('actions.syncSource')
+  const sourceName = t('actions.syncSource')
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
@@ -28,9 +27,10 @@ export const SyncButtons: React.FC<SyncButtonsProps> = ({ calendars, accounts, s
     return () => document.removeEventListener('mousedown', closeOutside)
   }, [open])
 
-  const sources = providedSources ?? [
+  const sources = [
     ...accounts.filter((account) => account.isActive && account.type !== 'local'),
-    ...calendars.filter((calendar) => calendar.subscriptionUrl)
+    ...calendars.filter((calendar) => calendar.subscriptionUrl),
+    ...taskServers.map(({ id, name }) => ({ id, name: t('tasks.syncSourceNamed', { name }) }))
   ]
   const sync = (sourceId?: string) => {
     setOpen(false)

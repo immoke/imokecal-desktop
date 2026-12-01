@@ -9,7 +9,7 @@ import {
 import { getTaskServer, listTaskServers, removeTaskServer, saveTaskServer } from '../task-servers'
 import { CalDavAdapter } from '../sync/caldav-adapter'
 import { CalDavTaskSession } from '../sync/caldav-tasks'
-import { changeSynologyTaskList } from '../sync/synology-task-lists'
+import { changeSynologyTaskList } from '../sync/synology-calendars'
 
 function connectedAdapter(accountId: string) {
   const server = getTaskServer(accountId)
