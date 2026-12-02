@@ -58,8 +58,7 @@ describe('IPC Channels and Contracts', () => {
           dayStartHour: 7,
           hourBlockSize: 'medium',
           secondaryTimezone: '',
-          preferredTimeZones: '',
-          zoneHistory: '',
+          defaultTimeZone: '',
           dragSnapMinutes: 15,
           timePickerStepMinutes: 15,
           defaultEventMinutes: 60,
@@ -72,7 +71,6 @@ describe('IPC Channels and Contracts', () => {
           launchAtLogin: false,
           favoriteEmojis: '',
           welcomeDone: true,
-          lastSeenZone: 'Australia/Sydney'
         }),
         get: async <K extends keyof AppSettings>(key: K) => DEFAULT_APP_SETTINGS[key],
         set: async () => true

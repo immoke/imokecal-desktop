@@ -1,3 +1,4 @@
+import { IANAZone } from 'luxon'
 import type { ISqliteDatabase } from '../sqlite-driver'
 import { DEFAULT_APP_SETTINGS, isAppSettingKey, type AppSettings } from '@shared/settings-contract'
 import type { SystemDefaults } from '@shared/locale-defaults'
@@ -20,12 +21,27 @@ function defaults(): AppSettings {
 /** Rows in the settings table that are app state rather than settings. */
 const FLAG_PREFIX = 'flag:'
 
+/** Profiles used to keep a list of favourites. Use its first valid zone unless a default was saved. */
+function legacyDefaultTimeZone(raw: string | undefined): string {
+  if (!raw) return ''
+  try {
+    const list: unknown = JSON.parse(raw)
+    return typeof list === 'string' ? list.split(',').map((zone) => zone.trim()).find((zone) => IANAZone.isValidZone(zone)) ?? '' : ''
+  } catch {
+    return ''
+  }
+}
+
+
 export class SettingsRepo {
   constructor(private db: ISqliteDatabase) {}
 
   getAllSettings(): AppSettings {
     const rows = this.db.prepare('SELECT key, value FROM settings').all<{ key: string; value: string }>()
     const settings = defaults()
+    if (!rows.some(({ key }) => key === 'defaultTimeZone')) {
+      settings.defaultTimeZone = legacyDefaultTimeZone(rows.find(({ key }) => key === 'preferredTimeZones')?.value)
+    }
     // Stored values are JSON as written by setSetting(); each key is trusted to
     // hold its own type, as everywhere settings are read.
     const values = settings as Record<keyof AppSettings, unknown>
@@ -46,6 +62,10 @@ export class SettingsRepo {
   getSetting<K extends keyof AppSettings>(key: K): AppSettings[K] {
     const row = this.db.prepare('SELECT value FROM settings WHERE key = ?').get<{ value: string }>(key)
     if (!row) {
+      if (key === 'defaultTimeZone') {
+        const legacy = this.db.prepare('SELECT value FROM settings WHERE key = ?').get<{ value: string }>('preferredTimeZones')
+        return legacyDefaultTimeZone(legacy?.value) as AppSettings[K]
+      }
       return defaults()[key]
     }
     try {

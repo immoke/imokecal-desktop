@@ -6,8 +6,9 @@ export const resources = {
   'zh-CN': { translation: zhCN },
   en: {
     translation: {
-      appName: 'xrncal',
+      appName: 'iMoke Calendar',
       tasks: {
+        categories: 'Categories',
         showOnCalendar: 'Show tasks on calendar',
         refreshOnCalendar: 'Refresh calendar tasks',
         upcoming: 'Next 7 days', noUpcoming: 'No open tasks in the next 7 days.', otherPending: 'Other open tasks',
@@ -15,7 +16,6 @@ export const resources = {
         completeTask: 'Mark completed', reopenTask: 'Reopen task', taskDetails: 'Task details',
         syncSourceNamed: '{{name}} (Tasks)',
         title: 'Tasks', account: 'CalDAV server',
-        collapseSidebar: 'Collapse sidebar', expandSidebar: 'Expand sidebar',
         createList: 'New category', editList: 'Edit category', deleteList: 'Delete category',
         createTask: 'New task', taskTitle: 'Task name', taskCategory: 'Category', taskDueDate: 'Due date (optional)', saveTask: 'Save task',
         titlePlaceholder: 'Enter a title', taskDueTime: 'Due time (optional)', taskDescription: 'Task description', descriptionPlaceholder: 'Add a description',
@@ -81,7 +81,6 @@ export const resources = {
         noSyncSources: 'No connected accounts or subscriptions',
         openDay: 'Open this day',
         search: 'Search',
-        toggleSidebar: 'Toggle sidebar',
         keyboard: 'Keyboard shortcuts'
       },
       ui: {
@@ -157,14 +156,9 @@ export const resources = {
         hourBlockSizeLarge: 'Large',
         secondaryTimezone: 'Second timezone',
         secondaryTimezoneNone: 'None',
-        preferredTimeZones: 'Preferred time zones',
-        preferredTimeZonesAdd: 'Add a time zone…',
-        preferredTimeZonesRemove: 'Remove {{zone}}',
-        zoneHistory: 'Where you were',
-        zoneHistoryFirst: 'At first',
-        zoneHistoryStart: 'Add where you were at first…',
-        zoneHistoryAdd: 'Add a move…',
-        zoneHistoryRemove: 'Remove this period',
+        defaultTimeZone: 'Default time zone',
+        systemTimeZone: 'Use the computer’s time zone',
+        updateSource: 'GitHub Releases · immoke/xrncal-desktop',
         backup: 'Back up database…',
         backupDone: 'Backup saved',
         backupFailed: 'Backup failed',
@@ -178,13 +172,13 @@ export const resources = {
         closeToTray: 'Keep running when the window is closed',
         launchAtLogin: 'Start when I sign in',
         restore: 'Restore from backup…',
-        restoreConfirm: 'Replace everything with a backup? xrncal restarts.',
+        restoreConfirm: 'Replace everything with a backup? iMoke Calendar restarts.',
         restoreAction: 'Choose backup…',
         restoreFailed: 'Could not restore the backup',
         restoreProblem: {
           notDatabase: 'That file is not a database.',
-          notXrncal: 'That database is not an xrncal backup.',
-          newer: 'That backup was made by a newer xrncal. Update xrncal first.'
+          notXrncal: 'That database is not an iMoke Calendar backup.',
+          newer: 'That backup was made by a newer iMoke Calendar. Update iMoke Calendar first.'
         }
       },
       undo: {
@@ -396,7 +390,7 @@ export const resources = {
           certificate: 'Certificate not trusted',
           keyring: 'Keyring locked or unavailable',
           server: 'Server error',
-          unknown: 'Sync failed. xrncal will keep trying.'
+          unknown: 'Sync failed. iMoke Calendar will keep trying.'
         },
         waiting_one: '{{count}} change waiting to sync',
         waiting_other: '{{count}} changes waiting to sync',
@@ -407,11 +401,11 @@ export const resources = {
         removeTitle: 'Remove account',
         removeQuestion: 'What should happen to the calendars from {{name}}?',
         removeKeep: 'Keep them on this computer',
-        removeAll: 'Remove them from xrncal',
+        removeAll: 'Remove them from iMoke Calendar',
         removeConfirm: 'Remove account',
         removed: '{{name}} removed',
         removedKept: '{{calendars}} calendars and {{events}} events kept on this computer',
-        removedAll: 'Its calendars were removed from xrncal',
+        removedAll: 'Its calendars were removed from iMoke Calendar',
         removeFailed: 'Could not remove the account',
         deleteCalendar: 'Delete calendar',
         deleteCalendarConfirm: 'Delete "{{name}}"?',
@@ -484,7 +478,7 @@ export const resources = {
           server: 'Server address',
           username: 'Username',
           password: 'Password',
-          name: 'Name in xrncal (optional)'
+          name: 'Name in iMoke Calendar (optional)'
         },
         icloud: {
           hint: 'iCloud needs an app-specific password, not your Apple ID password. Create one under Sign-In and Security → App-Specific Passwords.',
@@ -593,7 +587,6 @@ export const resources = {
         undo: 'Undo the last move, resize, copy or delete',
         createEvent: 'Create a new event',
         searchPalette: 'Open the search palette',
-        toggleSidebar: 'Show or hide the sidebar',
         print: 'Print or save as PDF',
         syncNow: 'Sync now',
         openSettings: 'Open settings',
@@ -611,7 +604,7 @@ export const resources = {
         hintSave: 'Ctrl + Enter',
         hintDelete: 'Ctrl + Backspace',
         orKey: 'or',
-        quit: 'Quit xrncal'
+        quit: 'Quit iMoke Calendar'
       },
       sync: {
         conflictsMenuItem: 'Sync conflicts ({{count}})',
@@ -648,7 +641,7 @@ export const resources = {
         exportFailed: 'Could not export the calendar'
       },
       welcome: {
-        title: 'Welcome to xrncal',
+        title: 'Welcome to iMoke Calendar',
         heading: 'Welcome',
         basicsTitle: 'A few basics',
         connectTitle: 'Add your calendars',
@@ -739,16 +732,16 @@ export const resources = {
   },
   vi: {
     translation: {
-      appName: 'xrncal',
+      appName: 'iMoke Calendar',
       tasks: {
         title: 'Việc cần làm', account: 'Máy chủ CalDAV',
+        categories: 'Danh mục',
         showOnCalendar: 'Hiển thị công việc trên lịch',
         refreshOnCalendar: 'Làm mới công việc trên lịch',
         upcoming: '7 ngày tới', noUpcoming: 'Không có việc chưa hoàn thành trong 7 ngày tới.', otherPending: 'Việc khác chưa hoàn thành',
         sortOrder: 'Sắp xếp công việc', sortAscending: 'Cũ nhất trước', sortDescending: 'Mới nhất trước',
         completeTask: 'Đánh dấu hoàn thành', reopenTask: 'Mở lại công việc', taskDetails: 'Chi tiết công việc',
         syncSourceNamed: '{{name}} (Công việc)',
-        collapseSidebar: 'Thu gọn thanh bên', expandSidebar: 'Mở thanh bên',
         createList: 'Thêm danh mục', editList: 'Sửa danh mục', deleteList: 'Xóa danh mục',
         createTask: 'Tạo tác vụ', taskTitle: 'Tên tác vụ', taskCategory: 'Danh mục', taskDueDate: 'Hạn chót (tùy chọn)', saveTask: 'Lưu tác vụ',
         titlePlaceholder: 'Nhập tiêu đề', taskDueTime: 'Giờ đến hạn (tùy chọn)', taskDescription: 'Mô tả tác vụ',
@@ -815,7 +808,6 @@ export const resources = {
         noSyncSources: 'Không có tài khoản kết nối hoặc lịch đăng ký',
         openDay: 'Mở ngày này',
         search: 'Tìm kiếm',
-        toggleSidebar: 'Thu gọn thanh bên',
         keyboard: 'Phím tắt'
       },
       ui: {
@@ -891,14 +883,9 @@ export const resources = {
         hourBlockSizeLarge: 'Lớn',
         secondaryTimezone: 'Múi giờ thứ hai',
         secondaryTimezoneNone: 'Không có',
-        preferredTimeZones: 'Múi giờ hay dùng',
-        preferredTimeZonesAdd: 'Thêm múi giờ…',
-        preferredTimeZonesRemove: 'Bỏ {{zone}}',
-        zoneHistory: 'Nơi bạn đã ở',
-        zoneHistoryFirst: 'Ban đầu',
-        zoneHistoryStart: 'Thêm nơi bạn ở ban đầu…',
-        zoneHistoryAdd: 'Thêm nơi chuyển đến…',
-        zoneHistoryRemove: 'Bỏ khoảng này',
+        defaultTimeZone: 'Múi giờ mặc định',
+        systemTimeZone: 'Dùng múi giờ hệ thống',
+        updateSource: 'GitHub Releases · immoke/xrncal-desktop',
         backup: 'Sao lưu dữ liệu…',
         backupDone: 'Đã lưu bản sao',
         backupFailed: 'Sao lưu thất bại',
@@ -912,13 +899,13 @@ export const resources = {
         closeToTray: 'Vẫn chạy khi đóng cửa sổ',
         launchAtLogin: 'Khởi động cùng máy tính',
         restore: 'Khôi phục từ bản sao lưu…',
-        restoreConfirm: 'Thay toàn bộ dữ liệu bằng bản sao lưu? xrncal sẽ khởi động lại.',
+        restoreConfirm: 'Thay toàn bộ dữ liệu bằng bản sao lưu? iMoke Calendar sẽ khởi động lại.',
         restoreAction: 'Chọn bản sao lưu…',
         restoreFailed: 'Không khôi phục được bản sao lưu',
         restoreProblem: {
           notDatabase: 'Tệp này không phải cơ sở dữ liệu.',
-          notXrncal: 'Cơ sở dữ liệu này không phải bản sao lưu của xrncal.',
-          newer: 'Bản sao lưu này được tạo bởi xrncal mới hơn. Hãy cập nhật xrncal trước.'
+          notXrncal: 'Cơ sở dữ liệu này không phải bản sao lưu của iMoke Calendar.',
+          newer: 'Bản sao lưu này được tạo bởi iMoke Calendar mới hơn. Hãy cập nhật iMoke Calendar trước.'
         }
       },
       undo: {
@@ -1130,7 +1117,7 @@ export const resources = {
           certificate: 'Chứng chỉ không đáng tin cậy',
           keyring: 'Kho khóa đang khóa hoặc không khả dụng',
           server: 'Máy chủ gặp lỗi',
-          unknown: 'Đồng bộ thất bại. xrncal sẽ tiếp tục thử lại.'
+          unknown: 'Đồng bộ thất bại. iMoke Calendar sẽ tiếp tục thử lại.'
         },
         waiting_one: '{{count}} thay đổi đang chờ đồng bộ',
         waiting_other: '{{count}} thay đổi đang chờ đồng bộ',
@@ -1141,11 +1128,11 @@ export const resources = {
         removeTitle: 'Gỡ tài khoản',
         removeQuestion: 'Các lịch từ {{name}} sẽ được xử lý thế nào?',
         removeKeep: 'Giữ lại trên máy này',
-        removeAll: 'Xóa khỏi xrncal',
+        removeAll: 'Xóa khỏi iMoke Calendar',
         removeConfirm: 'Gỡ tài khoản',
         removed: 'Đã gỡ {{name}}',
         removedKept: 'Đã giữ {{calendars}} lịch và {{events}} sự kiện trên máy này',
-        removedAll: 'Đã xóa các lịch của tài khoản khỏi xrncal',
+        removedAll: 'Đã xóa các lịch của tài khoản khỏi iMoke Calendar',
         removeFailed: 'Không gỡ được tài khoản',
         deleteCalendar: 'Xóa lịch',
         deleteCalendarConfirm: 'Xóa "{{name}}"?',
@@ -1218,7 +1205,7 @@ export const resources = {
           server: 'Địa chỉ máy chủ',
           username: 'Tên đăng nhập',
           password: 'Mật khẩu',
-          name: 'Tên trong xrncal (không bắt buộc)'
+          name: 'Tên trong iMoke Calendar (không bắt buộc)'
         },
         icloud: {
           hint: 'iCloud cần mật khẩu dành riêng cho ứng dụng, không phải mật khẩu Apple ID. Tạo trong Đăng nhập và Bảo mật → Mật khẩu dành riêng cho ứng dụng.',
@@ -1327,7 +1314,6 @@ export const resources = {
         undo: 'Hoàn tác lần di chuyển, đổi độ dài, sao chép hoặc xoá gần nhất',
         createEvent: 'Tạo sự kiện mới',
         searchPalette: 'Mở bảng tìm kiếm',
-        toggleSidebar: 'Ẩn hoặc hiện thanh bên',
         print: 'In hoặc lưu PDF',
         syncNow: 'Đồng bộ ngay',
         openSettings: 'Mở cài đặt',
@@ -1345,7 +1331,7 @@ export const resources = {
         hintSave: 'Ctrl + Enter',
         hintDelete: 'Ctrl + Backspace',
         orKey: 'hoặc',
-        quit: 'Thoát xrncal'
+        quit: 'Thoát iMoke Calendar'
       },
       sync: {
         conflictsMenuItem: 'Xung đột đồng bộ ({{count}})',
@@ -1382,7 +1368,7 @@ export const resources = {
         exportFailed: 'Không xuất được lịch'
       },
       welcome: {
-        title: 'Chào mừng đến với xrncal',
+        title: 'Chào mừng đến với iMoke Calendar',
         heading: 'Chào mừng',
         basicsTitle: 'Vài thiết lập cơ bản',
         connectTitle: 'Thêm lịch của bạn',

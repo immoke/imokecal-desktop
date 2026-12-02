@@ -79,6 +79,11 @@ async function showOtherOpenTasks(page: Page) {
   if (!(await summary.evaluate((element) => (element.parentElement as HTMLDetailsElement).open))) await summary.click()
 }
 
+async function showCategories(page: Page) {
+  const categories = page.getByRole('button', { name: 'Categories', exact: true })
+  if (await categories.getAttribute('aria-pressed') !== 'true') await categories.click()
+}
+
 async function listenForReuseTest(name: string, taskBodies?: string[]) {
   const requests = { events: 0, tasks: 0 }
   const createdCalendars: { name: string; color: string; href: string }[] = []
@@ -180,7 +185,10 @@ test('unifies task categories and a sortable seven-day agenda and creates local 
         href: `${home}created-1/` }])
 
       await sidebar.getByRole('button', { name: 'Use for Tasks' }).click()
+      await showCategories(page)
       await expect(sidebar.getByRole('button', { name: 'Synology fixture inbox', exact: true })).toBeVisible()
+      await expect(sidebar.getByLabel('Sort tasks')).toHaveCount(0)
+      await sidebar.getByRole('button', { name: /^To do / }).click()
       const upcoming = sidebar.getByRole('list', { name: 'Next 7 days', exact: true })
       await expect(upcoming.getByRole('checkbox')).toHaveCount(2)
       await expect(upcoming.getByRole('checkbox').first()).toHaveAttribute('aria-label', 'Due today')
@@ -518,13 +526,8 @@ test('reads an existing task and confirms complete and reopen through CalDAV', a
       await expect(task).toBeEnabled()
       await expect(page.getByText(/Overdue/).first()).toBeVisible()
       await expect(page.getByRole('checkbox', { name: 'Weekly task' })).toBeDisabled()
-      await expect(page.getByRole('button', { name: 'Inbox test', exact: true })).toBeVisible()
       await expect(page.getByRole('button', { name: 'Previous month' })).toBeVisible()
-      await page.getByRole('button', { name: 'Collapse sidebar' }).click()
-      await expect(page.getByRole('button', { name: 'Inbox test', exact: true })).toHaveCount(0)
-      await page.getByRole('button', { name: 'Expand sidebar' }).click()
-      await expect(page.getByRole('button', { name: 'Inbox test', exact: true })).toBeVisible()
-      await showOtherOpenTasks(page)
+      await expect(page.getByRole('button', { name: 'Collapse sidebar' })).toHaveCount(0)
       await page.screenshot({ path: testInfo.outputPath('task-view.png') })
 
       const recurringChanges = await page.evaluate(async () => {
@@ -599,6 +602,7 @@ test('reads an existing task and confirms complete and reopen through CalDAV', a
       await expect(task).toBeEnabled()
       await expect(task).not.toBeChecked()
 
+      await showCategories(page)
       await page.getByRole('button', { name: 'New category' }).click()
       let dialog = page.getByRole('dialog', { name: 'New category' })
       await dialog.getByLabel('Category name').fill(newCategory)
@@ -700,7 +704,9 @@ test('reads an existing task and confirms complete and reopen through CalDAV', a
       expect(Array.from(newTasks.values())[0].body).toBe(originalTask)
       await dialog.getByRole('button', { name: 'Save task' }).click()
       await expect(page.getByRole('checkbox', { name: 'Edited 群晖任务' })).toBeVisible()
+      await showCategories(page)
       await expect(page.getByRole('button', { name: 'Inbox test', exact: true })).toHaveAttribute('aria-pressed', 'true')
+      await page.getByRole('button', { name: /^To do / }).click()
       expect(newTasks.size).toBe(1)
       expect(Array.from(newTasks.keys())[0]).toContain(list)
       const editedTask = Array.from(newTasks.values())[0].body
@@ -718,7 +724,9 @@ test('reads an existing task and confirms complete and reopen through CalDAV', a
       await dialog.getByRole('combobox', { name: 'Category', exact: true }).selectOption({ label: renamedCategory })
       await dialog.getByRole('button', { name: 'Save task' }).click()
       await expect(dialog).toHaveCount(0)
+      await showCategories(page)
       await expect(page.getByRole('button', { name: renamedCategory, exact: true })).toHaveAttribute('aria-pressed', 'true')
+      await page.getByRole('button', { name: /^To do / }).click()
       expect(nativeTaskMoves).toBe(1)
       expect(newTasks.size).toBe(1)
       expect(Array.from(newTasks.keys())[0]).toContain(custom)
@@ -735,6 +743,7 @@ test('reads an existing task and confirms complete and reopen through CalDAV', a
       await expect(rowMenu).toHaveCount(0)
       expect(newTasks.size).toBe(0)
 
+      await showCategories(page)
       await page.getByRole('button', { name: `Options for ${renamedCategory}` }).click()
       await page.getByRole('menuitem', { name: 'Delete category' }).click()
       dialog = page.getByRole('dialog', { name: 'Delete category' })
@@ -746,6 +755,7 @@ test('reads an existing task and confirms complete and reopen through CalDAV', a
       await expect(page.getByRole('button', { name: renamedCategory, exact: true })).toHaveCount(0)
       expect(category).toBeNull()
 
+      await page.getByRole('button', { name: /^To do / }).click()
       await page.getByRole('button', { name: 'Task servers', exact: true }).click()
       await addTaskServer(page, 'Second test NAS', origin + otherHome)
       await showOtherOpenTasks(page)
@@ -798,7 +808,7 @@ test('reads an existing task and confirms complete and reopen through CalDAV', a
       await expect(display).toHaveAttribute('aria-pressed', 'false')
       await settings.getByRole('button', { name: 'Close' }).click()
       await expect(taskPill).toHaveCount(0)
-      await expect(page.getByRole('region', { name: 'Task categories' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Categories', exact: true })).toBeVisible()
       expect(wrongWorkspaceRequests).toBe(0)
       expect(running.errors).toEqual([])
     } finally {

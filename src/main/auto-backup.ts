@@ -11,7 +11,7 @@ import { describeError } from './sync/http'
  * A copy of the database once a week, kept in the profile's `backups` folder.
  *
  * The database is the only full copy of what xrncal holds: local calendars,
- * lunar anniversaries, settings and the zone history live nowhere else, and a
+ * lunar anniversaries, and settings live nowhere else, and a
  * synced calendar is only as good as the last sync. Backups used to be made by
  * hand or not at all. The last AUTO_BACKUPS_KEPT copies are kept, so a mistake
  * noticed weeks later can still be undone from Settings → Restore, whose

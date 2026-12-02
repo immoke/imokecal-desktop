@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="docs/assets/mark.svg" width="72" height="72" alt="xrncal">
+  <img src="docs/assets/mark.svg" width="72" height="72" alt="iMoke Calendar">
 </p>
 
-<h1 align="center">xrncal</h1>
+<h1 align="center">iMoke Calendar</h1>
 
-本分支由 immoke 维护。xrncal 由 Xernnn 创建，采用 MIT 许可证。[原项目](https://github.com/Xernnn/xrncal-desktop) · [许可证](LICENSE)
+iMoke Calendar 由 immoke 维护，基于 Xernnn 的 xrncal，采用 MIT 许可证。[原项目](https://github.com/Xernnn/xrncal-desktop) · [许可证](LICENSE)
 
 <p align="center">
   <strong>面向 Windows 和 Linux 的本地优先桌面日历与群晖任务管理工具。</strong><br>
@@ -64,7 +64,7 @@ OAuth 令牌与 CalDAV 密码通过 Electron `safeStorage` 加密保存。Linux 
 
 五种日历视图由 React 实现，支持拖拽、拉伸边缘和拖选时间段。可设置 15、30 或 60 分钟的对齐步长。拖动到其他日历时，可选择移动或复制。
 
-| 能力 | xrncal |
+| 能力 | iMoke Calendar |
 | --- | --- |
 | 农历 | 各视图显示农历日期，支持按农历年份重复 |
 | 数据 | 保存到本机 SQLite |
@@ -136,7 +136,7 @@ OAuth 令牌与 CalDAV 密码通过 Electron `safeStorage` 加密保存。Linux 
 - **Windows 绿色版**。将 `xrncal-<version>-windows-x64-portable.zip` 完整解压到可写目录，运行 `xrncal.exe`。将 `portable.flag` 和其他文件保留在原目录。首次启动会在同目录创建 `xrncal.sqlite`。
 - **Linux**。下载 `xrncal-<version>.AppImage`，通过 `chmod +x` 或文件属性赋予执行权限后打开。
 
-首次启动可选择语言、农历、节假日、开机启动及需要接入的日历。安装版可在「设置 → 常规 → 检查更新」管理更新设置。绿色版升级时先退出程序，再完整解压新包并保留原目录中的 `xrncal.sqlite`。
+首次启动可选择语言、农历、节假日、开机启动及需要接入的日历。在「设置 → 常规 → 检查更新」管理 [GitHub Releases](https://github.com/immoke/xrncal-desktop/releases) 更新检查。绿色版发现更新后会提示下载。绿色版升级时先退出程序，再完整解压新包并保留原目录中的 `xrncal.sqlite`。
 
 ### 从源码构建
 
@@ -250,7 +250,6 @@ MICROSOFT_CLIENT_SECRET=
 | `Shift+↑` `Shift+↓` · `Shift+←` `Shift+→` | 按时间步长或按天移动所选日程 |
 | `Alt+↑` `Alt+↓` · `Ctrl+Z` | 调整日程结束时间，或撤销上一步操作 |
 | `Ctrl+K` 或 `/` | 搜索 |
-| `Ctrl+B` · `Ctrl+P` · `R` | 折叠或展开侧栏、打印或存为 PDF、立即同步 |
 | `,` · `?` 或 `F1` | 设置、快捷键说明 |
 | `Esc` · `Ctrl+Q` | 关闭对话框或清除选择，退出 xrncal |
 
@@ -305,7 +304,7 @@ npm run build
 - `dev` 启用热重载，`typecheck` 检查主进程和渲染进程，`lint` 运行 ESLint，`build` 将生产构建输出到 `out/`。
 - 单元测试使用 Vitest。可用 `npx vitest run tests/expand-occurrences.test.ts` 运行单个文件，或用 `-t "<名称>"` 筛选测试。
 - 桌面端到端测试使用 Playwright，需要可用的显示环境。CalDAV 集成测试使用独立的 Radicale，可通过 `XRNCAL_RADICALE` 指定其可执行文件。
-- 发行需要更新 `package.json` 中的 `version` 与 `shortVersion`，并使用 `v<shortVersion>` 标签触发 GitHub Actions 打包。项目主页和隐私政策位于 `site/`。 [发行工作流](.github/workflows/release.yml) · [项目站点](https://xernnn.github.io/xrncal-desktop/)
+- 发行需要更新 `package.json` 中的 `version` 与 `shortVersion`，并使用 `v<shortVersion>` 标签触发 GitHub Actions 打包。项目主页和隐私政策位于 `site/`。 [发行工作流](.github/workflows/release.yml) · [项目站点](https://immoke.github.io/xrncal-desktop/)
 
 | 文档 | 内容 |
 | --- | --- |

@@ -23,7 +23,6 @@ import { useCalendarData } from './hooks/use-calendar-data'
 import { useUndoStack } from './hooks/use-undo-stack'
 import { useEventCommands } from './hooks/use-event-commands'
 import { useLastPointer } from './hooks/use-last-pointer'
-import { useZoneFollowing } from './hooks/use-zone-following'
 import { useAutoHideHeader } from './hooks/use-auto-hide-header'
 import { useIcsIntake } from './hooks/use-ics-intake'
 import { useCalendarContextMenu } from './hooks/use-calendar-context-menu'
@@ -101,10 +100,9 @@ const CalendarApp: React.FC = () => {
   >(null)
   const [showTaskServers, setShowTaskServers] = useState(false)
   const [taskError, setTaskError] = useState('')
-  const [showCompletedTasks, setShowCompletedTasks] = useState(false)
+  const [taskTab, setTaskTab] = useState<'categories' | 'pending' | 'completed'>('pending')
   const currentView = selectedView ?? (isCalendarView(settings.defaultView) ? settings.defaultView : 'month')
   const [anchorDate, setAnchorDate] = useState<DateTime>(() => DateTime.local())
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [appInfo, setAppInfo] = useState({ version: '0.1.0', platform: 'win32' })
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
   const [settingsSection, setSettingsSection] = useState<SettingsSection | null>(null)
@@ -175,7 +173,6 @@ const CalendarApp: React.FC = () => {
   const { clientXOf, lastX } = useLastPointer()
   const commands = useEventCommands({ calendars, reload, undo, dragSnapMinutes, openEditor, closeEditor, clientXOf })
   const { moveOccurrence, deleteOccurrence } = commands
-  const zoneMoves = useZoneFollowing()
   const header = useAutoHideHeader(settings.autoHideHeader)
   const ics = useIcsIntake()
   const icsInputRef = useRef<HTMLInputElement>(null)
@@ -246,6 +243,7 @@ const CalendarApp: React.FC = () => {
       if (wasJustDragging()) return
       openEditor({
         initialStart: date.set({ hour: 9, minute: 0, second: 0 }),
+        initialUsesWallTime: true,
         initialClientX: clientX
       })
     },
@@ -469,15 +467,6 @@ const CalendarApp: React.FC = () => {
         else if (isSettingsOpen) setIsSettingsOpen(false)
         else setSelection(null)
         break
-      case 'toggleSidebar':
-        // With the sidebar switched off there is nothing to collapse, so the
-        // first press is what puts one there rather than doing nothing.
-        if (settings.showMiniCalendar) setSidebarCollapsed((v) => !v)
-        else {
-          setSidebarCollapsed(false)
-          void setSetting('showMiniCalendar', true)
-        }
-        break
       case 'undo':
         undo.undoLast()
         break
@@ -554,7 +543,6 @@ const CalendarApp: React.FC = () => {
   // the bar says there.
   const appHeader = (
     <AppHeader
-      sidebarCollapsed={sidebarCollapsed}
       title={
         currentView === 'day'
           ? ''
@@ -565,8 +553,6 @@ const CalendarApp: React.FC = () => {
       currentView={currentView}
       anchorDate={anchorDate}
       onSelectDate={setAnchorDate}
-      showSidebarToggle={settings.showMiniCalendar}
-      onToggleSidebar={() => setSidebarCollapsed((v) => !v)}
       onPrev={handlePrev}
       onNext={handleNext}
       calendars={calendars}
@@ -645,7 +631,6 @@ const CalendarApp: React.FC = () => {
       <div className="z-10 flex min-h-0 flex-1 overflow-hidden">
         {settings.showMiniCalendar && (
           <AppSidebar
-            collapsed={sidebarCollapsed}
             anchorDate={anchorDate}
             occurrences={calendarItems}
             firstDayOfWeek={firstDayOfWeek}
@@ -691,9 +676,9 @@ const CalendarApp: React.FC = () => {
                   <ConnectionReuseBar target="tasks" compact refreshKey={connectionRefreshKey} onReuse={taskWorkspace.reuseServer} />}
                 {taskServers.length > 0 ? (
                   <>
-                    <SidebarTaskLists workspace={taskWorkspace} />
                     <SidebarTaskAgenda sources={taskSources} busy={taskWorkspace.busy} loading={taskWorkspace.loading}
-                      completed={showCompletedTasks} onShowCompleted={setShowCompletedTasks}
+                      tab={taskTab} onTabChange={setTaskTab}
+                      categories={<SidebarTaskLists workspace={taskWorkspace} onSelectCategory={() => setTaskTab('pending')} />}
                       error={taskError || taskWorkspace.error} onToggle={(task, serverId) => void toggleTask(task, serverId)}
                       entries={taskMenuEntries} />
                   </>
@@ -717,7 +702,7 @@ const CalendarApp: React.FC = () => {
               await reload()
             }} />
         )}
-        <main key={zoneMoves} className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-surface">
+        <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-surface">
 
           {currentView === 'month' && (
             <MonthView
@@ -826,7 +811,7 @@ const CalendarApp: React.FC = () => {
           onClose={() => setCalendarTaskEditor(null)}
           onSave={async (details) => {
             await taskWorkspace.createTask(details, calendarTaskEditor.serverId)
-            setShowCompletedTasks(false)
+            setTaskTab('pending')
             if (selectedList && taskAccount?.id === calendarTaskEditor.serverId && selectedList.id !== details.listId) {
               taskWorkspace.selectList(details.listId)
             }

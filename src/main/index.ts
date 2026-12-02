@@ -32,7 +32,13 @@ import { getPortableFolder } from './portable-folder'
 import { releaseVersion } from './release-version'
 
 // Set the portable profile before Electron creates a session.
+// Keep the existing profile and saved credentials under the stable storage name.
 const portableExeDir = getPortableFolder()
+if (app.isPackaged && !portableExeDir) {
+  const profile = join(app.getPath('appData'), 'xrncal')
+  mkdirSync(profile, { recursive: true })
+  app.setPath('userData', profile)
+}
 if (portableExeDir) {
   const session = join(portableExeDir, 'session')
   try {
@@ -104,7 +110,7 @@ if (!gotTheLock) {
       // Linux shows this in the dock and window switcher when the app was not
       // started from its .desktop entry (a bare AppImage); Windows takes the exe's.
       ...(process.platform === 'linux' ? { icon: APP_ICON_PNG } : {}),
-      title: 'xrncal',
+      title: 'iMoke Calendar',
       webPreferences: {
         preload: join(__dirname, '../preload/index.js'),
         sandbox: true,
@@ -204,7 +210,7 @@ if (!gotTheLock) {
     initLog(join(app.getPath('userData'), 'logs'))
     log(
       'info',
-      `xrncal ${releaseVersion()} starting (${process.platform} ${process.arch}, Electron ${process.versions.electron}${app.isPackaged ? '' : ', unpackaged'})`
+      `iMoke Calendar ${releaseVersion()} starting (${process.platform} ${process.arch}, Electron ${process.versions.electron}${app.isPackaged ? '' : ', unpackaged'})`
     )
     logCrashes()
 

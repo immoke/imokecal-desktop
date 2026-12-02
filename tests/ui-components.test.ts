@@ -169,7 +169,7 @@ describe('UI Components SSR Render & Lifecycle', () => {
     )
     expect(html).toContain('Shift + ↑')
     expect(html).toContain('Alt + ↓')
-    expect(html).toContain('Ctrl + B')
+    expect(html).not.toContain('Show or hide the sidebar')
     expect(html).toContain('Next event')
     expect(html).toContain('Ctrl + Enter')
     expect(html).toContain('Event editor')

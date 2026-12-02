@@ -9,21 +9,16 @@ const projectFile = (path: string) => resolve(import.meta.dirname, '..', path)
 const source = readFileSync(projectFile('resources/icon.svg'), 'utf8')
 const withoutRootTag = (svg: string) => svg.replace(/^<svg [^>]*>/, '').trim()
 
-function hex(bytes: number[]): string {
-  return `#${bytes.map((b) => b.toString(16).padStart(2, '0')).join('')}`.toUpperCase()
-}
-
-/** Each entry of an .ico: its size, and the colour 12% in from the left edge, half way down. */
-function icoEntries(ico: Buffer): { size: number; isBitmap: boolean; tile: string }[] {
+function icoEntries(ico: Buffer): { size: number; isBitmap: boolean; inkPixels: number }[] {
   return Array.from({ length: ico.readUInt16LE(4) }, (_, i) => {
     const entry = 6 + i * 16
     const size = ico[entry] || 256
     const offset = ico.readUInt32LE(entry + 12)
-    const isBitmap = ico.readUInt32LE(offset) === 40
-    // A 40-byte header, then 32-bit BGRA rows from the bottom up.
-    const rowsBelow = size - 1 - Math.floor(size / 2)
-    const pixel = offset + 40 + (rowsBelow * size + Math.floor(size * 0.12)) * 4
-    return { size, isBitmap, tile: hex([ico[pixel + 2], ico[pixel + 1], ico[pixel]]) }
+    let inkPixels = 0
+    for (let pixel = offset + 40; pixel < offset + 40 + size * size * 4; pixel += 4) {
+      if (ico[pixel + 3] > 0 && ico[pixel + 2] < 20 && ico[pixel + 1] > 205 && ico[pixel] > 230) inkPixels++
+    }
+    return { size, isBitmap: ico.readUInt32LE(offset) === 40, inkPixels }
   })
 }
 
@@ -34,17 +29,18 @@ describe('the logo', () => {
       const mark = readFileSync(projectFile(path), 'utf8')
 
       expect(withoutRootTag(mark)).toBe(withoutRootTag(source))
-      expect(mark).toContain('aria-label="xrncal"')
+      expect(mark).toContain('aria-label="iMoke Calendar"')
     }
   )
 
-  it('has every Windows size in icon.ico, in the colour of icon.svg', () => {
-    const tile = /<rect width="100" height="100" fill="(#[0-9A-F]{6})"/.exec(source)?.[1]
+  it('has every Windows size and draws the cyan mark', () => {
     const entries = icoEntries(readFileSync(projectFile('resources/icon.ico')))
 
-    expect(tile).toBeDefined()
-    expect(entries).toEqual(
-      [256, 128, 64, 48, 32, 16].map((size) => ({ size, isBitmap: true, tile }))
-    )
+    expect(source).toContain('fill="#00e4ff"')
+    expect(entries.map((entry) => entry.size).sort((a, b) => a - b)).toEqual([16, 32, 48, 64, 128, 256])
+    for (const entry of entries) {
+      expect(entry.isBitmap).toBe(true)
+      expect(entry.inkPixels).toBeGreaterThan(entry.size * entry.size / 12)
+    }
   })
 })

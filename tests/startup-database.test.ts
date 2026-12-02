@@ -95,7 +95,7 @@ describe('a database a newer xrncal has used', () => {
     expect(openDatabaseOrQuit(dir, ui)).toBeNull()
 
     expect(ui.boxes).toHaveLength(1)
-    expect(ui.boxes[0].content).toContain('newer version of xrncal')
+    expect(ui.boxes[0].content).toContain('newer version of iMoke Calendar')
     expect(ui.boxes[0].content).toContain(`data version ${SCHEMA_VERSION + 1}`)
     expect(ui.boxes[0].content).toContain(logFilePath()!)
     expect(ui.exits).toEqual([1])

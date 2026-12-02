@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/assets/mark.svg" width="72" height="72" alt="xrncal">
+  <img src="docs/assets/mark.svg" width="72" height="72" alt="iMoke Calendar">
 </p>
 
-<h1 align="center">xrncal</h1>
+<h1 align="center">iMoke Calendar</h1>
 
 Bản fork này do [immoke](https://github.com/immoke/xrncal-desktop) duy trì.
 Xernnn là tác giả của [dự án xrncal gốc](https://github.com/Xernnn/xrncal-desktop),
@@ -76,7 +76,7 @@ OAuth token và mật khẩu CalDAV được mã hoá bằng Electron `safeStora
 
 Năm view đều là component React tự viết, không dùng thư viện lịch bên thứ ba: kéo-thả, resize mép sự kiện, chọn khoảng thời gian bằng cách quét chuột, bước snap (15 / 30 / 60 phút) chỉnh được trong Settings. Kéo sang lịch khác thì hỏi *Move hay Copy* — và chỉ hỏi khi thao tác thật sự nhập nhằng.
 
-|  | Lịch phổ thông | xrncal |
+|  | Lịch phổ thông | iMoke Calendar |
 | --- | --- | --- |
 | Âm lịch | Không, hoặc chỉ là nhãn phụ | Trên mọi view + lặp theo năm âm |
 | Dữ liệu | Trên máy chủ dịch vụ | SQLite trên máy bạn |
@@ -326,7 +326,6 @@ các sự kiện đang hiển thị; mọi phím còn lại tác động lên s�
 | `Ctrl+Z` | Hoàn tác lần di chuyển, đổi độ dài, sao chép hoặc xoá gần nhất |
 | `N` hoặc `C` | Tạo sự kiện |
 | `Ctrl+K` hoặc `/` | Tìm kiếm |
-| `Ctrl+B` | Ẩn / hiện thanh bên |
 | `Ctrl+P` | In hoặc lưu PDF |
 | `R` | Đồng bộ ngay |
 | `,` | Cài đặt |
@@ -396,7 +395,7 @@ Chạy một file test: `npx vitest run tests/expand-occurrences.test.ts`, hoặ
 
 Khi phát hành, đặt `version` nội bộ và `shortVersion` công khai trong `package.json`. Tag `v<shortVersion>` chạy quy trình tạo bộ cài Windows, ZIP portable cho Windows và AppImage Linux. [Quy trình phát hành](.github/workflows/release.yml)
 
-`site/` là trang chủ và chính sách quyền riêng tư của dự án, thứ mà màn hình đồng ý OAuth của Google yêu cầu. `.github/workflows/pages.yml` đăng nó lên [GitHub Pages](https://xernnn.github.io/xrncal-desktop/) mỗi khi nó đổi trên `main`.
+`site/` là trang chủ và chính sách quyền riêng tư của dự án, thứ mà màn hình đồng ý OAuth của Google yêu cầu. `.github/workflows/pages.yml` đăng nó lên [GitHub Pages](https://immoke.github.io/xrncal-desktop/) mỗi khi nó đổi trên `main`.
 
 | Tài liệu | Nội dung |
 | --- | --- |

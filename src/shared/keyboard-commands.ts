@@ -42,7 +42,6 @@ export type KeyCommand =
   | { type: 'quit' }
   /** Close the top layer that does not close itself, else drop the cursor. */
   | { type: 'escape' }
-  | { type: 'toggleSidebar' }
   | { type: 'undo' }
   | { type: 'print' }
   | { type: 'nudge'; delta: { days?: number; minutes?: number }; mode: 'move' | 'resize' }
@@ -114,7 +113,6 @@ export function commandForKey(input: KeyInput, ctx: KeyContext): KeyCommand | nu
   // getting around without a mouse.
   if ((input.key === 'Enter' || input.key === ' ') && input.onControl) return null
 
-  if (input.ctrl && lower === 'b') return { type: 'toggleSidebar' }
   if (input.ctrl && !input.shift && lower === 'z') return { type: 'undo' }
   if (input.ctrl && !input.shift && lower === 'p') return { type: 'print' }
   // Anything else held with Ctrl/Cmd belongs to Electron (reload, zoom...).

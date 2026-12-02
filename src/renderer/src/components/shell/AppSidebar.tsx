@@ -5,7 +5,6 @@ import MiniCalendar from '../MiniCalendar'
 import SidebarCalendars from './SidebarCalendars'
 
 interface AppSidebarProps {
-  collapsed: boolean
   anchorDate: DateTime
   occurrences: ExpandedOccurrence[]
   firstDayOfWeek: number
@@ -23,7 +22,6 @@ interface AppSidebarProps {
 }
 
 export const AppSidebar: React.FC<AppSidebarProps> = ({
-  collapsed,
   anchorDate,
   occurrences,
   firstDayOfWeek,
@@ -39,8 +37,6 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
   onAddCalendar,
   afterCalendars
 }) => {
-  if (collapsed) return null
-
   return (
     <aside className="flex w-64 shrink-0 flex-col gap-4 overflow-y-auto border-r border-hairline bg-sidebar p-3.5 select-none [&>*]:shrink-0">
       <MiniCalendar

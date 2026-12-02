@@ -1,9 +1,7 @@
 import { createContext, useContext } from 'react'
 import { DEFAULT_APP_SETTINGS, type AppSettings } from '@shared/settings-contract'
-import { parseZoneHistory, type ZonePeriod } from '@shared/zone-history'
 import { newEventMinutes } from '@shared/event-length'
 import { favoriteEmojis } from '@shared/title-emoji'
-import { parseZoneList } from '../lib/time-zones'
 
 export interface DisplayPreferences {
   timeFormat: AppSettings['timeFormat']
@@ -23,10 +21,7 @@ export interface DisplayPreferences {
   /** The reminders a new event starts with (see newEventReminders). */
   defaultReminderMinutes: AppSettings['defaultReminderMinutes']
   defaultAllDayReminderMinutes: AppSettings['defaultAllDayReminderMinutes']
-  /** Zones the event editor lists first (the parsed `preferredTimeZones` setting). */
-  preferredTimeZones: string[]
-  /** Where the user was, from when: the zone of an event that names none. */
-  zoneHistory: ZonePeriod[]
+  defaultTimeZone: string
   /** The day weeks start on: 0 = Sunday, 1 = Monday, 6 = Saturday. */
   firstDayOfWeek: number
   /** The emojis picked most in the editor, most used first (the parsed
@@ -46,8 +41,7 @@ const DEFAULT_DISPLAY_PREFERENCES: DisplayPreferences = {
   defaultEventMinutes: 60,
   defaultReminderMinutes: 15,
   defaultAllDayReminderMinutes: 720,
-  preferredTimeZones: [],
-  zoneHistory: [],
+  defaultTimeZone: '',
   firstDayOfWeek: 1,
   favoriteEmojis: []
 }
@@ -66,8 +60,7 @@ export function displayPreferencesOf(settings: AppSettings): DisplayPreferences 
     defaultEventMinutes: newEventMinutes(settings.defaultEventMinutes),
     defaultReminderMinutes: settings.defaultReminderMinutes,
     defaultAllDayReminderMinutes: settings.defaultAllDayReminderMinutes,
-    preferredTimeZones: parseZoneList(settings.preferredTimeZones),
-    zoneHistory: parseZoneHistory(settings.zoneHistory),
+    defaultTimeZone: settings.defaultTimeZone,
     firstDayOfWeek: settings.firstDayOfWeek,
     favoriteEmojis: favoriteEmojis(settings.favoriteEmojis)
   }

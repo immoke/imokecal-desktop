@@ -55,12 +55,12 @@ jobs:
         include:
           - os: windows-latest
             target: --win --x64
-            prefix: xrncal-Setup
+            prefix: iMoke-Calendar-Setup
             extension: exe
             channel: latest.yml
           - os: ubuntu-latest
             target: --linux AppImage --x64
-            prefix: xrncal
+            prefix: iMoke-Calendar
             extension: AppImage
             channel: latest-linux.yml
     runs-on: ${{ matrix.os }}
@@ -139,7 +139,7 @@ jobs:
         shell: pwsh
         run: |
           $version = $env:RELEASE_TAG.TrimStart('v')
-          $name = "xrncal-$version-windows-x64-portable"
+          $name = "iMoke-Calendar-$version-windows-x64-portable"
           # Mark the unpacked app only after the installer has been built.
           New-Item -Path dist/win-unpacked/portable.flag -ItemType File -Force | Out-Null
           Compress-Archive -Path 'dist/win-unpacked/*' -DestinationPath "dist/$name.zip" -Force
@@ -174,8 +174,8 @@ jobs:
         run: |
           version="${RELEASE_TAG#v}"
           assets=()
-          for asset in "xrncal-Setup-$version.exe" "xrncal-$version.AppImage" \
-            "xrncal-$version-windows-x64-portable.zip" latest.yml latest-linux.yml; do
+          for asset in "iMoke-Calendar-Setup-$version.exe" "iMoke-Calendar-$version.AppImage" \
+            "iMoke-Calendar-$version-windows-x64-portable.zip" latest.yml latest-linux.yml; do
             test -s "dist/$asset"
             assets+=("dist/$asset")
           done

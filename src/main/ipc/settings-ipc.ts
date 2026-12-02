@@ -1,3 +1,4 @@
+import { IANAZone } from 'luxon'
 import { ipcMain } from 'electron'
 import { IPC_CHANNELS } from '@shared/ipc-contract'
 import { isAppSettingKey, type AppSettings } from '@shared/settings-contract'
@@ -32,6 +33,9 @@ export function registerSettingsIpcHandlers(): void {
     }
     if (key === 'defaultView' && !isCalendarView(value)) throw new Error('Invalid value for setting defaultView')
     if (key === 'showTasksOnCalendar' && typeof value !== 'boolean') throw new Error('Invalid value for setting showTasksOnCalendar')
+    if (key === 'defaultTimeZone' && value !== '' && (typeof value !== 'string' || !IANAZone.isValidZone(value))) {
+      throw new Error('Invalid default time zone')
+    }
     const saved = settingsRepo.setSetting(key, value as AppSettings[typeof key])
     applySettingEffect(key, value as AppSettings[typeof key])
     return saved

@@ -39,7 +39,7 @@ export function linuxAutostartEntry(appImagePath: string, unpackFolder: string):
   return [
     '[Desktop Entry]',
     'Type=Application',
-    'Name=xrncal',
+    'Name=iMoke Calendar',
     `Exec=env NO_CLEANUP=1 ${execArg(`TMPDIR=${unpackFolder}`)} ${execArg(appImagePath)} --appimage-extract-and-run --ozone-platform=x11 ${START_HIDDEN_ARG}`,
     'Terminal=false',
     'X-GNOME-Autostart-enabled=true',

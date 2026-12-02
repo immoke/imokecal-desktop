@@ -1,5 +1,5 @@
 appId: app.xrncal.desktop
-productName: xrncal
+productName: iMoke Calendar
 directories:
   output: dist
   buildResources: build
@@ -39,7 +39,7 @@ electronFuses:
 # draft is what ships it.
 publish:
   provider: github
-  owner: Xernnn
+  owner: immoke
   repo: xrncal-desktop
   releaseType: draft
 
@@ -66,7 +66,7 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: always
   createStartMenuShortcut: true
-  shortcutName: xrncal
+  shortcutName: iMoke Calendar
 
 linux:
   target:
@@ -81,5 +81,5 @@ linux:
   executableArgs:
     - --ozone-platform=x11
   synopsis: Modern desktop calendar with multi-provider sync
-  description: xrncal desktop client for Windows and Linux
+  description: iMoke Calendar desktop client for Windows and Linux
   icon: resources/icon.png

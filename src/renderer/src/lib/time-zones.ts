@@ -25,20 +25,6 @@ export function zoneOptions(): { value: string; label: string }[] {
   return optionsCache
 }
 
-/** The `preferredTimeZones` setting as a list: known zones, in the order chosen, once each. */
-export function parseZoneList(stored: string | null | undefined): string[] {
-  const zones: string[] = []
-  for (const part of (stored ?? '').split(',')) {
-    const zone = part.trim()
-    if (zone && !zones.includes(zone) && IANAZone.isValidZone(zone)) zones.push(zone)
-  }
-  return zones
-}
-
-export function serializeZoneList(zones: string[]): string {
-  return zones.join(',')
-}
-
 const canonicalCache = new Map<string, string>()
 
 /** The name the runtime files a zone under, so two spellings of one zone compare equal.
@@ -57,8 +43,8 @@ function canonicalZone(zone: string): string {
 }
 
 /**
- * The event editor's zone list in two parts: the zones in use - the preferred
- * ones, this computer's and the event's own - and then every other zone. With
+ * The event editor's zone list in two parts: the zones in use - the default,
+ * this computer's and the event's own - and then every other zone. With
  * the event's zone always in the first part, the list opens at its top instead
  * of somewhere among 400 entries.
  *
@@ -67,12 +53,12 @@ function canonicalZone(zone: string): string {
  * the value it holds.
  */
 export function zonePickerOptions(
-  preferred: string[],
+  defaultZone: string,
   localZone: string,
   currentZone: string
 ): { pinned: { value: string; label: string; isLocal: boolean }[]; rest: { value: string; label: string }[] } {
   const byCanonical = new Map<string, string>()
-  for (const zone of [...preferred, localZone, currentZone]) {
+  for (const zone of [defaultZone, localZone, currentZone]) {
     if (!zone) continue
     const key = canonicalZone(zone)
     if (!byCanonical.has(key) || zone === currentZone) byCanonical.set(key, zone)
@@ -89,7 +75,7 @@ export function zonePickerOptions(
 
 /**
  * The zone a timed event is shown and edited in: its own, or `zoneWithout` -
- * where the user was on its date, else this computer's zone - when it names
+ * the default zone, or this computer's zone - when it names
  * none worth keeping. That is a zone the runtime cannot resolve ('floating'),
  * and UTC on an event that does not repeat: how a time written as a bare
  * instant reads back (an .ics with `...Z` times, as Google's export writes

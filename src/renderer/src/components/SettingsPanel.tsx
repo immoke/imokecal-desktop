@@ -10,9 +10,6 @@ import {
   CalendarDays,
   Keyboard,
   AlertTriangle,
-  Sun,
-  Moon,
-  Monitor,
   Globe,
   HardDriveDownload,
   HardDriveUpload,
@@ -23,17 +20,15 @@ import {
 } from 'lucide-react'
 import { useSettings } from '../context/SettingsContext'
 import { useDialogFocus } from '../hooks/use-dialog-focus'
-import { NumberInput, CustomSelect, DatePicker, toast } from './ui'
+import { NumberInput, CustomSelect, toast } from './ui'
 import { SNAP_STEP_OPTIONS } from '../dnd/resize-math'
 import { EVENT_LENGTH_OPTIONS, newEventMinutes } from '@shared/event-length'
 import { ALL_DAY_REMINDER_PRESETS, TIMED_REMINDER_PRESETS } from '@shared/reminders'
 import { reminderLabel } from '../lib/reminder-labels'
-import { TIME_ZONE_NAMES, parseZoneList, serializeZoneList, zoneLabel, zoneOptions } from '../lib/time-zones'
+import { TIME_ZONE_NAMES, zoneLabel, zoneOptions } from '../lib/time-zones'
 import { WEEK_START_CHOICES } from '@shared/week-start'
 import { APP_LANGUAGES, isAppLocale } from '@shared/settings-contract'
 import { CALENDAR_VIEWS } from '@shared/visible-range'
-import { parseZoneHistory, serializeZoneHistory, type ZonePeriod } from '@shared/zone-history'
-import { DateTime } from 'luxon'
 import AppearanceSettings from './AppearanceSettings'
 
 /** `null` is the panel's root list; anything else is the one level below it. */
@@ -71,10 +66,11 @@ interface SettingsPanelProps {
 }
 
 /** One labelled control. Consistent rhythm across every section. */
-const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
+const Row: React.FC<{ label: string; description?: string; children: React.ReactNode }> = ({ label, description, children }) => (
   <div className="flex items-start justify-between gap-3 border-b border-hairline py-3 last:border-b-0">
     <div className="min-w-0 pt-0.5">
       <div className="text-sm text-primary">{label}</div>
+      {description && <p className="mt-0.5 text-xs text-muted">{description}</p>}
     </div>
     <div className="shrink-0">{children}</div>
   </div>
@@ -138,12 +134,6 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = (props) => {
   const { settings, setSetting, setLanguage } = useSettings()
   const { ref: dialogRef, onKeyDown: onDialogKeyDown } = useDialogFocus<HTMLDivElement>(props.isOpen)
   if (!props.isOpen) return null
-
-  const preferredTimeZones = parseZoneList(settings.preferredTimeZones)
-  const zoneHistory = parseZoneHistory(settings.zoneHistory)
-  const setPreferredTimeZones = (next: string[]) =>
-    void setSetting('preferredTimeZones', serializeZoneList(next))
-  const setZoneHistory = (next: ZonePeriod[]) => void setSetting('zoneHistory', serializeZoneHistory(next))
 
   const atRoot = props.section === null
 
@@ -228,32 +218,6 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = (props) => {
               </button>
 
               <div className="my-2 border-t border-hairline" />
-
-              {/* Quick toggles - the things worth reaching without drilling in. */}
-              <div className="flex items-center gap-1 px-2.5 py-2">
-                <span className="mr-auto text-sm text-primary">{t('settings.theme')}</span>
-                {(
-                  [
-                    { id: 'light' as const, icon: Sun },
-                    { id: 'dark' as const, icon: Moon },
-                    { id: 'system' as const, icon: Monitor }
-                  ] as const
-                ).map(({ id, icon: Icon }) => (
-                  <button
-                    key={id}
-                    type="button"
-                    title={t(`settings.themeMode${id[0].toUpperCase()}${id.slice(1)}`)}
-                    className={`rounded-[3px] p-1.5 transition-colors ${
-                      settings.theme === id
-                        ? 'bg-hover text-primary'
-                        : 'text-muted hover:text-primary'
-                    }`}
-                    onClick={() => void setSetting('theme', id)}
-                  >
-                    <Icon className="h-4 w-4" />
-                  </button>
-                ))}
-              </div>
 
               <div className="flex w-full items-center gap-2.5 px-2.5 py-2.5 text-sm text-primary">
                 <Globe className="h-4 w-4 shrink-0 text-muted" />
@@ -364,7 +328,8 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = (props) => {
                     <Toggle on={settings.showWeekNumbers} onChange={(next) => void setSetting('showWeekNumbers', next)} />
                   </Row>
                   <Row label={t('settings.showMiniCalendar')}>
-                    <Toggle on={settings.showMiniCalendar} onChange={(next) => void setSetting('showMiniCalendar', next)} />
+                    <Toggle label={t('settings.showMiniCalendar')} on={settings.showMiniCalendar}
+                      onChange={(next) => void setSetting('showMiniCalendar', next)} />
                   </Row>
                   <Row label={t('settings.launchAtLogin')}>
                     <Toggle on={settings.launchAtLogin} onChange={(next) => void setSetting('launchAtLogin', next)} />
@@ -372,7 +337,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = (props) => {
                   <Row label={t('settings.closeToTray')}>
                     <Toggle on={settings.closeToTray} onChange={(next) => void setSetting('closeToTray', next)} />
                   </Row>
-                  <Row label={t('settings.checkForUpdates')}>
+                  <Row label={t('settings.checkForUpdates')} description={t('settings.updateSource')}>
                     <Toggle on={settings.checkForUpdates} onChange={(next) => void setSetting('checkForUpdates', next)} />
                   </Row>
                   <Row label={t('settings.autoBackup')}>
@@ -411,104 +376,19 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = (props) => {
                       ]}
                     />
                   </div>
-                  {/* The zones the event editor lists first, so picking one there
-                      is not a hunt through the whole list. */}
-                  <div className="border-b border-hairline py-3">
-                    <div className="mb-2 text-sm text-primary">{t('settings.preferredTimeZones')}</div>
-                    {preferredTimeZones.length > 0 && (
-                      <div className="mb-2 space-y-1">
-                        {preferredTimeZones.map((zone) => (
-                          <div
-                            key={zone}
-                            className="flex items-center gap-2 rounded-[3px] bg-hover/60 px-2.5 py-1.5 text-xs"
-                          >
-                            <span className="min-w-0 flex-1 truncate text-primary">{zoneLabel(zone)}</span>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setPreferredTimeZones(preferredTimeZones.filter((z) => z !== zone))
-                              }
-                              className="shrink-0 cursor-pointer text-muted transition-colors hover:text-today"
-                              title={t('settings.preferredTimeZonesRemove', { zone: zone.replace(/_/g, ' ') })}
-                              aria-label={t('settings.preferredTimeZonesRemove', { zone: zone.replace(/_/g, ' ') })}
-                            >
-                              <X className="h-3 w-3" />
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                    <CustomSelect
-                      value=""
-                      onChange={(zone) => {
-                        if (zone && !preferredTimeZones.includes(zone)) {
-                          setPreferredTimeZones([...preferredTimeZones, zone])
-                        }
-                      }}
-                      searchable
-                      variant="boxed"
-                      placeholder={t('settings.preferredTimeZonesAdd')}
-                      options={zoneOptions().filter((o) => !preferredTimeZones.includes(o.value))}
-                    />
-                  </div>
-                  {/* Where the user was, from when: the zone an event that names
-                      none opens in - Google's export writes one-off events as bare
-                      UTC, with nothing to say whether they were made at +7 or +11. */}
                   <div className="py-3">
-                    <div className="mb-2 text-sm text-primary">{t('settings.zoneHistory')}</div>
-                    {zoneHistory.length > 0 && (
-                      <div className="mb-2 space-y-1">
-                        {zoneHistory.map((period, idx) => (
-                          <div
-                            key={`${period.from ?? 'first'}-${period.zone}`}
-                            className="flex items-center gap-2 rounded-[3px] bg-hover/60 px-2.5 py-1.5 text-xs"
-                          >
-                            <div className="w-36 shrink-0">
-                              {idx === 0 ? (
-                                <span className="text-muted">{t('settings.zoneHistoryFirst')}</span>
-                              ) : (
-                                <DatePicker
-                                  compact
-                                  clearable={false}
-                                  value={period.from ?? ''}
-                                  onChange={(from) => {
-                                    if (!from) return
-                                    setZoneHistory(
-                                      zoneHistory.map((p, i) => (i === idx ? { ...p, from } : p))
-                                    )
-                                  }}
-                                />
-                              )}
-                            </div>
-                            <span className="min-w-0 flex-1 truncate text-primary">{zoneLabel(period.zone)}</span>
-                            <button
-                              type="button"
-                              onClick={() => setZoneHistory(zoneHistory.filter((_, i) => i !== idx))}
-                              className="shrink-0 cursor-pointer text-muted transition-colors hover:text-today"
-                              title={t('settings.zoneHistoryRemove')}
-                              aria-label={t('settings.zoneHistoryRemove')}
-                            >
-                              <X className="h-3 w-3" />
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                    <CustomSelect
-                      value=""
-                      onChange={(zone) => {
-                        if (!zone) return
-                        // The first is where it all started; each later one is a
-                        // move, dated today until its date is picked.
-                        setZoneHistory([
-                          ...zoneHistory,
-                          { from: zoneHistory.length === 0 ? null : DateTime.local().toISODate(), zone }
-                        ])
-                      }}
-                      searchable
-                      variant="boxed"
-                      placeholder={zoneHistory.length === 0 ? t('settings.zoneHistoryStart') : t('settings.zoneHistoryAdd')}
-                      options={zoneOptions()}
+                    <div className="mb-2 text-sm text-primary">{t('settings.defaultTimeZone')}</div>
+                    <CustomSelect value={settings.defaultTimeZone}
+                      onChange={(zone) => void setSetting('defaultTimeZone', zone)}
+                      searchable variant="boxed"
+                      options={[
+                        { value: '', label: t('settings.systemTimeZone') },
+                        { value: 'UTC', label: zoneLabel('UTC') },
+                        ...(settings.defaultTimeZone && settings.defaultTimeZone !== 'UTC' &&
+                          !TIME_ZONE_NAMES.includes(settings.defaultTimeZone)
+                          ? [{ value: settings.defaultTimeZone, label: zoneLabel(settings.defaultTimeZone) }] : []),
+                        ...zoneOptions()
+                      ]}
                     />
                   </div>
                 </div>

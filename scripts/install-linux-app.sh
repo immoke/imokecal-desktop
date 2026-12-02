@@ -8,12 +8,12 @@ set -euo pipefail
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$PROJECT_DIR"
 
-APP_NAME="xrncal"
+APP_NAME="iMoke Calendar"
 APP_ID="xrncal"
 APPS_DIR="$HOME/Applications"
 DESKTOP_DIR="$HOME/.local/share/applications"
 ICON_DIR="$HOME/.local/share/icons"
-TARGET_APPIMAGE="$APPS_DIR/${APP_NAME}.AppImage"
+TARGET_APPIMAGE="$APPS_DIR/xrncal.AppImage"
 # Where the launcher has the AppImage unpack itself (see TMPDIR below): xrncal's
 # own folder in the user's cache, on disk. src/main/launch-at-login.ts uses the
 # same one for the entry that starts xrncal at login.

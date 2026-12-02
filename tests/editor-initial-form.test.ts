@@ -54,7 +54,7 @@ describe('initialForm (the editor form for what it was opened on)', () => {
     const form = initialForm(
       { event: event({ rrule: 'FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE;COUNT=6' }) },
       calendars,
-      []
+      ''
     )
     expect(form).toMatchObject({
       title: 'Standup',
@@ -74,7 +74,7 @@ describe('initialForm (the editor form for what it was opened on)', () => {
   // branch knew about, so opening a series' occurrence after a weekly event
   // kept that event's rule and repeat controls.
   it('gives an occurrence none of the repeat settings of anything opened before', () => {
-    const form = initialForm({ occurrence: occurrence() }, calendars, [])
+    const form = initialForm({ occurrence: occurrence() }, calendars, '')
     expect(form).toMatchObject({
       recurrencePreset: 'custom',
       customRrule: '',
@@ -87,8 +87,8 @@ describe('initialForm (the editor form for what it was opened on)', () => {
   })
 
   it('drops the calendar colour the grid painted onto an occurrence', () => {
-    const own = initialForm({ occurrence: occurrence({ color: '#ff0000' }) }, calendars, [])
-    const painted = initialForm({ occurrence: occurrence({ color: '#4a90e2' }) }, calendars, [])
+    const own = initialForm({ occurrence: occurrence({ color: '#ff0000' }) }, calendars, '')
+    const painted = initialForm({ occurrence: occurrence({ color: '#4a90e2' }) }, calendars, '')
     expect(own.color).toBe('#ff0000')
     expect(painted.color).toBe('')
   })
@@ -97,7 +97,7 @@ describe('initialForm (the editor form for what it was opened on)', () => {
     const form = initialForm(
       { event: event({ allDay: true, dtStartUtc: '2026-03-02T00:00:00.000Z', dtEndUtc: '2026-03-02T23:59:59.999Z' }) },
       calendars,
-      []
+      ''
     )
     expect(form.startDateStr).toBe('2026-03-02')
     expect(form.endDateStr).toBe('2026-03-02')
@@ -107,7 +107,7 @@ describe('initialForm (the editor form for what it was opened on)', () => {
     const form = initialForm(
       { event: event({ lunarRule: { day: 12, month: 8, leap: false }, rrule: undefined }) },
       calendars,
-      []
+      ''
     )
     expect(form.allDay).toBe(true)
     expect(form.recurrencePreset).toBe('lunar-yearly')
@@ -116,7 +116,7 @@ describe('initialForm (the editor form for what it was opened on)', () => {
 
   it('puts a new event in the slot it was opened on, in the default calendar', () => {
     const start = DateTime.fromISO('2026-03-04T14:00:00')
-    const form = initialForm({ initialStart: start, initialEnd: start.plus({ minutes: 45 }) }, calendars, [])
+    const form = initialForm({ initialStart: start, initialEnd: start.plus({ minutes: 45 }) }, calendars, '')
     expect(form).toMatchObject({
       calendarId: 'home',
       title: '',
@@ -133,7 +133,7 @@ describe('initialForm (the editor form for what it was opened on)', () => {
   it('makes a new event with no end of its own the default length', () => {
     const start = DateTime.fromISO('2026-03-04T09:00:00')
     const times = (minutes?: number) => {
-      const form = initialForm({ initialStart: start }, calendars, [], minutes)
+      const form = initialForm({ initialStart: start }, calendars, '', minutes)
       return [form.startTimeStr, form.endDateStr, form.endTimeStr]
     }
     expect(times()).toEqual(['09:00', '2026-03-04', '10:00'])
@@ -142,15 +142,25 @@ describe('initialForm (the editor form for what it was opened on)', () => {
     expect(times(120)).toEqual(['09:00', '2026-03-04', '11:00'])
   })
 
+  it('uses the default zone for a new date, while keeping the instant of a selected time slot', () => {
+    const start = DateTime.fromISO('2026-03-04T09:00:00', { zone: 'Asia/Shanghai' })
+    expect(initialForm({ initialStart: start, initialUsesWallTime: true }, calendars, 'Asia/Tokyo')).toMatchObject({
+      tzid: 'Asia/Tokyo', startDateStr: '2026-03-04', startTimeStr: '09:00'
+    })
+    expect(initialForm({ initialStart: start }, calendars, 'Asia/Tokyo')).toMatchObject({
+      tzid: 'Asia/Tokyo', startDateStr: '2026-03-04', startTimeStr: '10:00'
+    })
+  })
+
   it('keeps the range a new event was opened on, whatever the default length', () => {
     const start = DateTime.fromISO('2026-03-04T14:00:00')
-    const form = initialForm({ initialStart: start, initialEnd: start.plus({ minutes: 45 }) }, calendars, [], 120)
+    const form = initialForm({ initialStart: start, initialEnd: start.plus({ minutes: 45 }) }, calendars, '', 120)
     expect(form).toMatchObject({ startTimeStr: '14:00', endTimeStr: '14:45' })
   })
 
   it('ends a late new event on the next day, after its start', () => {
     const start = DateTime.fromISO('2026-03-04T23:30:00')
-    const form = initialForm({ initialStart: start }, calendars, [], 90)
+    const form = initialForm({ initialStart: start }, calendars, '', 90)
     expect(form).toMatchObject({
       startDateStr: '2026-03-04',
       startTimeStr: '23:30',
@@ -163,11 +173,11 @@ describe('initialForm (the editor form for what it was opened on)', () => {
     const withGuests = initialForm(
       { event: event({ attendees: [{ email: 'a@example.com', responseStatus: 'accepted' }] }) },
       calendars,
-      []
+      ''
     )
     expect(withGuests.attendeesLoaded).toBe(true)
     expect(withGuests.attendees).toHaveLength(1)
-    expect(initialForm({ event: event() }, calendars, []).attendeesLoaded).toBe(false)
+    expect(initialForm({ event: event() }, calendars, '').attendeesLoaded).toBe(false)
   })
 })
 

@@ -47,14 +47,8 @@ export interface AppSettings {
   /** IANA zone name (e.g. "America/New_York") shown as a second hour gutter in
    *  Day/Week view - empty means disabled. */
   secondaryTimezone: string
-  /** IANA zones the event editor's zone picker lists first, comma-separated
-   *  ("Asia/Ho_Chi_Minh,Europe/London") - a setting holds only plain values.
-   *  Empty: the picker leads with this computer's zone alone. */
-  preferredTimeZones: string
-  /** Where the user was, from when ("Asia/Ho_Chi_Minh,2026-01-28=Australia/Sydney",
-   *  see zone-history.ts): the zone an event that names none opens in, by its
-   *  date. Empty: this computer's zone. */
-  zoneHistory: string
+  /** IANA zone for new events and events without a usable zone, or '' to follow this computer. */
+  defaultTimeZone: string
   /** Grid step that dragging, dropping and edge-resizing snap to, in minutes.
    *  Also the shortest event a resize can produce - a 15-minute floor under a
    *  one-hour tick would let a drag land off the grid it just snapped to. */
@@ -96,9 +90,6 @@ export interface AppSettings {
   /** The first-run welcome has been shown (or was not needed: a profile that
    *  already had events when this setting arrived). Not a control. */
   welcomeDone: boolean
-  /** The computer's zone when xrncal last looked; a different one now is a
-   *  move, added to `zoneHistory`. Empty until the first look. Not a control. */
-  lastSeenZone: string
 }
 
 /**
@@ -126,8 +117,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   dayStartHour: 7,
   hourBlockSize: 'medium',
   secondaryTimezone: '',
-  preferredTimeZones: '',
-  zoneHistory: '',
+  defaultTimeZone: '',
   dragSnapMinutes: 15,
   timePickerStepMinutes: 15,
   // An hour is what every new event was before the length could be chosen.
@@ -142,8 +132,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   closeToTray: true,
   launchAtLogin: false,
   favoriteEmojis: '',
-  welcomeDone: false,
-  lastSeenZone: ''
+  welcomeDone: false
 }
 
 /**

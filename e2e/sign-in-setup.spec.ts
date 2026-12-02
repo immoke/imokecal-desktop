@@ -151,7 +151,8 @@ test('the first-run welcome leads to the form rather than a dead end', async () 
   const welcomed = await launchApp({ welcome: true })
   try {
     const { page } = welcomed
-    const welcome = page.getByRole('dialog', { name: 'Welcome to xrncal' })
+    await page.getByRole('button', { name: 'English', exact: true }).click()
+    const welcome = page.getByRole('dialog', { name: 'Welcome to iMoke Calendar' })
     await welcome.getByRole('button', { name: 'Next', exact: true }).click()
     await welcome.getByRole('button', { name: 'Next', exact: true }).click()
     await expect(welcome.getByRole('button', { name: /^Google/ })).toContainText('Needs setup')

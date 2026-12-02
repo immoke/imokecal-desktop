@@ -46,7 +46,6 @@ import { ReminderListField } from './ReminderListField'
 import { reminderLabel } from '../lib/reminder-labels'
 import { useDisplayPreferences } from '../context/DisplayPreferencesContext'
 import { zoneForEditing, zonePickerOptions } from '../lib/time-zones'
-import { zoneAt, type ZonePeriod } from '@shared/zone-history'
 import { defaultCalendarFor } from '../lib/new-event'
 import { newEventEnd } from '@shared/event-length'
 import { editorCommandForKey, isTextField } from '@shared/keyboard-commands'
@@ -60,6 +59,8 @@ export interface EventEditorInitialData {
   event?: CalendarEvent
   copyDraft?: CalendarEvent
   initialStart?: DateTime
+  /** A date picked without a time slot uses the default zone's wall time. */
+  initialUsesWallTime?: boolean
   initialEnd?: DateTime
   initialCalendarId?: string
   /** Slot was picked from the all-day row — default the new event to all-day. */
@@ -262,10 +263,10 @@ const dateAndTime = (start: DateTime, end: DateTime) => ({
 export function initialForm(
   data: EventEditorInitialData | null,
   calendars: Calendar[],
-  zoneHistory: ZonePeriod[],
+  defaultTimeZone = '',
   defaultEventMinutes?: number
 ): EditorForm {
-  const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+  const userTz = IANAZone.isValidZone(defaultTimeZone) ? defaultTimeZone : Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
 
   if (data?.occurrence) {
     const occ = data.occurrence
@@ -273,9 +274,7 @@ export function initialForm(
     // when they have none of their own; keeping that would save it onto the
     // event, which then no longer followed its calendar.
     const calendarColor = calendars.find((c) => c.id === occ.calendarId)?.color
-    // An event that names no zone of its own opens in the one the user was
-    // in on its date (Settings -> Where you were), else this computer's.
-    const occZone = zoneForEditing(occ.tzid, occ.isRecurring, zoneAt(zoneHistory, occ.startUtc) ?? userTz)
+    const occZone = zoneForEditing(occ.tzid, occ.isRecurring, userTz)
     // Timed: the clock in the event's own zone. All-day: the stored UTC
     // date - read in this machine's zone it was the day before west of UTC,
     // and saving it moved the event back a day.
@@ -308,7 +307,7 @@ export function initialForm(
   const editableEvent = data?.event ?? data?.copyDraft
   if (editableEvent) {
     const evt = editableEvent
-    const evtZone = zoneForEditing(evt.tzid, Boolean(evt.rrule), zoneAt(zoneHistory, evt.dtStartUtc) ?? userTz)
+    const evtZone = zoneForEditing(evt.tzid, Boolean(evt.rrule), userTz)
     const shownIn = evt.allDay || evt.lunarRule ? 'utc' : evtZone
     const startLocal = DateTime.fromISO(evt.dtStartUtc, { zone: 'utc' }).setZone(shownIn)
     const endLocal = DateTime.fromISO(evt.dtEndUtc, { zone: 'utc' }).setZone(shownIn)
@@ -335,8 +334,10 @@ export function initialForm(
     return { ...base, ...NO_RECURRENCE, ...recurrenceFields(evt.rrule, shownIn) }
   }
 
-  const start = data?.initialStart || DateTime.local().set({ hour: 9, minute: 0, second: 0 })
-  const end = data?.initialEnd || newEventEnd(start, defaultEventMinutes)
+  const keepLocalTime = Boolean(data?.initialAllDay || data?.initialUsesWallTime)
+  const start = data?.initialStart?.setZone(userTz, { keepLocalTime }) ??
+    DateTime.now().setZone(userTz).set({ hour: 9, minute: 0, second: 0, millisecond: 0 })
+  const end = data?.initialEnd?.setZone(userTz, { keepLocalTime }) ?? newEventEnd(start, defaultEventMinutes)
   return {
     calendarId: data?.initialCalendarId || defaultCalendarFor(calendars)?.id || '',
     title: '',
@@ -447,8 +448,7 @@ export const EventEditorDialog: React.FC<EventEditorDialogProps> = ({
     defaultReminderMinutes,
     defaultAllDayReminderMinutes,
     timeFormat,
-    preferredTimeZones,
-    zoneHistory,
+    defaultTimeZone,
     firstDayOfWeek,
     defaultEventMinutes,
     favoriteEmojis
@@ -460,7 +460,7 @@ export const EventEditorDialog: React.FC<EventEditorDialogProps> = ({
 
   // Form states (location / notes / meetingUrl / attendees / tzid / color are kept
   // so edits to synced events preserve those fields, but they are not shown in the UI)
-  const [initial] = useState(() => initialForm(data, calendars, zoneHistory, defaultEventMinutes))
+  const [initial] = useState(() => initialForm(data, calendars, defaultTimeZone, defaultEventMinutes))
   const [calendarIdState, setCalendarId] = useState<string>(initial.calendarId)
   // A new event opened before the calendars arrived gets the default one as
   // soon as they do.
@@ -1195,7 +1195,7 @@ export const EventEditorDialog: React.FC<EventEditorDialogProps> = ({
   // The zones in use - the preferred ones from Settings, this machine's and the
   // event's own - head the list, so picking one needs no scrolling.
   const localZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
-  const zoneGroups = zonePickerOptions(preferredTimeZones, localZone, tzid)
+  const zoneGroups = zonePickerOptions(defaultTimeZone, localZone, tzid)
   const timeZoneOptions = [
     ...zoneGroups.pinned.map(({ value, label, isLocal }) => ({
       value,

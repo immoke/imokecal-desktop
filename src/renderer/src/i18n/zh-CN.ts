@@ -1,9 +1,10 @@
 export const zhCN = {
   tasks: {
+    categories: '分类',
     showOnCalendar: '在日历中显示任务',
     refreshOnCalendar: '刷新日历中的任务',
     title: '任务', account: 'CalDAV 服务器',
-    collapseSidebar: '折叠侧边栏', expandSidebar: '展开侧边栏', syncSourceNamed: '{{name}}（任务）',
+    syncSourceNamed: '{{name}}（任务）',
     upcoming: '未来 7 天', noUpcoming: '未来 7 天没有待办任务。', otherPending: '其他待办',
     sortOrder: '任务排序', sortAscending: '时间正序', sortDescending: '时间倒序',
     completeTask: '标记完成', reopenTask: '恢复待办', taskDetails: '任务详情',
@@ -38,7 +39,7 @@ export const zhCN = {
     connecting: '正在连接…',
     failed: '无法复用此连接。请检查原连接，或在当前工作区手动添加。'
   },
-  appName: 'xrncal',
+  appName: 'iMoke Calendar',
   common: {
     cancel: '取消',
     copy: '复制',
@@ -73,7 +74,6 @@ export const zhCN = {
     noSyncSources: '暂无已连接的账户或在线订阅',
     openDay: '打开这一天',
     search: '搜索',
-    toggleSidebar: '切换侧栏',
     keyboard: '键盘快捷键'
   },
   ui: {
@@ -149,14 +149,9 @@ export const zhCN = {
     hourBlockSizeLarge: '大',
     secondaryTimezone: '第二时区',
     secondaryTimezoneNone: '无',
-    preferredTimeZones: '常用时区',
-    preferredTimeZonesAdd: '添加时区…',
-    preferredTimeZonesRemove: '移除 {{zone}}',
-    zoneHistory: '时区历史',
-    zoneHistoryFirst: '最初',
-    zoneHistoryStart: '添加最初所在的时区…',
-    zoneHistoryAdd: '添加一次时区变更…',
-    zoneHistoryRemove: '移除此时段',
+    defaultTimeZone: '默认时区',
+    systemTimeZone: '使用系统时区',
+    updateSource: 'GitHub Releases · immoke/xrncal-desktop',
     backup: '备份数据库…',
     backupDone: '备份已保存',
     backupFailed: '备份失败',
@@ -174,13 +169,13 @@ export const zhCN = {
     closeToTray: '关闭窗口后继续运行',
     launchAtLogin: '登录时启动',
     restore: '从备份恢复…',
-    restoreConfirm: '确定用备份替换所有数据吗？xrncal 将重新启动。',
+    restoreConfirm: '确定用备份替换所有数据吗？iMoke Calendar 将重新启动。',
     restoreAction: '选择备份…',
     restoreFailed: '无法恢复备份',
     restoreProblem: {
       notDatabase: '该文件不是数据库。',
-      notXrncal: '该数据库不是 xrncal 的备份。',
-      newer: '此备份由较新版本创建，请先更新 xrncal。'
+      notXrncal: '该数据库不是 iMoke Calendar 的备份。',
+      newer: '此备份由较新版本创建，请先更新 iMoke Calendar。'
     }
   },
   undo: {
@@ -399,7 +394,7 @@ export const zhCN = {
       certificate: '证书不受信任',
       keyring: '密钥环已锁定或不可用',
       server: '服务器错误',
-      unknown: '同步失败，xrncal 将继续重试。'
+      unknown: '同步失败，iMoke Calendar 将继续重试。'
     },
     waiting_one: '{{count}} 项更改等待同步',
     waiting_other: '{{count}} 项更改等待同步',
@@ -410,11 +405,11 @@ export const zhCN = {
     removeTitle: '移除账户',
     removeQuestion: '如何处理 {{name}} 中的日历？',
     removeKeep: '保留在此电脑上',
-    removeAll: '从 xrncal 移除',
+    removeAll: '从 iMoke Calendar 移除',
     removeConfirm: '移除账户',
     removed: '已移除 {{name}}',
     removedKept: '已在此电脑上保留 {{calendars}} 个日历和 {{events}} 条日程',
-    removedAll: '相关日历已从 xrncal 移除',
+    removedAll: '相关日历已从 iMoke Calendar 移除',
     removeFailed: '无法移除账户',
     deleteCalendar: '删除日历',
     deleteCalendarConfirm: '删除“{{name}}”？',
@@ -499,7 +494,7 @@ export const zhCN = {
       server: '服务器地址',
       username: '用户名',
       password: '密码',
-      name: '在 xrncal 中显示的名称（可选）'
+      name: '在 iMoke Calendar 中显示的名称（可选）'
     },
     icloud: {
       hint: 'iCloud 需要 App 专用密码。在「登录与安全」→「App 专用密码」中创建。',
@@ -608,7 +603,6 @@ export const zhCN = {
     undo: '撤销最近一次移动、调整、复制或删除',
     createEvent: '新建日程',
     searchPalette: '打开搜索',
-    toggleSidebar: '显示或隐藏侧栏',
     print: '打印或保存为 PDF',
     syncNow: '立即同步',
     openSettings: '打开设置',
@@ -626,7 +620,7 @@ export const zhCN = {
     hintSave: 'Ctrl + Enter',
     hintDelete: 'Ctrl + Backspace',
     orKey: '或',
-    quit: '退出 xrncal'
+    quit: '退出 iMoke Calendar'
   },
   sync: {
     conflictsMenuItem: '同步冲突（{{count}}）',
@@ -663,7 +657,7 @@ export const zhCN = {
     exportFailed: '无法导出日历'
   },
   welcome: {
-    title: '欢迎使用 xrncal',
+    title: '欢迎使用 iMoke Calendar',
     heading: '欢迎',
     basicsTitle: '基本设置',
     connectTitle: '添加你的日历',

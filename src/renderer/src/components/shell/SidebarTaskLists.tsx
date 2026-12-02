@@ -8,7 +8,7 @@ import { ContextMenu } from '../ui'
 const defaultColor = '#4A7CF0'
 type Editor = { action: 'create' } | { action: 'update' | 'delete'; list: CalDavTaskList }
 
-export function SidebarTaskLists({ workspace }: { workspace: TaskWorkspace }) {
+export function SidebarTaskLists({ workspace, onSelectCategory }: { workspace: TaskWorkspace; onSelectCategory: () => void }) {
   const { t } = useTranslation()
   const [menu, setMenu] = useState<{ x: number; y: number; list: CalDavTaskList; anchor: HTMLElement } | null>(null)
   const [editor, setEditor] = useState<Editor | null>(null)
@@ -35,7 +35,7 @@ export function SidebarTaskLists({ workspace }: { workspace: TaskWorkspace }) {
         </select>
       )}
       <button type="button" className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-primary hover:bg-hover ${!workspace.selectedList ? 'bg-hover' : ''}`}
-        aria-pressed={!workspace.selectedList} onClick={() => workspace.selectList('')}>
+        aria-pressed={!workspace.selectedList} onClick={() => { workspace.selectList(''); onSelectCategory() }}>
         <Inbox className="h-3.5 w-3.5 shrink-0 text-muted" />
         <span className="truncate">{t('tasks.allLists')}</span>
       </button>
@@ -44,7 +44,7 @@ export function SidebarTaskLists({ workspace }: { workspace: TaskWorkspace }) {
         return (
           <div key={list.id} className={`group flex items-center gap-1 rounded-md hover:bg-hover ${workspace.selectedList?.id === list.id ? 'bg-hover' : ''}`}>
             <button type="button" className="flex min-w-0 flex-1 items-center gap-2 px-2 py-1.5 text-left text-sm text-primary"
-              aria-pressed={workspace.selectedList?.id === list.id} onClick={() => workspace.selectList(list.id)} title={name}>
+              aria-pressed={workspace.selectedList?.id === list.id} onClick={() => { workspace.selectList(list.id); onSelectCategory() }} title={name}>
               <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: list.color ?? defaultColor }} />
               <span className="truncate">{name}</span>
             </button>

@@ -36,7 +36,7 @@ test('a fresh profile opens on the welcome, which can be finished without an acc
   try {
     const { page } = running
     await page.getByRole('button', { name: 'English', exact: true }).click()
-    const welcome = page.getByRole('dialog', { name: 'Welcome to xrncal' })
+    const welcome = page.getByRole('dialog', { name: 'Welcome to iMoke Calendar' })
     await expect(welcome).toBeVisible()
     await welcome.getByRole('button', { name: 'Next', exact: true }).click()
     await expect(welcome.getByText('A few basics')).toBeVisible()
@@ -63,7 +63,7 @@ test('China Calendar can be enabled during setup and managed under Public holida
       ].join('\r\n'), { headers: { 'Content-Type': 'text/calendar' } })) : realFetch(input, init)
     }, CHINA_CALENDAR_URL)
     await page.getByRole('button', { name: 'English', exact: true }).click()
-    const welcome = page.getByRole('dialog', { name: 'Welcome to xrncal' })
+    const welcome = page.getByRole('dialog', { name: 'Welcome to iMoke Calendar' })
     await expect(welcome).toBeVisible()
     await welcome.getByRole('button', { name: 'Next', exact: true }).click()
     const setupOption = welcome.getByRole('button', { name: 'China Calendar (online)', exact: true })
@@ -240,7 +240,7 @@ test('an .ics file opened with xrncal is imported after the welcome', async () =
   try {
     const { page } = running
     await page.getByRole('button', { name: 'English', exact: true }).click()
-    const welcome = page.getByRole('dialog', { name: 'Welcome to xrncal' })
+    const welcome = page.getByRole('dialog', { name: 'Welcome to iMoke Calendar' })
     await expect(welcome).toBeVisible()
     // Not both at once: the import waits for the welcome.
     await expect(page.getByText('invite.ics')).toBeHidden()
@@ -259,17 +259,17 @@ test('an .ics file opened with xrncal is imported after the welcome', async () =
   }
 })
 
-test('an event saved without a zone opens in the zone the user was in on its date', async () => {
+test('the default time zone applies to a new event and to an event without a zone', async () => {
   const running = await launchApp()
   try {
     const { page } = running
     // Google's export writes one-off events as bare UTC times; these read back
-    // with the zone 'UTC'. One from before the move, one from after.
+    // with the zone 'UTC'.
     await page.evaluate(async () => {
-      await window.xrncal.settings.set('zoneHistory', 'Asia/Ho_Chi_Minh,2026-01-28=Australia/Sydney')
+      await window.xrncal.settings.set('defaultTimeZone', 'Australia/Sydney')
       for (const [title, start] of [
-        ['Before the move', '2024-12-15T06:30:00.000Z'],
-        ['After the move', '2026-07-07T00:00:00.000Z']
+        ['December appointment', '2024-12-15T06:30:00.000Z'],
+        ['July appointment', '2026-07-07T00:00:00.000Z']
       ]) {
         await window.xrncal.events.create({
           calendarId: 'calendar-local-default',
@@ -283,6 +283,20 @@ test('an event saved without a zone opens in the zone the user was in on its dat
     await page.reload()
     await expect(page.getByText('Calendars', { exact: true }).first()).toBeVisible()
 
+    await page.getByRole('banner').getByRole('button', { name: 'Settings', exact: true }).click()
+    const settings = page.getByRole('dialog', { name: 'Settings' })
+    await expect(settings.getByText('Theme', { exact: true })).toHaveCount(0)
+    await settings.getByRole('button', { name: 'General', exact: true }).click()
+    await expect(settings.getByText('Default time zone', { exact: true })).toBeVisible()
+    await expect(settings.getByText('Where you were', { exact: true })).toHaveCount(0)
+    await expect(settings.getByText('GitHub Releases · immoke/xrncal-desktop')).toBeVisible()
+    const sidebarToggle = settings.getByRole('button', { name: 'Show sidebar' })
+    await sidebarToggle.click()
+    await expect(page.getByRole('complementary')).toHaveCount(0)
+    await sidebarToggle.click()
+    await expect(page.getByRole('complementary')).toBeVisible()
+    await settings.getByRole('button', { name: 'Close' }).click()
+
     const open = async (title: string): Promise<void> => {
       await page.keyboard.press('Control+k')
       await page.getByPlaceholder('Search (Ctrl+K)').fill(title)
@@ -292,46 +306,21 @@ test('an event saved without a zone opens in the zone the user was in on its dat
     const startRow = page.locator('div.group', { hasText: 'Start' }).first()
     const zoneRow = page.locator('div.group', { hasText: 'Time zone' }).first()
 
-    await open('Before the move')
-    await expect(zoneRow).toContainText('Asia/Ho Chi Minh')
-    await expect(startRow.getByRole('textbox')).toHaveValue('13:30')
+    await open('December appointment')
+    await expect(zoneRow).toContainText('Australia/Sydney')
+    await expect(startRow.getByRole('textbox')).toHaveValue('17:30')
     await page.keyboard.press('Escape')
     await expect(page.getByPlaceholder('Event title…')).toBeHidden()
 
     // 00:00Z on 7 July is 10:00 in Sydney (AEST, UTC+10).
-    await open('After the move')
+    await open('July appointment')
     await expect(zoneRow).toContainText('Australia/Sydney')
     await expect(startRow.getByRole('textbox')).toHaveValue('10:00')
     await page.keyboard.press('Escape')
-    expect(running.errors).toEqual([])
-  } finally {
-    await running.close()
-  }
-})
-
-test('a change of the computer\'s time zone is added to Where you were by itself', async () => {
-  const running = await launchApp()
-  try {
-    const { page } = running
-    // The suite runs in Asia/Ho_Chi_Minh; say xrncal was last open in Sydney.
-    await page.evaluate(async () => {
-      await window.xrncal.settings.set('zoneHistory', '')
-      await window.xrncal.settings.set('lastSeenZone', 'Australia/Sydney')
-    })
-    await page.reload()
-    const today = await page.evaluate(() => new Date().toLocaleDateString('en-CA'))
-    // Chromium names Vietnam's zone by its older spelling, Asia/Saigon.
-    const here = await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone)
-    expect(['Asia/Ho_Chi_Minh', 'Asia/Saigon']).toContain(here)
-    const stored = (): Promise<unknown> => page.evaluate(() => window.xrncal.settings.get('zoneHistory'))
-    await expect.poll(stored).toBe(`Australia/Sydney,${today}=${here}`)
-    expect(await page.evaluate(() => window.xrncal.settings.get('lastSeenZone'))).toBe(here)
-
-    // Seen again in the same zone, nothing more is added.
-    await page.reload()
-    await expect(page.getByText('Calendars', { exact: true }).first()).toBeVisible()
-    await page.waitForTimeout(500)
-    expect(await stored()).toBe(`Australia/Sydney,${today}=${here}`)
+    await page.getByRole('banner').getByRole('button', { name: 'Create', exact: true }).click()
+    await expect(zoneRow).toContainText('Australia/Sydney')
+    await expect(startRow.getByRole('textbox')).toHaveValue('09:00')
+    await page.keyboard.press('Escape')
     expect(running.errors).toEqual([])
   } finally {
     await running.close()

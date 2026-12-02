@@ -35,7 +35,7 @@ function createMiniWindow(): BrowserWindow {
     alwaysOnTop: true,
     skipTaskbar: true,
     backgroundColor: windowBackground(),
-    title: 'xrncal Mini',
+    title: 'iMoke Calendar Mini',
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: true,

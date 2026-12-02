@@ -1,7 +1,7 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DateTime } from 'luxon'
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Plus, Search, Settings } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Plus, Search, Settings } from 'lucide-react'
 import type { CalendarViewType } from '@shared/visible-range'
 import type { Calendar, CalendarAccount } from '@shared/event-model'
 import { SyncButtons } from './SyncButtons'
@@ -9,14 +9,11 @@ import { MonthYearPicker } from '../MonthYearPicker'
 import ViewSwitcher from './ViewSwitcher'
 
 interface AppHeaderProps {
-  sidebarCollapsed: boolean
   onOpenMenu: () => void
   title: string
   currentView: CalendarViewType
   anchorDate: DateTime
   onSelectDate: (date: DateTime) => void
-  showSidebarToggle?: boolean
-  onToggleSidebar: () => void
   onPrev: () => void
   onNext: () => void
   calendars: Calendar[]
@@ -35,14 +32,11 @@ interface AppHeaderProps {
  * today, as does Week view's week number.
  */
 export const AppHeader: React.FC<AppHeaderProps> = ({
-  sidebarCollapsed,
   onOpenMenu,
   title,
   currentView,
   anchorDate,
   onSelectDate,
-  showSidebarToggle = true,
-  onToggleSidebar,
   onPrev,
   onNext,
   calendars,
@@ -57,23 +51,10 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 }) => {
   const { t } = useTranslation()
   const isYearView = currentView === 'year'
-  const sidebarAction = t(sidebarCollapsed ? 'tasks.expandSidebar' : 'tasks.collapseSidebar')
 
   return (
     <header className="relative z-20 flex h-12 shrink-0 items-center justify-between gap-2 border-b border-hairline bg-surface px-3 select-none">
       <div className="flex min-w-0 items-center gap-2">
-        {showSidebarToggle && (
-          <button
-            type="button"
-            className="gc-icon-btn"
-            onClick={onToggleSidebar}
-            title={`${sidebarAction} (Ctrl+B)`}
-            aria-label={sidebarAction}
-            aria-expanded={!sidebarCollapsed}
-          >
-            {sidebarCollapsed ? <ChevronsRight className="h-5 w-5" /> : <ChevronsLeft className="h-5 w-5" />}
-          </button>
-        )}
         <div className="flex shrink-0 items-center">
           <button type="button" className="gc-icon-btn" onClick={onPrev} title={t('nav.prev')} aria-label={t('nav.prev')}>
             <ChevronLeft className="h-5 w-5" />

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DateTime } from 'luxon'
 import { Check, MoreHorizontal } from 'lucide-react'
@@ -11,6 +11,7 @@ import { ContextMenu, type ContextMenuEntry } from '../ui'
 type TaskSource = { serverId: string; lists: CalDavTaskList[] }
 type AgendaRow = { task: CalDavTask; serverId: string; color?: string; category: string; when: string }
 type SortOrder = 'ascending' | 'descending'
+type TaskTab = 'categories' | 'pending' | 'completed'
 
 function dueKey(task: CalDavTask) {
   return task.dueDate ? `${task.dueDate}T${task.dueTime ?? '00:00'}` : ''
@@ -30,12 +31,13 @@ function compareRows(a: AgendaRow, b: AgendaRow, direction: SortOrder) {
     a.task.title.localeCompare(b.task.title)
 }
 
-export function SidebarTaskAgenda({ sources, busy, loading, completed, onShowCompleted, error, onToggle, entries }: {
+export function SidebarTaskAgenda({ sources, busy, loading, tab, onTabChange, categories, error, onToggle, entries }: {
   sources: TaskSource[]
   busy: boolean
   loading: boolean
-  completed: boolean
-  onShowCompleted: (value: boolean) => void
+  tab: TaskTab
+  onTabChange: (value: TaskTab) => void
+  categories: ReactNode
   error?: string
   onToggle: (task: CalDavTask, serverId: string) => void
   entries: (task: CalDavTask, serverId: string) => ContextMenuEntry[]
@@ -56,6 +58,7 @@ export function SidebarTaskAgenda({ sources, busy, loading, completed, onShowCom
   const upcoming = pending.filter(isUpcoming)
   const other = pending.filter((row) => !isUpcoming(row))
   const done = rows.filter(({ task }) => task.completed)
+  const completed = tab === 'completed'
   const sort = completed ? completedSort : pendingSort
 
   function labelTime(task: CalDavTask) {
@@ -118,14 +121,19 @@ export function SidebarTaskAgenda({ sources, busy, loading, completed, onShowCom
   return (
     <div className="border-t border-hairline pt-2">
       <div className="flex items-center gap-1">
-        {[false, true].map((finished) => (
-          <button key={String(finished)} type="button" aria-pressed={completed === finished}
-            className={`rounded-md px-1.5 py-1 text-xs hover:bg-hover ${completed === finished ? 'bg-hover text-accent' : 'text-secondary'}`}
-            onClick={() => onShowCompleted(finished)}>
-            {t(finished ? 'tasks.completed' : 'tasks.pending')} {finished ? done.length : upcoming.length}
+        {([
+          { id: 'categories', label: t('tasks.categories') },
+          { id: 'pending', label: `${t('tasks.pending')} ${upcoming.length}` },
+          { id: 'completed', label: `${t('tasks.completed')} ${done.length}` }
+        ] as const).map(({ id, label }) => (
+          <button key={id} type="button" aria-pressed={tab === id}
+            className={`rounded-md px-1.5 py-1 text-xs hover:bg-hover ${tab === id ? 'bg-hover text-accent' : 'text-secondary'}`}
+            onClick={() => { setMenu(null); onTabChange(id) }}>
+            {label}
           </button>
         ))}
       </div>
+      {tab === 'categories' ? categories : <>
       <div className="flex justify-end pt-1">
         <select className="gc-input max-w-full px-1.5 py-0.5 text-[11px]" aria-label={t('tasks.sortOrder')}
           value={sort} onChange={(event) => (completed ? setCompletedSort : setPendingSort)(event.target.value as SortOrder)}>
@@ -149,6 +157,7 @@ export function SidebarTaskAgenda({ sources, busy, loading, completed, onShowCom
           )}
         </section>
       ))}
+      </>}
       <ContextMenu at={menu} anchor={menu?.anchor} onClose={() => setMenu(null)}
         entries={menu ? entries(menu.row.task, menu.row.serverId) : []} />
     </div>

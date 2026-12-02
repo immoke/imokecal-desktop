@@ -1,7 +1,5 @@
 import { describe, it, expect } from 'vitest'
 import {
-  parseZoneList,
-  serializeZoneList,
   zoneLabel,
   zoneForEditing,
   zoneOptions,
@@ -22,23 +20,10 @@ describe('time zone picker', () => {
   })
 })
 
-describe('preferred time zones', () => {
-  it('reads the stored list in order, once each, dropping zones the runtime does not know', () => {
-    expect(parseZoneList('Europe/London, Asia/Tokyo,Europe/London,,Not/A_Zone')).toEqual([
-      'Europe/London',
-      'Asia/Tokyo'
-    ])
-    expect(parseZoneList('')).toEqual([])
-    expect(parseZoneList(undefined)).toEqual([])
-    expect(parseZoneList(serializeZoneList(['Asia/Tokyo', 'America/New_York']))).toEqual([
-      'Asia/Tokyo',
-      'America/New_York'
-    ])
-  })
-
-  it('lists the preferred zones, then this computer and the event, ahead of the rest', () => {
-    const { pinned, rest } = zonePickerOptions(['Asia/Tokyo', 'Europe/London'], 'Europe/Berlin', 'America/New_York')
-    expect(pinned.map((o) => o.value)).toEqual(['Asia/Tokyo', 'Europe/London', 'Europe/Berlin', 'America/New_York'])
+describe('default time zone', () => {
+  it('lists the default zone, then this computer and the event, ahead of the rest', () => {
+    const { pinned, rest } = zonePickerOptions('Asia/Tokyo', 'Europe/Berlin', 'America/New_York')
+    expect(pinned.map((o) => o.value)).toEqual(['Asia/Tokyo', 'Europe/Berlin', 'America/New_York'])
     expect(pinned.filter((o) => o.isLocal).map((o) => o.value)).toEqual(['Europe/Berlin'])
     expect(rest.map((o) => o.value)).not.toContain('Asia/Tokyo')
     expect(rest.map((o) => o.value)).toContain('Europe/Paris')
@@ -46,14 +31,14 @@ describe('preferred time zones', () => {
   })
 
   it('lists one zone spelled two ways once, in the spelling the event holds', () => {
-    const { pinned, rest } = zonePickerOptions(['Asia/Ho_Chi_Minh'], 'Asia/Saigon', 'Asia/Saigon')
+    const { pinned, rest } = zonePickerOptions('Asia/Ho_Chi_Minh', 'Asia/Saigon', 'Asia/Saigon')
     expect(pinned).toEqual([{ value: 'Asia/Saigon', label: zoneLabel('Asia/Saigon'), isLocal: true }])
     expect(rest.some((o) => o.value === 'Asia/Saigon' || o.value === 'Asia/Ho_Chi_Minh')).toBe(false)
   })
 })
 
 describe('the zone an existing event is edited in', () => {
-  // Where the user was on the event's date, or this computer's zone.
+  // The default zone, or this computer's zone.
   const here = 'Australia/Sydney'
 
   it('keeps a zone the event was given', () => {

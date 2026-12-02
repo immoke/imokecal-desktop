@@ -61,7 +61,7 @@ export function setupTray(showMainWindow: () => void): Tray {
 
   loadMainLocaleFromDb()
   trayInstance = new Tray(trayIcon())
-  trayInstance.setToolTip('xrncal')
+  trayInstance.setToolTip('iMoke Calendar')
   // setContextMenu, not a popUpContextMenu on right-click: Linux panels
   // (StatusNotifierItem) never send right-click and cannot pop a menu up on
   // request, so the menu - and Quit with it - was out of reach there.

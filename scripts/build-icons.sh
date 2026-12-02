@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds every copy of the logo from resources/icon.svg, the xrn family design:
+# Builds every copy of the logo from resources/icon.svg, the iMoke Calendar design:
 # the PNG (Linux, the tray, Google's consent screen), the ICO (Windows installer,
 # taskbar and tray) and the marks the README and the website show. A change to
 # the logo starts in that SVG and ends with this script; tests/logo.test.ts fails
@@ -25,6 +25,6 @@ magick "${frames[@]}" -compress none resources/icon.ico
 # The marks are the icon with a name for screen readers.
 # The app's own copy stands in for its name in the window (src/renderer/src/components/ui/AppMark.tsx).
 for mark in site/mark.svg docs/assets/mark.svg src/renderer/src/assets/mark.svg; do
-  sed -E 's|<svg [^>]*>|<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="xrncal">|' \
+  sed -E 's|<svg [^>]*>|<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="iMoke Calendar">|' \
     resources/icon.svg > "$mark"
 done

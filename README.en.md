@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/assets/mark.svg" width="72" height="72" alt="xrncal">
+  <img src="docs/assets/mark.svg" width="72" height="72" alt="iMoke Calendar">
 </p>
 
-<h1 align="center">xrncal</h1>
+<h1 align="center">iMoke Calendar</h1>
 
 This fork is maintained by [immoke](https://github.com/immoke/xrncal-desktop).
 Xernnn created the [original xrncal project](https://github.com/Xernnn/xrncal-desktop)
@@ -76,7 +76,7 @@ OAuth tokens and CalDAV passwords are encrypted with Electron `safeStorage`. On 
 
 All five views are React components written for this app, with no third-party calendar library: drag and drop, edge resize, drag-select a time range, and a snap step (15 / 30 / 60 minutes) you set in Settings. Dropping onto another calendar asks *move or copy* — and only asks when the drop is genuinely ambiguous.
 
-|  | A typical calendar app | xrncal |
+|  | A typical calendar app | iMoke Calendar |
 | --- | --- | --- |
 | Lunar dates | Absent, or a secondary label | In every view, plus lunar-year recurrence |
 | Your data | On the provider's servers | SQLite on your machine |
@@ -326,7 +326,6 @@ events on screen; everything else acts on whichever one it is sitting on.
 | `Ctrl+Z` | Undo the last move, resize, copy or delete |
 | `N` or `C` | New event |
 | `Ctrl+K` or `/` | Search |
-| `Ctrl+B` | Show or hide the sidebar |
 | `Ctrl+P` | Print or save as PDF |
 | `R` | Sync now |
 | `,` | Settings |
@@ -396,7 +395,7 @@ Run a single test file: `npx vitest run tests/expand-occurrences.test.ts`, or on
 
 For a release, set the internal `version` and public `shortVersion` in `package.json`. The `v<shortVersion>` tag triggers the workflow that builds the Windows installer, Windows portable ZIP, and Linux AppImage. [Release workflow](.github/workflows/release.yml)
 
-`site/` is the project's homepage and privacy policy, which Google's OAuth consent screen asks for. `.github/workflows/pages.yml` publishes it to [GitHub Pages](https://xernnn.github.io/xrncal-desktop/) when it changes on `main`.
+`site/` is the project's homepage and privacy policy, which Google's OAuth consent screen asks for. `.github/workflows/pages.yml` publishes it to [GitHub Pages](https://immoke.github.io/xrncal-desktop/) when it changes on `main`.
 
 | Document | Contents |
 | --- | --- |
