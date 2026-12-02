@@ -69,7 +69,7 @@ profile takes its clock and first day of the week from the computer), and checks
 the settings IPC, search without diacritics, an edit in another time zone, creating and opening
 an event from the grid, the editor's own time step, the right-click menu, the zone an event saved
 without one opens in, a change of the computer's zone being recorded, keyboard commands with undo, a setting surviving a
-relaunch, a sync landing mid-edit, dates read from a new event's title, saving the week and month as one-page PDFs, entering sign-in
+relaunch, a sync landing mid-edit, titles kept as typed, saving week and month screenshots as PNG files, entering sign-in
 details in the app, and that
 closing the window leaves the app in the tray. `launchApp()` marks the welcome done unless a test passes `{ welcome: true }`. These need
 the real Electron binary and a display; on a Linux machine without one, run them under
@@ -126,7 +126,7 @@ accounts only the maintainer has; the rest is per release.
 3. **Windows signing** - [Code signing](#code-signing). Optional, but without it SmartScreen
    warns on every download.
 4. Bump `version` in `package.json`, commit, tag `v<version>` and push the tag.
-5. Wait for the Release workflow, install the draft's artifacts on Windows and Linux, sign in to
+5. Wait for the Release workflow, install the draft's artifacts on Windows, sign in to
    Google and Microsoft with them, then publish the draft. Publishing is what installed copies
    update from.
 
@@ -135,10 +135,7 @@ accounts only the maintainer has; the rest is per release.
 1. Checks the tag equals `v` + `package.json`'s `version` (electron-builder names the release
    after `package.json`, so a mismatch would publish under the wrong version).
 2. Lint, typecheck and tests.
-3. On `windows-latest` and `ubuntu-latest`: `npm run build` (with the OAuth secrets, see below), then
-   `electron-builder --publish always`, which uploads the NSIS installer, the AppImage and the
-   `latest.yml` / `latest-linux.yml` files to a **draft** release (`publish` in
-   `electron-builder.yml`, authenticated by the workflow's `GITHUB_TOKEN`).
+3. On `windows-latest`, build the NSIS installer and portable ZIP. The workflow uploads them and the Windows updater metadata to the release.
 
 To ship:
 
@@ -150,8 +147,7 @@ git tag v0.2.0 && git push origin main v0.2.0
 ```
 
 Installed builds check the published releases every six hours (`src/main/updater.ts`), download
-a newer one in the background and install it when the app quits. Only packaged builds update, and
-on Linux only the AppImage; the **Check for updates** setting turns it off.
+a newer one in the background and install it when the app quits. Only packaged builds update, and The **Check for updates** setting turns it off.
 
 ### OAuth for an official build
 
@@ -244,7 +240,7 @@ repository's **Settings → Secrets and variables → Actions** (until then it b
 - **A `.pfx` certificate**: `WIN_CSC_LINK` (the file, base64-encoded) and `WIN_CSC_KEY_PASSWORD`.
 
 Once releases are signed, electron-updater checks each Windows update against the publisher name
-before installing it. The AppImage is not signed.
+before installing it.
 
 ---
 
@@ -274,24 +270,6 @@ Requirements:
 - Run on Windows or use a CI Windows runner.
 - Unsigned when built locally; see [Code signing](#code-signing) for signed release builds.
 
-### Linux (AppImage x64)
-
-```bash
-npm run pack:linux
-# Runs: electron-vite build && electron-builder --linux AppImage --x64
-# Output: dist/*.AppImage
-```
-
-**R1 validated target:** Ubuntu LTS + AppImage x64.
-
-To run the AppImage on Linux:
-```bash
-chmod +x xrncal-*.AppImage
-./xrncal-*.AppImage
-```
-
----
-
 ## electron-builder Configuration
 
 See [`electron-builder.yml`](../electron-builder.yml) at the project root. Key settings:
@@ -300,9 +278,7 @@ See [`electron-builder.yml`](../electron-builder.yml) at the project root. Key s
 - `productName`: `xrncal`
 - `nsis.oneClick`: false (installer shows options)
 - `fileAssociations`: `.ics` / `text/calendar` (see Opening .ics Files)
-- `files` + `asarUnpack`: the app icon in `resources/`, for the tray and the Linux window icon
-- `linux.category`: `Office;Calendar;`
-- `linux.target`: AppImage
+- `files` + `asarUnpack`: the app icon in `resources/`, for the tray and window icon
 - `publish`: GitHub, `Xernnn/xrncal-desktop`, as a draft release (see Releases above)
 
 ### The logo
@@ -330,8 +306,8 @@ These are read from `process.env` in `src/main/ipc/auth-sync-ipc.ts`.
 the environment, then a plain `KEY=VALUE` file, then the ids baked into an official build - and
 copies only these four keys out of a file, nothing else in it. The files it checks, in order:
 
-1. `<userData>/xrncal.env` — on Linux, `~/.config/xrncal/xrncal.env`
-2. `xrncal.env` next to the executable / AppImage
+1. `<userData>/xrncal.env`
+2. `xrncal.env` next to the executable
 3. `.env` in the current working directory - **only when run from source**; an installed build
    never reads a `.env` from wherever it happened to be started
 
@@ -391,7 +367,6 @@ via `shell.openExternal`) — no `@azure/msal-node` dependency.
 | Platform | Path |
 |----------|------|
 | Windows | `%APPDATA%\xrncal\xrncal.sqlite` |
-| Linux | `~/.config/xrncal/xrncal.sqlite` |
 
 Determined by `app.getPath('userData')` in Electron.
 
@@ -407,9 +382,7 @@ The app enforces a single-instance lock via `app.requestSingleInstanceLock()`. I
 
 ## System Tray, Closing and Starting at Login
 
-On both Windows and Linux, the app creates a system tray icon on startup (the app icon, from
-`resources/`, which `electron-builder.yml` ships unpacked from the asar). Its menu: Open xrncal,
-Mini window, Quit. A left click opens the mini window on Windows; Linux panels open the menu.
+On Windows, the tray icon opens the main window. Its menu offers Open iMoke Calendar and Quit.
 
 **Closing the window does not quit.** The window is destroyed (and its memory freed), and the
 app keeps running in the tray so reminders ring and sync carries on; the first time, a
@@ -417,27 +390,11 @@ notification says so. Quit from the tray menu or with Ctrl+Q. With *Keep running
 is closed* off in Settings, or with no tray at all, closing the window quits as before.
 
 **Start when I sign in** (Settings → General, and ticked in the first-run welcome) registers the
-app to start at login, in the tray, with `--hidden`: on Windows through
-`app.setLoginItemSettings`, on Linux by writing `~/.config/autostart/xrncal.desktop` pointing at
-the AppImage (`$APPIMAGE`). Installed builds only; it is re-applied on every launch, so a moved
-AppImage is followed.
-
-On Linux, tray support depends on the desktop environment (GNOME, KDE). Tray initialization failure is non-fatal — the app continues, and closing the window quits. On GNOME Shell without the AppIndicator extension the tray is created but nothing shows it; xrncal asks the session bus (`src/main/tray-host.ts`) and treats that as no tray.
+app to start at login, in the tray, with `--hidden` via `app.setLoginItemSettings`. This applies to Windows installations.
 
 ## Opening .ics Files
 
-`electron-builder.yml` registers `.ics` (`text/calendar`) with the installer on Windows and in
-the AppImage's desktop entry; `scripts/install-linux-app.sh` adds the MIME type to the launcher it
-writes. A file opened with xrncal arrives in `argv` - at launch, or through `second-instance`
+`electron-builder.yml` registers `.ics` (`text/calendar`) with the Windows installer. A file opened with xrncal arrives in `argv` - at launch, or through `second-instance`
 when it is already running - and `src/main/opened-ics-files.ts` holds it until the window
 collects it and asks which calendar to import into. Files can also be dropped on the window, or
 picked in Settings → *Import .ics file…*.
-
----
-
-## Linux Notes
-
-- **Notifications:** Uses Electron's `Notification` API (backed by `libnotify` / DBus). Works on GNOME and KDE.
-- **Tray:** Works on KDE out of the box. On GNOME, requires the AppIndicator extension (`gnome-shell-extension-appindicator`) or equivalent; without it, closing the window quits instead of hiding to an invisible tray, and launch at login opens the window.
-- **safeStorage:** Backed by `libsecret` (Secret Service API). On headless environments without a keyring, the app will refuse to persist OAuth tokens and display a visible error. It will not silently fall back to plaintext storage.
-- **AppImage:** The packaged AppImage is self-contained. Run with `--no-sandbox` if needed in restricted environments (not recommended for production use).

@@ -1,4 +1,4 @@
-# Builds the Windows installer, Windows portable ZIP, and Linux AppImage.
+# Builds the Windows installer and portable ZIP.
 # The upstream release stays a draft for review. Forks publish after packaging.
 #
 # Set the npm/updater SemVer in package.json and the public version in
@@ -50,20 +50,7 @@ jobs:
 
   package:
     needs: verify
-    strategy:
-      matrix:
-        include:
-          - os: windows-latest
-            target: --win --x64
-            prefix: iMoke-Calendar-Setup
-            extension: exe
-            channel: latest.yml
-          - os: ubuntu-latest
-            target: --linux AppImage --x64
-            prefix: iMoke-Calendar
-            extension: AppImage
-            channel: latest-linux.yml
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
 
@@ -92,12 +79,12 @@ jobs:
       # that does not exist reads as empty, which electron-builder takes as "no
       # certificate". Either a .pfx certificate (WIN_CSC_LINK, base64, and
       # WIN_CSC_KEY_PASSWORD) or Azure Trusted Signing (the AZURE_* secrets and
-      # variables); the Linux job ignores both.
+      # variables).
       - name: Package
         shell: bash
         run: |
           signing=()
-          if [ "${{ matrix.os }}" = "windows-latest" ] && [ -n "$AZURE_CLIENT_ID" ]; then
+          if [ -n "$AZURE_CLIENT_ID" ]; then
             signing=(
               -c.win.azureSignOptions.publisherName="$AZURE_PUBLISHER_NAME"
               -c.win.azureSignOptions.endpoint="$AZURE_ENDPOINT"
@@ -106,19 +93,12 @@ jobs:
             )
           fi
           version="${RELEASE_TAG#v}"
-          artifact="${{ matrix.prefix }}-$version.${{ matrix.extension }}"
-          npx electron-builder ${{ matrix.target }} --publish never "${signing[@]}" \
+          artifact="iMoke-Calendar-Setup-$version.exe"
+          npx electron-builder --win --x64 --publish never "${signing[@]}" \
             "-c.artifactName=$artifact" "-c.buildVersion=$version" \
             "-c.extraMetadata.shortVersionWindows=$version" \
             "-c.publish.owner=$GITHUB_REPOSITORY_OWNER" "-c.publish.repo=${GITHUB_REPOSITORY#*/}"
-          if [ "$RUNNER_OS" = Windows ]; then
-            packaged="dist/win-unpacked"
-          else
-            image="$PWD/dist/$artifact"
-            inspection="$(mktemp -d)"
-            (cd "$inspection" && "$image" --appimage-extract >/dev/null)
-            packaged="$inspection/squashfs-root"
-          fi
+          packaged="dist/win-unpacked"
           for notice in LICENSE THIRD-PARTY-NOTICES.md licenses/MiSans-LICENSE.pdf; do
             cmp "$notice" "$packaged/resources/$notice"
           done
@@ -135,7 +115,6 @@ jobs:
           AZURE_CERTIFICATE_PROFILE: ${{ vars.AZURE_CERTIFICATE_PROFILE }}
 
       - name: Package Windows portable ZIP
-        if: matrix.os == 'windows-latest'
         shell: pwsh
         run: |
           $version = $env:RELEASE_TAG.TrimStart('v')
@@ -148,13 +127,12 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: release-${{ matrix.os }}
+          name: release-windows
           path: |
             dist/*.exe
-            dist/*.AppImage
             dist/*.blockmap
             dist/*-portable.zip
-            dist/${{ matrix.channel }}
+            dist/latest.yml
           if-no-files-found: error
           compression-level: 0
 
@@ -170,12 +148,12 @@ jobs:
           path: dist
           merge-multiple: true
 
-      - name: Update the release after both builds pass
+      - name: Update the release after packaging passes
         run: |
           version="${RELEASE_TAG#v}"
           assets=()
-          for asset in "iMoke-Calendar-Setup-$version.exe" "iMoke-Calendar-$version.AppImage" \
-            "iMoke-Calendar-$version-windows-x64-portable.zip" latest.yml latest-linux.yml; do
+          for asset in "iMoke-Calendar-Setup-$version.exe" \
+            "iMoke-Calendar-$version-windows-x64-portable.zip" latest.yml; do
             test -s "dist/$asset"
             assets+=("dist/$asset")
           done

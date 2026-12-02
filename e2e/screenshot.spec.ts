@@ -4,9 +4,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { launchApp, type RunningApp } from './app'
 
-// Ctrl+P prints, or saves as PDF, the week or month on screen: one A4
-// landscape page, light whatever the theme.
-
 /** Events on this machine's clock: a timed one and an all-day one, both today. Any other day can fall
  *  outside the week or month on screen (tomorrow is next week on the last day of the week). */
 async function addEvents(page: Page): Promise<void> {
@@ -41,14 +38,19 @@ async function answerSaveDialog(running: RunningApp, file: string): Promise<void
   }, file)
 }
 
-/** The pages in a PDF file. */
-function pageCount(file: string): number {
-  return (readFileSync(file, 'latin1').match(/\/Type\s*\/Page(?![s\w])/g) ?? []).length
+function checkPng(file: string): void {
+  const data = readFileSync(file)
+  expect(data.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a')
+  const width = data.readUInt32BE(16)
+  const height = data.readUInt32BE(20)
+  expect(width).toBeGreaterThan(200)
+  expect(width / height).toBeCloseTo(297 / 209, 1)
+  expect(data.length).toBeGreaterThan(2000)
 }
 
-test('Ctrl+P saves the week and the month as one-page PDFs', async () => {
+test('Ctrl+P saves the week and the month as landscape PNGs', async () => {
   const running = await launchApp()
-  const dir = mkdtempSync(join(tmpdir(), 'xrncal-print-'))
+  const dir = mkdtempSync(join(tmpdir(), 'imoke-screenshot-'))
   try {
     const { page } = running
     await addEvents(page)
@@ -57,46 +59,45 @@ test('Ctrl+P saves the week and the month as one-page PDFs', async () => {
     await expect(page.locator('[data-hour-height]').first()).toBeVisible()
 
     await page.keyboard.press('Control+p')
-    const dialog = page.getByRole('dialog', { name: 'Print' })
+    const dialog = page.getByRole('dialog', { name: 'Calendar screenshot' })
     await expect(dialog).toBeVisible()
     await expect(dialog.getByRole('button', { name: 'Week' })).toHaveAttribute('aria-pressed', 'true')
 
-    // The page printed: the timed event in the hours, the all-day one across the top.
-    const host = page.locator('.gc-print-host')
-    await expect(host.locator('.gc-print-block', { hasText: 'Quarterly review' })).toHaveCount(1)
-    await expect(host.locator('.gc-print-bar', { hasText: 'Company holiday' })).toHaveCount(1)
-    await expect(host.locator('.gc-print-block')).toContainText('10:00–11:30')
+    // The sheet: the timed event in the hours, the all-day one across the top.
+    const host = page.locator('.gc-sheet-sheet')
+    await expect(host.locator('.gc-sheet-block', { hasText: 'Quarterly review' })).toHaveCount(1)
+    await expect(host.locator('.gc-sheet-bar', { hasText: 'Company holiday' })).toHaveCount(1)
+    await expect(host.locator('.gc-sheet-block')).toContainText('10:00–11:30')
     // Paper stays white in the dark theme.
-    expect(await host.locator('.gc-print-sheet').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
+    expect(await host.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
       'rgb(255, 255, 255)'
     )
 
-    const week = join(dir, 'week.pdf')
+    const week = join(dir, 'week.png')
     await answerSaveDialog(running, week)
-    await dialog.getByRole('button', { name: 'Save as PDF' }).click()
-    await expect(page.getByText('PDF saved')).toBeVisible()
+    await dialog.getByRole('button', { name: 'Save PNG' }).click()
+    await expect(page.getByText('Screenshot saved')).toBeVisible()
     await expect(dialog).toBeHidden()
-    expect(readFileSync(week, 'latin1').startsWith('%PDF-')).toBe(true)
-    expect(pageCount(week)).toBe(1)
+    checkPng(week)
 
     // The month, from the menu this time.
     await page.getByRole('button', { name: 'Settings', exact: true }).click()
-    await page.getByRole('button', { name: /Print or save as PDF/ }).click()
+    await page.getByRole('button', { name: /Calendar screenshot/ }).click()
     await dialog.getByRole('button', { name: 'Month' }).click()
-    await expect(host.locator('.gc-print-monthgrid')).toHaveCount(1)
-    expect([28, 35, 42]).toContain(await host.locator('.gc-print-cell').count())
-    await expect(host.locator('.gc-print-line', { hasText: 'Quarterly review' })).toHaveCount(1)
-    await expect(host.locator('.gc-print-pill', { hasText: 'Company holiday' })).toHaveCount(1)
-    const month = join(dir, 'month.pdf')
+    await expect(host.locator('.gc-sheet-monthgrid')).toHaveCount(1)
+    expect([28, 35, 42]).toContain(await host.locator('.gc-sheet-cell').count())
+    await expect(host.locator('.gc-sheet-line', { hasText: 'Quarterly review' })).toHaveCount(1)
+    await expect(host.locator('.gc-sheet-pill', { hasText: 'Company holiday' })).toHaveCount(1)
+    const month = join(dir, 'month.png')
     await answerSaveDialog(running, month)
-    await dialog.getByRole('button', { name: 'Save as PDF' }).click()
+    await dialog.getByRole('button', { name: 'Save PNG' }).click()
     await expect(dialog).toBeHidden()
-    expect(pageCount(month)).toBe(1)
+    checkPng(month)
 
-    // To look at them: PRINT_OUT=<folder> keeps a copy.
-    if (process.env.PRINT_OUT) {
-      copyFileSync(week, join(process.env.PRINT_OUT, 'week.pdf'))
-      copyFileSync(month, join(process.env.PRINT_OUT, 'month.pdf'))
+    // To look at them: SCREENSHOT_OUT=<folder> keeps a copy.
+    if (process.env.SCREENSHOT_OUT) {
+      copyFileSync(week, join(process.env.SCREENSHOT_OUT, 'week.png'))
+      copyFileSync(month, join(process.env.SCREENSHOT_OUT, 'month.png'))
     }
     expect(running.errors).toEqual([])
   } finally {
@@ -105,20 +106,20 @@ test('Ctrl+P saves the week and the month as one-page PDFs', async () => {
   }
 })
 
-test('Escape closes the print dialog, and a cancelled save leaves it open', async () => {
+test('Escape closes the screenshot dialog, and a cancelled save leaves it open', async () => {
   const running = await launchApp()
   try {
     const { page } = running
     await expect(page.locator('[data-hour-height]').first()).toBeVisible()
     await page.keyboard.press('Control+p')
-    const dialog = page.getByRole('dialog', { name: 'Print' })
+    const dialog = page.getByRole('dialog', { name: 'Calendar screenshot' })
     await expect(dialog).toBeVisible()
 
     await running.app.evaluate(({ dialog }) => {
       dialog.showSaveDialog = (async () => ({ canceled: true, filePath: '' })) as typeof dialog.showSaveDialog
     })
-    await dialog.getByRole('button', { name: 'Save as PDF' }).click()
-    await expect(dialog.getByRole('button', { name: 'Save as PDF' })).toBeEnabled()
+    await dialog.getByRole('button', { name: 'Save PNG' }).click()
+    await expect(dialog.getByRole('button', { name: 'Save PNG' })).toBeEnabled()
     await expect(dialog).toBeVisible()
 
     await page.keyboard.press('Escape')

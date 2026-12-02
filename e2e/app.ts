@@ -44,7 +44,7 @@ export async function launchApp(
       LC_ALL: 'en_GB.UTF-8'
     }
   })
-  const page = await mainWindow(app)
+  const page = await app.firstWindow()
   const errors: string[] = []
   page.on('pageerror', (err) => errors.push(err.message))
   await page.waitForLoadState('domcontentloaded')
@@ -75,14 +75,4 @@ export async function launchApp(
 /** An empty profile directory, for a test that launches the app more than once. */
 export function newProfile(): string {
   return mkdtempSync(join(tmpdir(), 'xrncal-e2e-'))
-}
-
-/** The main window, not the tray's mini window (`#mini`). */
-async function mainWindow(app: ElectronApplication): Promise<Page> {
-  for (let i = 0; i < 50; i++) {
-    const main = app.windows().find((w) => !w.url().includes('#mini'))
-    if (main) return main
-    await new Promise((r) => setTimeout(r, 200))
-  }
-  throw new Error('The main window never opened')
 }

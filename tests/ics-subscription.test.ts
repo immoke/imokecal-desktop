@@ -4,10 +4,18 @@ import { runMigrations, seedDefaultData } from '../src/main/db/database'
 import {
   normaliseSubscriptionUrl,
   addSubscription,
+  addLocalOutlookCalendar,
   refreshSubscription,
   refreshDueSubscriptions,
   SUBSCRIPTION_REFRESH_MS
 } from '../src/main/subscriptions/ics-subscription'
+
+import * as localOutlook from '../src/main/subscriptions/local-outlook'
+vi.mock('../src/main/subscriptions/local-outlook', async (importOriginal) => ({
+  ...await importOriginal<typeof localOutlook>(),
+  listLocalOutlookCalendars: vi.fn(),
+  readLocalOutlookCalendar: vi.fn()
+}))
 
 function feed(events: { uid: string; summary: string; start: string }[], name = 'Fixtures'): string {
   return [
@@ -40,6 +48,7 @@ describe('normaliseSubscriptionUrl', () => {
   it('refuses anything that is not a web address', () => {
     expect(() => normaliseSubscriptionUrl('file:///etc/passwd')).toThrow()
     expect(() => normaliseSubscriptionUrl('ftp://example.com/a.ics')).toThrow()
+    expect(() => normaliseSubscriptionUrl('outlook-local://AABB')).toThrow()
   })
 })
 
@@ -140,5 +149,37 @@ describe('calendar subscriptions', () => {
     fetchMock.mockClear()
     await refreshDueSubscriptions(db, added + SUBSCRIPTION_REFRESH_MS + 120_000)
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('local Microsoft 365 calendars', () => {
+  it('reuses the existing calendar, keeps the last snapshot on errors, and removes deleted events on refresh', async () => {
+    const db = createSqliteDriver(':memory:')
+    try {
+      runMigrations(db)
+      seedDefaultData(db)
+      vi.mocked(localOutlook.listLocalOutlookCalendars).mockResolvedValue([{ id: 'AABB', name: 'Work', email: 'calendar@example.test' }])
+      vi.mocked(localOutlook.readLocalOutlookCalendar).mockResolvedValue(feed([
+        { uid: 'meeting@example.test', summary: 'Team review', start: '20261215T090000Z' }
+      ]))
+
+      const calendar = await addLocalOutlookCalendar(db, 'aabb')
+      expect(calendar).toMatchObject({ name: 'calendar@example.test', isReadOnly: true })
+      expect(await addLocalOutlookCalendar(db, 'AABB')).toMatchObject({ id: calendar.id })
+      expect(vi.mocked(localOutlook.readLocalOutlookCalendar)).toHaveBeenCalledTimes(1)
+
+      const stored = () => db.prepare('SELECT title FROM events WHERE calendar_id = ?').all<{ title: string }>(calendar.id)
+      expect(stored()).toEqual([{ title: 'Team review' }])
+      vi.mocked(localOutlook.readLocalOutlookCalendar).mockRejectedValueOnce(new Error('Outlook is closed'))
+      await expect(refreshSubscription(db, calendar.id)).rejects.toThrow('Outlook is closed')
+      expect(stored()).toEqual([{ title: 'Team review' }])
+      vi.mocked(localOutlook.readLocalOutlookCalendar).mockResolvedValue(feed([]))
+      await refreshSubscription(db, calendar.id)
+      expect(stored()).toEqual([])
+    } finally {
+      db.close()
+      vi.mocked(localOutlook.readLocalOutlookCalendar).mockReset()
+      vi.mocked(localOutlook.listLocalOutlookCalendars).mockReset()
+    }
   })
 })

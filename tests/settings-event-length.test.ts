@@ -32,7 +32,7 @@ describe('the "Length of a new event" setting', () => {
           onManageAccounts: () => {},
           onOpenShortcuts: () => {},
           onImportIcs: () => {},
-          onPrint: () => {},
+          onScreenshot: () => {},
           onRestoreBackup: () => {},
           appVersion: '0.0.0',
           platform: 'linux'

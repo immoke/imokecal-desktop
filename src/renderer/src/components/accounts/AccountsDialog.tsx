@@ -4,6 +4,7 @@ import { ChevronLeft, X } from 'lucide-react'
 import type { Calendar, CalendarAccount } from '@shared/event-model'
 import { LOCAL_ACCOUNT_ID } from '../../lib/account-display'
 import type { AccountsPageProps, AccountsView } from './accounts-nav'
+import { LocalOutlookPanel } from './LocalOutlookPanel'
 import {
   AccountDetailView,
   AccountListView,
@@ -142,7 +143,12 @@ export const AccountsDialog: React.FC<AccountsDialogProps> = (props) => {
             <RemoveCalendarView {...page} calendarId={view.calendarId} eventCount={view.eventCount} />
           )}
           {view.name === 'add' && <ProviderPickView {...page} />}
-          {view.name === 'connect' && <ConnectView key={view.provider} {...page} provider={view.provider} />}
+          {view.name === 'connect' && (
+            <div className="flex flex-col gap-4">
+              {view.provider === 'graph' && <LocalOutlookPanel refresh={page.refresh} back={page.back} />}
+              <ConnectView key={view.provider} {...page} provider={view.provider} />
+            </div>
+          )}
           {(view.name === 'local' || view.name === 'newCalendar') &&
             <NewCalendarView key={view.name} {...page} chooseAccount={view.name === 'newCalendar'} />}
           {view.name === 'holidays' && <HolidaysView {...page} />}

@@ -18,7 +18,7 @@ xrncal/
 │   │   │   ├── auth-sync-ipc.ts # OAuth connect/disconnect + sync trigger handlers
 │   │   │   ├── calendar-ipc.ts  # Calendar + event (incl. reply, restore) + ICS IPC handlers
 │   │   │   ├── holiday-ipc.ts   # Holiday subscription IPC handlers
-│   │   │   ├── print-ipc.ts     # Print the page / save it as an A4 landscape PDF, show the saved file
+│   │   │   ├── screenshot-ipc.ts # Save the calendar preview as PNG
 │   │   │   ├── reminders-ipc.ts # Active reminders: list, dismiss, snooze (registered from index.ts)
 │   │   │   ├── settings-ipc.ts  # Settings get/set IPC handlers
 │   │   │   └── subscriptions-ipc.ts # Calendars subscribed to by .ics / webcal link
@@ -48,14 +48,12 @@ xrncal/
 │   │   ├── oauth/               # OAuth flows
 │   │   ├── notifications/
 │   │   │   └── reminder-scheduler.ts # Rings reminders; keeps the active list snooze/join act on
-│   │   ├── mini-window.ts       # Frameless companion mini window
 │   │   ├── tray.ts              # System tray icon and context menu
-│   │   ├── tray-host.ts         # Whether the desktop shows tray icons (GNOME Shell without AppIndicator does not)
 │   │   ├── auto-backup.ts       # Weekly snapshot into <userData>/backups, newest four kept
 │   │   ├── log.ts               # <userData>/logs/xrncal.log: rotated, 0600, secrets redacted
 │   │   ├── app-icon.ts          # The app icon's path (unpacked from asar) for the tray and window
 │   │   ├── first-run.ts         # Welcome / existing-profile settling; the one-time "still running" notice
-│   │   ├── launch-at-login.ts   # Start at sign-in: Windows login item, Linux autostart entry
+│   │   ├── launch-at-login.ts   # Start at sign-in with a Windows login item
 │   │   ├── setting-effects.ts   # Settings the main process acts on (theme source, launch at login)
 │   │   ├── window-background.ts # A new window's canvas colour, in the theme about to be drawn
 │   │   ├── opened-ics-files.ts  # .ics files the OS opened xrncal with, held for the renderer
@@ -99,7 +97,7 @@ xrncal/
 │   │       │   ├── SearchPaletteModal.tsx
 │   │       │   └── ErrorBoundary.tsx
 │   │       ├── editor/          # EventEditorDialog, RecurringScopeDialog, TitleSuggestInput, LocationSuggestInput, EmojiPicker, ReminderListField
-│   │       ├── print/           # PrintDialog (Ctrl+P: week or month, preview, print / save as PDF), PrintSheet (the page)
+│   │       ├── screenshot/      # ScreenshotDialog and the week/month CalendarSheet
 │   │       ├── dnd/             # Drag and drop: use-event-dnd.ts, drop-target.ts, DropActionPopover.tsx
 │   │       ├── mini/            # MiniApp.tsx (companion window renderer)
 │   │       ├── context/         # SettingsContext (the settings, read once, written per key), DisplayPreferencesContext
@@ -114,9 +112,8 @@ xrncal/
 │       ├── reminders.ts         # Reminder lists: defaults, due times, wording, per-provider merge
 │       ├── keyboard-nav.ts      # Keyboard cursor, nudge and resize maths
 │       ├── keyboard-commands.ts # Which command a key press is (commandForKey), and stepAnchor for paging
-│       ├── natural-entry.ts     # Dates, times and repeats typed into a new event's title (zh-CN and en), and applying them
 │       ├── oauth-client.ts      # An OAuth client typed into the app: checks on it, what the renderer may know, Microsoft's redirect
-│       ├── print-layout.ts      # A printed week or month: its days, bars, hour window, lines per cell, file name
+│       ├── calendar-sheet.ts    # A week or month calendar sheet: its days, bars, hour window, lines per cell, file name
 │       ├── all-day.ts           # Floating-date vs instant: inclusive/exclusive ends, day keys
 │       ├── occurrence-order.ts  # Within-day ordering (all-day first, then by time)
 │       ├── title-suggestions.ts # Ranking for the event-title autocomplete
@@ -171,8 +168,7 @@ xrncal/
 | `updater.ts` | Downloads new releases in the background and installs them on quit; follows `checkForUpdates` |
 | `ics/` | ICS file import (ical.js) and export (RFC 5545 writer) |
 | `secure-store.ts` | `safeStorage` wrapper; fail-closed on Linux if keyring unavailable |
-| `mini-window.ts` | Frameless 380×520 companion window; always-on-top toggle |
-| `tray.ts` | System tray icon (the app icon), context menu via `setContextMenu` (Linux panels cannot pop one up), single-click toggle |
+| `tray.ts` | Windows system tray icon. Click to open the main window. |
 | `first-run.ts`, `launch-at-login.ts`, `setting-effects.ts` | First run and existing profiles; start at sign-in; settings main acts on |
 | `opened-ics-files.ts`, `restore-database.ts` | .ics files opened with xrncal; restore from backup |
 | `notifications/reminder-scheduler.ts` | Rings each occurrence's own reminders (or the Google calendar default it follows; the default reminders only fill in new events); keeps rung reminders for snooze / join until dismissed |
@@ -233,21 +229,7 @@ What they do:
 - The event editor is mounted only while open, and anew for each opening (`key`): its form is
   worked out once from what it was opened on (`initialForm()`), so a sync that replaces the
   calendar list mid-edit leaves what was typed alone.
-- A new event's title is read for when it is (`parseEntry()` in `src/shared/natural-entry.ts`):
-  "Lunch tomorrow at 12:30" fills the date, time
-  and repeat fields as they are typed, and the words are left out of the title saved. A line under
-  the title says what it read, with × to keep the title as typed. The form before the title changed
-  it is kept and put back if the words are deleted; once a date or time is changed by hand, typing
-  no longer overrides it. Only clear dates and times are taken: a bare number is never a time, a
-  period word on its own stays in the title.
-- `Ctrl+P` (or the menu) prints the week or month on screen, or saves it as a PDF: one A4
-  landscape page, on paper colours whatever the theme. `PrintDialog` draws the page twice, scaled
-  down as a preview and full size in `.gc-print-host` at the end of `<body>`, which is all
-  `@media print` shows; main prints the sender's page (`print-ipc.ts`, `printToPDF` with the CSS
-  page size). A week sheet puts all-day events and timed ones of a day or more in bars across the
-  top (four lanes, then "+N more") and shows 08:00-18:00 widened to every event; a month sheet
-  takes only the weeks the month touches and fits as many lines a cell as the row height allows.
-  The page's millimetre sizes in `index.css` and `monthCellLines()` depend on each other.
+- `Ctrl+P` or the settings menu opens a preview of the current week or month. The renderer draws a light landscape sheet, and the main process captures the preview as a PNG.
 - The event editor is keyboard-complete too: `Ctrl+Enter` saves, `Ctrl+⌫` deletes, `Enter` in the
   title saves outright, and `CustomSelect` / `DatePicker` / `TimePicker` each drive their portalled
   popover with a roving index (`src/renderer/src/lib/roving-index.ts`, `.gc-option-active`) because
@@ -374,5 +356,5 @@ listed in `tsconfig.web.json`'s `include`) are typechecked there; all others und
 | `i18next` / `react-i18next` | zh-CN/en internationalization |
 | `lucide-react` | Icon set |
 | `electron-updater` | In-app updates from GitHub releases |
-| `electron-builder` | Windows NSIS / Linux AppImage packaging and release upload |
+| `electron-builder` | Windows NSIS and portable release packaging |
 | `vitest` | Unit test runner |

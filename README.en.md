@@ -9,14 +9,13 @@ Xernnn created the [original xrncal project](https://github.com/Xernnn/xrncal-de
 and released it under the [MIT License](LICENSE).
 
 <p align="center">
-  <strong>A local-first desktop calendar and Synology task manager for Windows and Linux.</strong><br>
+  <strong>A local-first desktop calendar and Synology task manager for Windows.</strong><br>
   Google Calendar, Microsoft 365, and CalDAV in one window, with Chinese lunar dates and lunar-year anniversaries.
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/version-1.2.0.5-5865F2?style=flat-square" alt="Version 1.2.0.5">
   <img src="https://img.shields.io/badge/Windows-10%2F11-1A73E8?style=flat-square" alt="Windows">
-  <img src="https://img.shields.io/badge/Linux-AppImage-34C77B?style=flat-square" alt="Linux">
   <img src="https://img.shields.io/badge/Electron-44-47848F?style=flat-square" alt="Electron">
   <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square" alt="React">
   <img src="https://img.shields.io/badge/TypeScript-6-3178C6?style=flat-square" alt="TypeScript">
@@ -70,7 +69,7 @@ Every update and delete carries an `If-Match` precondition. A `412` means the se
 
 ### 5. Tokens live in the OS secret store, and fail closed
 
-OAuth tokens and CalDAV passwords are encrypted with Electron `safeStorage`. On a Linux box with no keyring available, the app **refuses to persist them** and says so plainly — there is no plaintext fallback. No telemetry, no xrncal account, no server in the middle.
+OAuth tokens and CalDAV passwords are encrypted with Electron `safeStorage`. No telemetry, no xrncal account, no server in the middle.
 
 ### 6. Hand-built views with real direct manipulation
 
@@ -87,11 +86,11 @@ All five views are React components written for this app, with no third-party ca
 
 ### Modelled on One Calendar
 
-The way xrncal looks and behaves follows One Calendar (Code Spark), which has no Linux app and no Chinese lunar calendar. [`docs/urd.md`](docs/urd.md) holds the scope.
+The way xrncal looks and behaves follows One Calendar (Code Spark), which has no Chinese lunar calendar. [`docs/urd.md`](docs/urd.md) holds the scope.
 
 - **The same:** a click on an empty slot opens the full editor, not a title-only popover; a drop asks *Move*, *Copy* or *Cancel*; the sidebar lists each account with its calendars underneath; *Add account* walks from the account type to its calendars.
-- **Its own:** lunar dates and lunar-year anniversaries, a Linux build, dates typed into the title in English, a conflict screen, Synology task lists, and a database file you can back up and restore yourself. Nothing is behind a paid tier.
-- **Left out on purpose:** macOS and phone apps, live tiles and lock-screen entries, desktop widgets, maps, Facebook events, and Exchange on-premises (Microsoft accounts go through Graph only).
+- **Its own:** lunar dates and lunar-year anniversaries, calendar screenshots, a conflict screen, Synology task lists, and a database file you can back up and restore yourself. Nothing is behind a paid tier.
+- **Left out on purpose:** macOS and phone apps, live tiles and lock-screen entries, desktop widgets, maps, Facebook events, and Exchange on-premises.
 
 ---
 
@@ -129,10 +128,6 @@ The way xrncal looks and behaves follows One Calendar (Code Spark), which has no
 <img src="docs/assets/screenshots/add-account.png" alt="Add account dialog listing Google, Microsoft, iCloud, CalDAV, a link, public holidays and this computer">
 <p align="center"><sub><strong>Add account</strong> — in a build from source, Google and Microsoft first ask for your own sign-in details</sub></p>
 </td>
-<td width="50%" valign="top" align="center">
-<img src="docs/assets/screenshots/mini.png" alt="The mini window listing today's and tomorrow's events" width="300">
-<p align="center"><sub><strong>Mini window</strong> — from the tray, can stay on top</sub></p>
-</td>
 </tr>
 </table>
 
@@ -142,11 +137,10 @@ The way xrncal looks and behaves follows One Calendar (Code Spark), which has no
 
 ## Install
 
-Version 1.2.0.5 provides a Windows x64 installer, a Windows x64 portable ZIP, and a Linux x64 AppImage. [Downloads and release notes](https://github.com/immoke/xrncal-desktop/releases/tag/v1.2.0.5)
+The current release workflow builds a Windows x64 installer and portable ZIP. [Downloads and release notes](https://github.com/immoke/xrncal-desktop/releases)
 
 - **Windows 10/11:** Run `xrncal-Setup-<version>.exe`. If SmartScreen prompts for an unsigned installer, verify the download source before choosing *More info → Run anyway*.
-- **Windows portable:** Extract the entire `xrncal-<version>-windows-x64-portable.zip` to a writable folder and run `xrncal.exe` directly. Keep `portable.flag` and the other files beside it. The first launch creates `xrncal.sqlite` in the same folder.
-- **Linux:** `xrncal-<version>.AppImage`. Make it executable (`chmod +x`, or *Properties → Allow executing*) and open it.
+- **Windows portable:** Extract the entire `xrncal-<version>-windows-x64-portable.zip` to a writable folder and run `iMoke Calendar.exe` directly. Keep `portable.flag` and the other files beside it. The first launch creates `xrncal.sqlite` in the same folder.
 
 The first launch lets you choose a language, lunar dates, holidays, startup behaviour, and calendars. Manage update checks for installed copies in *Settings → General → Check for updates*. To upgrade the portable build, quit xrncal, extract the complete ZIP, and keep the existing `xrncal.sqlite`.
 
@@ -158,24 +152,6 @@ You need **Node.js 23.4+** (24 recommended - the tests use its built-in `node:sq
 git clone https://github.com/immoke/xrncal-desktop.git
 cd xrncal-desktop
 npm install
-```
-
-#### Linux — install it as a real app in your menu
-
-```bash
-npm run app:install
-```
-
-This builds the AppImage, puts it at `~/Applications/xrncal.AppImage`, writes a launcher to `~/.local/share/applications/xrncal.desktop` and refreshes the menu. Look for "xrncal" in your app list. Re-run the same command to update: it overwrites the same paths, and it writes by `rename`, so it **cannot corrupt a running app** (an open window keeps the build it started on until you quit and reopen it).
-
-The launcher runs the app from an unpacked copy in `~/.cache/xrncal` rather than from the AppImage's own mount, which can vanish under a running app, and under X11 (`--ozone-platform=x11`) so the mini window can place itself and stay on top on Wayland desktops. A reinstall removes the unpacked copies of older builds that nothing is using.
-
-If you would rather hold the AppImage yourself:
-
-```bash
-npm run pack:linux     # -> dist/*.AppImage
-chmod +x dist/xrncal-*.AppImage
-./dist/xrncal-*.AppImage
 ```
 
 #### Windows
@@ -198,6 +174,8 @@ CalDAV (Nextcloud, Synology, Fastmail, …) and iCloud need only an address and 
 
 **Google and Microsoft** sign in from the browser, using an OAuth client: sign-in details that identify the app to them. A build that carries one signs in with no setup. In a copy without one, **Add account → Google or Microsoft** walks you through making your own, step by step, and takes the details right there: nothing to edit, no restart. They are stored encrypted by your system's keyring, the same as your account tokens, and the secret is never shown again.
 
+In **Add account → Microsoft 365 / Outlook**, use **Find local calendars** to reuse a signed-in, running copy of classic Outlook. Local calendars are read-only and refresh from that Outlook profile. The Microsoft Graph option supports two-way sync through browser authorization.
+
 Developers can set the same thing outside the app: copy [`.env.example`](.env.example) to `.env` and fill in:
 
 ```ini
@@ -215,7 +193,6 @@ For Synology tasks, switch to **Tasks** and choose **Add task server**. Enter th
 
 | OS | Path |
 | --- | --- |
-| Linux | `~/.config/xrncal/xrncal.sqlite` |
 | Windows | `%APPDATA%\xrncal\xrncal.sqlite` |
 
 xrncal also copies it once a week into a `backups` folder next to it, keeping the last four (**Settings → General → Back up automatically**). Back it up yourself at any time from **Settings → Back up database**, which writes a plain `.sqlite` file any SQLite tool can open, and bring one back with **Settings → Restore from backup**, which opens in the automatic backups (what is there now is saved there first). Backups are readable by your user only. A database that a newer xrncal has used is not opened by an older one, and a database that will not open is explained before the app quits.
@@ -243,7 +220,7 @@ If something goes wrong, **Settings → Show log file** opens the folder with `x
 - Type the when into the title: "Lunch tomorrow at 12:30", "Standup every monday 9:15" fill the date, time and repeat, and the title is saved without them; × keeps the title as typed
 - Recurring edits: this one / this and future / all; one date of a series, or the rest of it, can move to another calendar
 - Deleting shows an Undo button instead of asking first, and `Ctrl+Z` undoes a move, resize, copy or delete
-- Print the week or month, or save it as a PDF: one A4 page, with the lunar dates
+- Save the displayed week or month as a landscape PNG, with lunar dates when enabled.
 - Multi-day and all-day events, ISO week numbers; weeks start on Monday, Sunday or Saturday
 - A second timezone beside the hours, for cross-border schedules
 
@@ -281,7 +258,6 @@ If something goes wrong, **Settings → Show log file** opens the folder with `x
 
 **Workspace**
 - Keeps running in the tray when the window is closed, and can start when you sign in, so reminders always ring (Ctrl+Q quits)
-- Always-on-top mini window from the tray
 - Reminders per event (all-day ones too), with snooze and a Join button; snoozes and the cards on screen survive a restart
 - Light / dark / system theme, an accent colour, and a wallpaper (four ship with the app, or your own picture) with blur and darkness
 - Search that ignores accents ("cafe" finds "Café"), title suggestions from your own history
@@ -322,7 +298,7 @@ events on screen; everything else acts on whichever one it is sitting on.
 | `Ctrl+Z` | Undo the last move, resize, copy or delete |
 | `N` or `C` | New event |
 | `Ctrl+K` or `/` | Search |
-| `Ctrl+P` | Print or save as PDF |
+| `Ctrl+P` | Save calendar screenshot |
 | `R` | Sync now |
 | `,` | Settings |
 | `?` or `F1` | Shortcut reference |
@@ -356,7 +332,7 @@ flowchart LR
   subgraph main [Main process]
     DB[(SQLite · WAL)]
     Sync[Google · Graph · CalDAV]
-    OS[Tray · Mini · Notifications]
+    OS[Tray · Notifications]
   end
   UI -->|"contextBridge"| Bridge
   Bridge -->|"ipcMain"| main
@@ -366,7 +342,7 @@ flowchart LR
 
 | Layer | Directory | Responsibility |
 | --- | --- | --- |
-| Renderer | `src/renderer` | React 19, five views, editor, i18n, theming, the mini window (`#mini`) |
+| Renderer | `src/renderer` | React 19, five views, editor, i18n, theming |
 | Preload | `src/preload` | Typed `window.xrncal`, sandbox on |
 | Main | `src/main` | SQLite and its 29 migrations, OAuth, sync, tray, notifications, backups, updates |
 | Shared | `src/shared` | `CalendarEvent`, `XrncalAPI`, lunar calendar, holidays, recurrence, title parsing |
@@ -389,7 +365,7 @@ npm run build          # production bundle -> out/
 
 Run a single test file: `npx vitest run tests/expand-occurrences.test.ts`, or one test with `-t "<name>"`. `test:caldav` starts its own Radicale on a spare port; point `XRNCAL_RADICALE` at the `radicale` executable if it is not on your `PATH` (a virtualenv's, say). CI runs lint + typecheck + test + build on every push and pull request, drives the built app with Playwright under `xvfb-run`, and syncs with a real Radicale server.
 
-For a release, set the internal `version` and public `shortVersion` in `package.json`. The `v<shortVersion>` tag triggers the workflow that builds the Windows installer, Windows portable ZIP, and Linux AppImage. [Release workflow](.github/workflows/release.yml)
+For a release, set the internal `version` and public `shortVersion` in `package.json`. The `v<shortVersion>` tag triggers the workflow that builds the Windows installer and Windows portable ZIP. [Release workflow](.github/workflows/release.yml)
 
 `site/` is the project's homepage and privacy policy, which Google's OAuth consent screen asks for. `.github/workflows/pages.yml` publishes it to [GitHub Pages](https://immoke.github.io/xrncal-desktop/) when it changes on `main`.
 
@@ -408,14 +384,14 @@ For a release, set the internal `version` and public `shortVersion` in `package.
 
 Xernnn created the original project and released it under the [MIT License](LICENSE). This fork is maintained by immoke.
 
-The installer, portable ZIP, and AppImage include the project's MIT license and
+The installer and portable ZIP include the project's MIT license and
 the [third-party notices](THIRD-PARTY-NOTICES.md) in the application's `resources`
 directory. The application uses MiSans Latin by Xiaomi.
 
 ---
 
 <p align="center">
-  <sub>Electron · React · TypeScript · Tailwind · SQLite · Windows &amp; Linux</sub>
+  <sub>Electron · React · TypeScript · Tailwind · SQLite · Windows</sub>
 </p>
 
 [Changelog in Simplified Chinese](CHANGELOG.immoke.md)

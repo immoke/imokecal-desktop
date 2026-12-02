@@ -79,7 +79,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
         { keys: ['N', 'C'], description: t('shortcuts.createEvent') },
         { keys: ['Ctrl + K', '/'], description: t('shortcuts.searchPalette') },
         { keys: ['R'], description: t('shortcuts.syncNow') },
-        { keys: ['Ctrl + P'], description: t('shortcuts.print') },
+        { keys: ['Ctrl + P'], description: t('shortcuts.screenshot') },
         { keys: [','], description: t('shortcuts.openSettings') },
         { keys: ['?'], description: t('shortcuts.openShortcuts') },
         { keys: ['Esc'], description: t('shortcuts.closeDialog') },

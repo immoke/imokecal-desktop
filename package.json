@@ -3,7 +3,7 @@
   "productName": "iMoke Calendar",
   "version": "1.2.5",
   "shortVersion": "1.2.0.5",
-  "description": "Desktop Calendar for Windows and Linux with modern UX and multi-provider sync",
+  "description": "Desktop Calendar for Windows with modern UX and multi-provider sync",
   "private": true,
   "license": "MIT",
   "author": "immoke",
@@ -33,9 +33,6 @@
     "test:e2e": "npm run build && playwright test",
     "test:caldav": "vitest run --config vitest.integration.config.ts",
     "pack:win": "npm run build && electron-builder --win --x64",
-    "pack:linux": "npm run build && electron-builder --linux AppImage --x64",
-    "app:install": "bash scripts/install-linux-app.sh",
-    "app:update": "bash scripts/install-linux-app.sh",
     "icons": "bash scripts/build-icons.sh"
   },
   "dependencies": {

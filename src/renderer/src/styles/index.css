@@ -580,19 +580,8 @@
   }
 }
 
-/* ---- Print ------------------------------------------------------------
-   One A4 landscape page of a week or a month (print/PrintSheet.tsx), shown
-   scaled down in the print dialog and full size in .gc-print-host, which is
-   the only thing a print shows. It is paper, so it keeps a light palette of
-   its own whatever the theme, and everything is sized in millimetres. The
-   heights here are what monthCellLines() in shared/print-layout.ts counts
-   on: a 209 mm page (210 mm can spill a blank second page), 8 mm padding,
-   a 10 mm title, a 6 mm weekday row, 5 mm for a cell's date, 3.6 mm a line. */
-.gc-print-host {
-  display: none;
-}
-
-.gc-print-sheet {
+/* Calendar screenshot layout shared by the week and month previews. */
+.gc-sheet-sheet {
   --paper: #ffffff;
   --ink: #37352f;
   --ink-muted: #787774;
@@ -610,17 +599,15 @@
   font-family: var(--font-sans);
   font-size: 2.6mm;
   line-height: 1.25;
-  -webkit-print-color-adjust: exact;
-  print-color-adjust: exact;
 }
 
-.gc-print-sheet *,
-.gc-print-sheet *::before,
-.gc-print-sheet *::after {
+.gc-sheet-sheet *,
+.gc-sheet-sheet *::before,
+.gc-sheet-sheet *::after {
   box-sizing: border-box;
 }
 
-.gc-print-head {
+.gc-sheet-head {
   display: flex;
   flex: none;
   align-items: baseline;
@@ -629,19 +616,19 @@
   height: 10mm;
 }
 
-.gc-print-head h1 {
+.gc-sheet-head h1 {
   margin: 0;
   font-size: 5mm;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 
-.gc-print-head span {
+.gc-sheet-head span {
   font-size: 2.4mm;
   color: var(--ink-muted);
 }
 
-.gc-print-wd {
+.gc-sheet-wd {
   font-size: 2.3mm;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -649,24 +636,24 @@
   color: var(--ink-muted);
 }
 
-.gc-print-dn {
+.gc-sheet-dn {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-.gc-print-lunar {
+.gc-sheet-lunar {
   margin-left: auto;
   font-size: 2.1mm;
   font-variant-numeric: tabular-nums;
   color: var(--ink-muted);
 }
 
-.gc-print-time {
+.gc-sheet-time {
   font-variant-numeric: tabular-nums;
   color: var(--ink-muted);
 }
 
-.gc-print-more {
+.gc-sheet-more {
   overflow: hidden;
   padding: 0 1mm;
   font-size: 2.1mm;
@@ -675,8 +662,8 @@
 }
 
 /* An event: a tint of its colour with a bar of it down the left, so it still
-   reads on a black-and-white printer. */
-.gc-print-ev {
+   stays legible on a light background. */
+.gc-sheet-ev {
   overflow: hidden;
   border-left: 0.7mm solid var(--ev);
   border-radius: 0.6mm;
@@ -685,19 +672,19 @@
 }
 
 /* Week */
-.gc-print-days,
-.gc-print-band,
-.gc-print-hours {
+.gc-sheet-days,
+.gc-sheet-band,
+.gc-sheet-hours {
   display: grid;
   grid-template-columns: 12mm repeat(7, minmax(0, 1fr));
 }
 
-.gc-print-days {
+.gc-sheet-days {
   flex: none;
   border-bottom: 0.25mm solid var(--rule-strong);
 }
 
-.gc-print-dayhead {
+.gc-sheet-dayhead {
   display: flex;
   align-items: baseline;
   gap: 1.2mm;
@@ -705,16 +692,16 @@
   padding: 0 1.2mm 1.2mm;
 }
 
-.gc-print-dayhead .gc-print-dn {
+.gc-sheet-dayhead .gc-sheet-dn {
   font-size: 3.6mm;
 }
 
 /* Beside the day, not at the column's edge, where it read as the next day's. */
-.gc-print-dayhead .gc-print-lunar {
+.gc-sheet-dayhead .gc-sheet-lunar {
   margin-left: 0.6mm;
 }
 
-.gc-print-band {
+.gc-sheet-band {
   flex: none;
   grid-auto-rows: 4mm;
   row-gap: 0.6mm;
@@ -722,14 +709,14 @@
   border-bottom: 0.25mm solid var(--rule-strong);
 }
 
-.gc-print-band-label {
+.gc-sheet-band-label {
   grid-column: 1;
   padding-top: 0.6mm;
   font-size: 2.1mm;
   color: var(--ink-muted);
 }
 
-.gc-print-bar {
+.gc-sheet-bar {
   margin: 0 0.5mm;
   padding: 0 1mm;
   font-size: 2.3mm;
@@ -739,24 +726,24 @@
   text-overflow: ellipsis;
 }
 
-.gc-print-band .gc-print-more {
+.gc-sheet-band .gc-sheet-more {
   line-height: 4mm;
 }
 
-.gc-print-hours {
+.gc-sheet-hours {
   flex: 1;
   min-height: 0;
 }
 
-.gc-print-hours > .gc-print-col {
+.gc-sheet-hours > .gc-sheet-col {
   border-bottom: 0.25mm solid var(--rule);
 }
 
-.gc-print-gutter {
+.gc-sheet-gutter {
   position: relative;
 }
 
-.gc-print-gutter span {
+.gc-sheet-gutter span {
   position: absolute;
   right: 1.5mm;
   margin-top: 0.4mm;
@@ -765,23 +752,23 @@
   color: var(--ink-muted);
 }
 
-.gc-print-col {
+.gc-sheet-col {
   position: relative;
   border-left: 0.25mm solid var(--rule);
 }
 
-.gc-print-col:last-child {
+.gc-sheet-col:last-child {
   border-right: 0.25mm solid var(--rule);
 }
 
-.gc-print-hourline {
+.gc-sheet-hourline {
   position: absolute;
   right: 0;
   left: 0;
   border-top: 0.25mm solid var(--rule);
 }
 
-.gc-print-block {
+.gc-sheet-block {
   position: absolute;
   /* A quarter of an hour is shorter than a line when the day is long. */
   min-height: 3mm;
@@ -791,11 +778,11 @@
   box-shadow: 0 0 0 0.25mm var(--paper);
 }
 
-.gc-print-block .gc-print-title {
+.gc-sheet-block .gc-sheet-title {
   font-weight: 600;
 }
 
-.gc-print-place {
+.gc-sheet-place {
   display: block;
   overflow: hidden;
   white-space: nowrap;
@@ -804,7 +791,7 @@
 }
 
 /* Month */
-.gc-print-monthhead {
+.gc-sheet-monthhead {
   display: grid;
   flex: none;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -814,7 +801,7 @@
   border-bottom: 0.25mm solid var(--rule-strong);
 }
 
-.gc-print-monthhead span {
+.gc-sheet-monthhead span {
   padding: 0 1.2mm;
   font-size: 2.3mm;
   font-weight: 600;
@@ -823,14 +810,14 @@
   color: var(--ink-muted);
 }
 
-.gc-print-monthgrid {
+.gc-sheet-monthgrid {
   display: grid;
   flex: 1;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   min-height: 0;
 }
 
-.gc-print-cell {
+.gc-sheet-cell {
   min-width: 0;
   min-height: 0;
   overflow: hidden;
@@ -839,11 +826,11 @@
   border-bottom: 0.25mm solid var(--rule);
 }
 
-.gc-print-cell:nth-child(7n + 1) {
+.gc-sheet-cell:nth-child(7n + 1) {
   border-left: 0.25mm solid var(--rule);
 }
 
-.gc-print-cellhead {
+.gc-sheet-cellhead {
   display: flex;
   align-items: center;
   gap: 1mm;
@@ -851,24 +838,24 @@
   padding: 0 0.4mm;
 }
 
-.gc-print-cellhead .gc-print-dn {
+.gc-sheet-cellhead .gc-sheet-dn {
   font-size: 2.8mm;
 }
 
-.gc-print-cell.is-outside > * {
+.gc-sheet-cell.is-outside > * {
   opacity: 0.45;
 }
 
-.gc-print-line,
-.gc-print-pill,
-.gc-print-cell .gc-print-more {
+.gc-sheet-line,
+.gc-sheet-pill,
+.gc-sheet-cell .gc-sheet-more {
   height: 3.6mm;
   font-size: 2.3mm;
   line-height: 3.6mm;
   white-space: nowrap;
 }
 
-.gc-print-pill {
+.gc-sheet-pill {
   height: 3.3mm;
   margin-bottom: 0.3mm;
   padding: 0 1mm;
@@ -876,7 +863,7 @@
   text-overflow: ellipsis;
 }
 
-.gc-print-line {
+.gc-sheet-line {
   display: flex;
   align-items: center;
   gap: 0.9mm;
@@ -884,7 +871,7 @@
   padding: 0 0.4mm;
 }
 
-.gc-print-dot {
+.gc-sheet-dot {
   flex: none;
   width: 1.4mm;
   height: 1.4mm;
@@ -892,34 +879,12 @@
   background: var(--ev);
 }
 
-.gc-print-line .gc-print-time {
+.gc-sheet-line .gc-sheet-time {
   flex: none;
 }
 
-.gc-print-line .gc-print-title {
+.gc-sheet-line .gc-sheet-title {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-@media print {
-  @page {
-    size: A4 landscape;
-    margin: 0;
-  }
-
-  html,
-  body {
-    height: auto !important;
-    overflow: visible !important;
-    background: #fff !important;
-  }
-
-  body > :not(.gc-print-host) {
-    display: none !important;
-  }
-
-  .gc-print-host {
-    display: block !important;
-  }
 }

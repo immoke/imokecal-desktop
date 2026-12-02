@@ -112,10 +112,9 @@ const xrncalApi: XrncalAPI = {
     restore: (snapshot, occurrenceStartUtc) =>
       ipcRenderer.invoke(IPC_CHANNELS.EVENT.RESTORE, snapshot, occurrenceStartUtc)
   },
-  print: {
-    savePdf: (suggestedName: string) => ipcRenderer.invoke(IPC_CHANNELS.PRINT.SAVE_PDF, suggestedName),
-    print: () => ipcRenderer.invoke(IPC_CHANNELS.PRINT.PRINT),
-    showSaved: () => ipcRenderer.invoke(IPC_CHANNELS.PRINT.SHOW_SAVED)
+  screenshot: {
+    save: (suggestedName, bounds) => ipcRenderer.invoke(IPC_CHANNELS.SCREENSHOT.SAVE, suggestedName, bounds),
+    showSaved: () => ipcRenderer.invoke(IPC_CHANNELS.SCREENSHOT.SHOW_SAVED)
   },
   ics: {
     importIcs: (targetCalendarId: string, icsContent: string) =>
@@ -129,12 +128,6 @@ const xrncalApi: XrncalAPI = {
       return () => ipcRenderer.removeListener(IPC_CHANNELS.ICS.FILE_OPENED, listener)
     }
   },
-  mini: {
-    openMain: () => ipcRenderer.invoke(IPC_CHANNELS.MINI.OPEN_MAIN),
-    toggle: () => ipcRenderer.invoke(IPC_CHANNELS.MINI.TOGGLE),
-    getUpcoming: (limit?: number) => ipcRenderer.invoke(IPC_CHANNELS.MINI.GET_UPCOMING, limit),
-    setAlwaysOnTop: (flag: boolean) => ipcRenderer.invoke(IPC_CHANNELS.MINI.SET_ALWAYS_ON_TOP, flag)
-  },
   holidays: {
     subscribe: (type) =>
       ipcRenderer.invoke(IPC_CHANNELS.HOLIDAYS.SUBSCRIBE, type),
@@ -142,6 +135,8 @@ const xrncalApi: XrncalAPI = {
       ipcRenderer.invoke(IPC_CHANNELS.HOLIDAYS.UNSUBSCRIBE, type)
   },
   subscriptions: {
+    listOutlook: () => ipcRenderer.invoke(IPC_CHANNELS.SUBSCRIPTIONS.LIST_OUTLOOK),
+    addOutlook: (storeId) => ipcRenderer.invoke(IPC_CHANNELS.SUBSCRIPTIONS.ADD_OUTLOOK, storeId),
     add: (url: string, name?: string) => ipcRenderer.invoke(IPC_CHANNELS.SUBSCRIPTIONS.ADD, url, name),
     refresh: (calendarId: string) => ipcRenderer.invoke(IPC_CHANNELS.SUBSCRIPTIONS.REFRESH, calendarId)
   }

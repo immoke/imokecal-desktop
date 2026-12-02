@@ -1,8 +1,8 @@
 /**
- * The arithmetic of a printed week or month: which days are on the page,
+ * The arithmetic of a week or month calendar sheet: which days are on the page,
  * which events go in which day, which hours a week grid shows, and how many
  * events a month cell has room for. One A4 page, landscape. Pure, so it is
- * tested without a page to print.
+ * tested without rendering the preview.
  */
 import { DateTime } from 'luxon'
 import type { ExpandedOccurrence } from './event-model'
@@ -10,10 +10,10 @@ import { occurrenceDateKeys } from './all-day'
 import { compareOccurrencesWithinDay } from './occurrence-order'
 import { startOfWeek } from './week-start'
 
-export type PrintLayout = 'week' | 'month'
+export type SheetLayout = 'week' | 'month'
 
-export interface PrintPeriod {
-  layout: PrintLayout
+export interface SheetPeriod {
+  layout: SheetLayout
   /** Rows of seven local days: one for a week, four to six for a month. */
   weeks: DateTime[][]
   /** The month a month sheet is of (its first day); a week sheet's first day. */
@@ -24,7 +24,7 @@ export interface PrintPeriod {
 }
 
 /** The days a sheet of `layout` around `anchor` shows. A month takes only the weeks it touches. */
-export function printPeriod(layout: PrintLayout, anchor: DateTime, firstDayOfWeek: number): PrintPeriod {
+export function sheetPeriod(layout: SheetLayout, anchor: DateTime, firstDayOfWeek: number): SheetPeriod {
   const first =
     layout === 'week' ? startOfWeek(anchor, firstDayOfWeek) : startOfWeek(anchor.startOf('month'), firstDayOfWeek)
   const lastRow = layout === 'week' ? first : startOfWeek(anchor.endOf('month'), firstDayOfWeek)
@@ -46,7 +46,7 @@ export function printPeriod(layout: PrintLayout, anchor: DateTime, firstDayOfWee
  * The dates (yyyy-MM-dd) an event is on. A timed event that ends at midnight
  * is not on the next day: 22:00-24:00 is one evening.
  */
-export function printDays(occ: ExpandedOccurrence): string[] {
+export function sheetDays(occ: ExpandedOccurrence): string[] {
   if (occ.allDay) return occurrenceDateKeys(true, occ.startUtc, occ.endUtc)
   const start = DateTime.fromISO(occ.startUtc, { zone: 'utc' })
   const end = DateTime.fromISO(occ.endUtc, { zone: 'utc' })
@@ -82,7 +82,7 @@ export function bandLayout(
 ): { bars: BandBar[]; lanes: number; hidden: number[] } {
   const items = occurrences
     .map((occ) => {
-      const cols = printDays(occ)
+      const cols = sheetDays(occ)
         .map((key) => dayKeys.indexOf(key))
         .filter((col) => col >= 0)
       if (cols.length === 0) return null
@@ -119,7 +119,7 @@ export function bandLayout(
 export function eventsByDay(occurrences: ExpandedOccurrence[]): Map<string, ExpandedOccurrence[]> {
   const byDay = new Map<string, ExpandedOccurrence[]>()
   for (const occ of occurrences) {
-    for (const key of printDays(occ)) {
+    for (const key of sheetDays(occ)) {
       const list = byDay.get(key)
       if (list) list.push(occ)
       else byDay.set(key, [occ])
@@ -134,7 +134,7 @@ export function eventsByDay(occurrences: ExpandedOccurrence[]): Map<string, Expa
  * hour around every timed event on it, so nothing is cut off and an empty
  * evening does not take half the page. `spans` are minutes of the day.
  */
-export function printHourWindow(spans: Array<{ startMin: number; endMin: number }>): { from: number; to: number } {
+export function sheetHourWindow(spans: Array<{ startMin: number; endMin: number }>): { from: number; to: number } {
   let from = 8
   let to = 18
   for (const { startMin, endMin } of spans) {
@@ -146,7 +146,7 @@ export function printHourWindow(spans: Array<{ startMin: number; endMin: number 
 
 /**
  * How many event lines fit in a month cell when the month has `rows` weeks.
- * The sizes are the page's (`.gc-print-*` in index.css): the grid is 177 mm
+ * The sizes are the page's (`.gc-sheet-*` in index.css): the grid is 177 mm
  * tall (a 209 mm page less 16 mm of padding, the 10 mm title and the 6 mm
  * weekday row), a cell's date takes 5 mm and a line 3.6 mm. The last line is
  * kept for "+N more" when a day has more than fit.
@@ -162,10 +162,10 @@ export function fitCell(events: ExpandedOccurrence[], lines: number): { shown: E
   return { shown, more: events.length - shown.length }
 }
 
-/** A file name for the sheet ("xrncal 2026-11.pdf", "xrncal 2026-W45.pdf"). */
-export function printFileName(period: PrintPeriod): string {
+/** A file name for the sheet ("iMoke Calendar 2026-11.png", "iMoke Calendar 2026-W45.png"). */
+export function sheetFileName(period: SheetPeriod): string {
   // A week is named by the ISO week of its middle day, whichever day it starts on.
   return period.layout === 'week'
-    ? `xrncal ${period.anchor.plus({ days: 3 }).toFormat("kkkk-'W'WW")}.pdf`
-    : `xrncal ${period.anchor.toFormat('yyyy-MM')}.pdf`
+    ? `iMoke Calendar ${period.anchor.plus({ days: 3 }).toFormat("kkkk-'W'WW")}.png`
+    : `iMoke Calendar ${period.anchor.toFormat('yyyy-MM')}.png`
 }

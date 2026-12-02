@@ -6,6 +6,8 @@ import { EventsRepo } from '../db/repos/events-repo'
 import { SyncStateRepo } from '../db/repos/sync-state-repo'
 import { describeError, fetchWithTimeout, readTextWithin, ResponseTooLargeError } from '../sync/http'
 import { log } from '../log'
+import { isLocalOutlookSource, listLocalOutlookCalendars, localOutlookSource, readLocalOutlookCalendar } from './local-outlook'
+import { mt } from '../i18n-main'
 import { MAX_ICS_SIZE_BYTES, parseIcsContent } from '../ics/parse-ics'
 
 /**
@@ -49,6 +51,7 @@ export function normaliseSubscriptionUrl(raw: string): string {
 }
 
 async function fetchFeed(url: string): Promise<string> {
+  if (isLocalOutlookSource(url)) return readLocalOutlookCalendar(url)
   const res = await fetchWithTimeout(url, { headers: { Accept: 'text/calendar, */*;q=0.5' } })
   if (!res.ok) throw new Error(`The calendar link answered HTTP ${res.status}`)
   const tooLarge = new Error('The calendar at that link is too large to subscribe to')
@@ -131,9 +134,21 @@ function storeFeed(db: ISqliteDatabase, calendarId: string, ics: string): number
 export async function addSubscription(
   db: ISqliteDatabase, rawUrl: string, name?: string, options?: { reuseExisting: boolean }
 ): Promise<Calendar> {
-  const url = normaliseSubscriptionUrl(rawUrl)
+  return addSubscriptionSource(db, normaliseSubscriptionUrl(rawUrl), name, options?.reuseExisting ?? false)
+}
+
+export async function addLocalOutlookCalendar(db: ISqliteDatabase, storeId: unknown): Promise<Calendar> {
+  const source = localOutlookSource(storeId)
+  const account = (await listLocalOutlookCalendars()).find(({ id }) => localOutlookSource(id) === source)
+  if (!account) throw new Error(mt('outlook.calendarUnavailable'))
+  return addSubscriptionSource(db, source, account.email || account.name || 'Microsoft 365', true)
+}
+
+async function addSubscriptionSource(
+  db: ISqliteDatabase, url: string, name: string | undefined, reuseExisting: boolean
+): Promise<Calendar> {
   const calendarsRepo = new CalendarsRepo(db)
-  const findExisting = () => options?.reuseExisting
+  const findExisting = () => reuseExisting
     ? calendarsRepo.listCalendars().find((calendar) => calendar.subscriptionUrl === url)
     : undefined
   const beforeFetch = findExisting()
@@ -144,15 +159,17 @@ export async function addSubscription(
 
   const duringFetch = findExisting()
   if (duringFetch) return duringFetch
-  const calendar = calendarsRepo.createCalendar({
-    name: name?.trim() || feedName(ics) || new URL(url).hostname,
-    color: SUBSCRIPTION_COLOR,
-    isReadOnly: true,
-    subscriptionUrl: url
-  })
-  storeFeed(db, calendar.id, ics)
-  new SyncStateRepo(db).saveSyncToken(calendar.id, contentHash(ics))
-  return calendarsRepo.getCalendarById(calendar.id)!
+  return db.transaction(() => {
+    const calendar = calendarsRepo.createCalendar({
+      name: name?.trim() || feedName(ics) || new URL(url).hostname,
+      color: SUBSCRIPTION_COLOR,
+      isReadOnly: true,
+      subscriptionUrl: url
+    })
+    storeFeed(db, calendar.id, ics)
+    new SyncStateRepo(db).saveSyncToken(calendar.id, contentHash(ics))
+    return calendarsRepo.getCalendarById(calendar.id)!
+  })()
 }
 
 /**

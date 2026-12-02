@@ -13,22 +13,19 @@ import {
   fitCell,
   isBandEvent,
   monthCellLines,
-  printDays,
-  printHourWindow,
-  type PrintPeriod
-} from '@shared/print-layout'
+  sheetDays,
+  sheetHourWindow,
+  type SheetPeriod
+} from '@shared/calendar-sheet'
 import { layoutTimedSegments } from '../dnd/layout-timed-events'
 import { weekdayShortLabels } from '../i18n/weekday-labels'
 
 /**
- * One A4 landscape page of a week or a month, for the print dialog's preview
- * and for printing (`.gc-print-*` in index.css). It is paper: it keeps a
- * light palette of its own whatever the app's theme, sizes everything in
- * millimetres, and draws no controls.
+ * A landscape snapshot of a week or month, with the same light palette in either theme.
  */
 
-export interface PrintSheetProps {
-  period: PrintPeriod
+export interface CalendarSheetProps {
+  period: SheetPeriod
   occurrences: ExpandedOccurrence[]
   timeFormat: TimeFormatPref
   showLunar: boolean
@@ -78,14 +75,14 @@ function hourLabel(hour: number, timeFormat: TimeFormatPref): string {
   return `${h12} ${hour < 12 ? 'AM' : 'PM'}`
 }
 
-export const PrintSheet: React.FC<PrintSheetProps> = (props) => {
+export const CalendarSheet: React.FC<CalendarSheetProps> = (props) => {
   const { i18n } = useTranslation()
   // A week is titled by its middle day, so a Sunday-first week keeps the ISO week number most of it is in.
   const titleDay = props.period.layout === 'week' ? props.period.anchor.plus({ days: 3 }) : props.period.anchor
   const title = getVisibleRange(titleDay, props.period.layout, i18n.language, props.firstDayOfWeek).label
   return (
-    <div className={`gc-print-sheet gc-print-${props.period.layout}`} lang={i18n.language}>
-      <header className="gc-print-head">
+    <div className={`gc-sheet-sheet gc-sheet-${props.period.layout}`} lang={i18n.language}>
+      <header className="gc-sheet-head">
         <h1>{title}</h1>
         <span>{zoneCaption(props.period.anchor, i18n.language)}</span>
       </header>
@@ -94,7 +91,7 @@ export const PrintSheet: React.FC<PrintSheetProps> = (props) => {
   )
 }
 
-const WeekPage: React.FC<PrintSheetProps> = ({ period, occurrences, timeFormat, showLunar, firstDayOfWeek }) => {
+const WeekPage: React.FC<CalendarSheetProps> = ({ period, occurrences, timeFormat, showLunar, firstDayOfWeek }) => {
   const { t, i18n } = useTranslation()
   const days = period.weeks[0]
   const dayKeys = days.map((d) => d.toISODate()!)
@@ -106,23 +103,23 @@ const WeekPage: React.FC<PrintSheetProps> = ({ period, occurrences, timeFormat, 
     .filter((occ) => !isBandEvent(occ))
     .flatMap((occ) => segmentTimedOccurrence(occ, { first: days[0], last: days[days.length - 1] }))
     .filter((segment) => dayKeys.includes(segment.dateKey))
-  const { from, to } = printHourWindow(segments.map(segmentDayMinutes))
+  const { from, to } = sheetHourWindow(segments.map(segmentDayMinutes))
   const windowMin = (to - from) * 60
   const pct = (minutes: number): string => `${((minutes - from * 60) / windowMin) * 100}%`
   const hours = Array.from({ length: to - from }, (_, i) => from + i)
 
   return (
     <>
-      <div className="gc-print-days">
+      <div className="gc-sheet-days">
         <div />
         {days.map((day, i) => {
 
           return (
-            <div key={dayKeys[i]} className="gc-print-dayhead">
-              <span className="gc-print-wd">{labels[i]}</span>
-              <span className="gc-print-dn">{day.day}</span>
+            <div key={dayKeys[i]} className="gc-sheet-dayhead">
+              <span className="gc-sheet-wd">{labels[i]}</span>
+              <span className="gc-sheet-dn">{day.day}</span>
               {showLunar && (
-                <span className="gc-print-lunar">
+                <span className="gc-sheet-lunar">
                   {i18n.language.startsWith('zh') ? chineseLunarLabel(day.day, day.month, day.year).label : englishLunarLabel(day.day, day.month, day.year, true)}
                 </span>
               )}
@@ -132,17 +129,17 @@ const WeekPage: React.FC<PrintSheetProps> = ({ period, occurrences, timeFormat, 
       </div>
 
       {band.lanes > 0 && (
-        <div className="gc-print-band">
-          <div className="gc-print-band-label" style={{ gridRow: `1 / span ${band.lanes + (hasHidden ? 1 : 0)}` }}>
-            {t('print.allDay')}
+        <div className="gc-sheet-band">
+          <div className="gc-sheet-band-label" style={{ gridRow: `1 / span ${band.lanes + (hasHidden ? 1 : 0)}` }}>
+            {t('screenshot.allDay')}
           </div>
           {band.bars.map((bar) => (
             <div
               key={`${bar.occ.id}:${bar.startCol}`}
-              className="gc-print-ev gc-print-bar"
+              className="gc-sheet-ev gc-sheet-bar"
               style={{ ...colorOf(bar.occ), gridColumn: `${bar.startCol + 2} / span ${bar.span}`, gridRow: bar.lane + 1 }}
             >
-              {!bar.occ.allDay && <span className="gc-print-time">{startTime(bar.occ, timeFormat)} </span>}
+              {!bar.occ.allDay && <span className="gc-sheet-time">{startTime(bar.occ, timeFormat)} </span>}
               {bar.occ.title || t('common.untitled')}
             </div>
           ))}
@@ -150,18 +147,18 @@ const WeekPage: React.FC<PrintSheetProps> = ({ period, occurrences, timeFormat, 
             count > 0 ? (
               <div
                 key={dayKeys[col]}
-                className="gc-print-more"
+                className="gc-sheet-more"
                 style={{ gridColumn: col + 2, gridRow: band.lanes + 1 }}
               >
-                {t('print.more', { count })}
+                {t('screenshot.more', { count })}
               </div>
             ) : null
           )}
         </div>
       )}
 
-      <div className="gc-print-hours">
-        <div className="gc-print-gutter">
+      <div className="gc-sheet-hours">
+        <div className="gc-sheet-gutter">
           {hours.map((hour) => (
             <span key={hour} style={{ top: pct(hour * 60) }}>
               {hourLabel(hour, timeFormat)}
@@ -169,9 +166,9 @@ const WeekPage: React.FC<PrintSheetProps> = ({ period, occurrences, timeFormat, 
           ))}
         </div>
         {dayKeys.map((key) => (
-          <div key={key} className="gc-print-col">
+          <div key={key} className="gc-sheet-col">
             {hours.slice(1).map((hour) => (
-              <div key={hour} className="gc-print-hourline" style={{ top: pct(hour * 60) }} />
+              <div key={hour} className="gc-sheet-hourline" style={{ top: pct(hour * 60) }} />
             ))}
             {layoutTimedSegments(
               segments.filter((segment) => segment.dateKey === key),
@@ -183,7 +180,7 @@ const WeekPage: React.FC<PrintSheetProps> = ({ period, occurrences, timeFormat, 
               return (
                 <div
                   key={layout.occ.id}
-                  className="gc-print-ev gc-print-block"
+                  className="gc-sheet-ev gc-sheet-block"
                   style={{
                     ...colorOf(layout.occ),
                     top: pct(top),
@@ -195,10 +192,10 @@ const WeekPage: React.FC<PrintSheetProps> = ({ period, occurrences, timeFormat, 
                 >
                   {/* Clear of an event nested on top of this one, as in Week view. */}
                   <div style={layout.contentWidthPercent < 100 ? { maxWidth: `${layout.contentWidthPercent}%` } : undefined}>
-                    <span className="gc-print-title">{layout.occ.title || t('common.untitled')}</span>{' '}
-                    <span className="gc-print-time">{range(layout.occ, timeFormat)}</span>
+                    <span className="gc-sheet-title">{layout.occ.title || t('common.untitled')}</span>{' '}
+                    <span className="gc-sheet-time">{range(layout.occ, timeFormat)}</span>
                     {layout.occ.location && layout.segment.isFirst && (
-                      <span className="gc-print-place">{layout.occ.location}</span>
+                      <span className="gc-sheet-place">{layout.occ.location}</span>
                     )}
                   </div>
                 </div>
@@ -211,7 +208,7 @@ const WeekPage: React.FC<PrintSheetProps> = ({ period, occurrences, timeFormat, 
   )
 }
 
-const MonthPage: React.FC<PrintSheetProps> = ({ period, occurrences, timeFormat, showLunar, firstDayOfWeek }) => {
+const MonthPage: React.FC<CalendarSheetProps> = ({ period, occurrences, timeFormat, showLunar, firstDayOfWeek }) => {
   const { t, i18n } = useTranslation()
   const labels = weekdayShortLabels(t, firstDayOfWeek)
   const byDay = eventsByDay(occurrences)
@@ -220,22 +217,22 @@ const MonthPage: React.FC<PrintSheetProps> = ({ period, occurrences, timeFormat,
 
   return (
     <>
-      <div className="gc-print-monthhead">
+      <div className="gc-sheet-monthhead">
         {labels.map((label) => (
           <span key={label}>{label}</span>
         ))}
       </div>
-      <div className="gc-print-monthgrid" style={{ gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }}>
+      <div className="gc-sheet-monthgrid" style={{ gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }}>
         {period.weeks.flat().map((day) => {
           const key = day.toISODate()!
           const { shown, more } = fitCell(byDay.get(key) ?? [], lines)
           const outside = day.month !== period.anchor.month
           return (
-            <div key={key} className={`gc-print-cell${outside ? ' is-outside' : ''}`}>
-              <div className="gc-print-cellhead">
-                <span className="gc-print-dn">{day.day === 1 ? firstOfMonth(day, i18n.language) : day.day}</span>
+            <div key={key} className={`gc-sheet-cell${outside ? ' is-outside' : ''}`}>
+              <div className="gc-sheet-cellhead">
+                <span className="gc-sheet-dn">{day.day === 1 ? firstOfMonth(day, i18n.language) : day.day}</span>
                 {showLunar && (
-                  <span className="gc-print-lunar">
+                  <span className="gc-sheet-lunar">
                     {i18n.language.startsWith('zh')
                       ? chineseLunarLabel(day.day, day.month, day.year).label
                       : englishLunarLabel(day.day, day.month, day.year)}
@@ -244,18 +241,18 @@ const MonthPage: React.FC<PrintSheetProps> = ({ period, occurrences, timeFormat,
               </div>
               {shown.map((occ) =>
                 occ.allDay || isBandEvent(occ) ? (
-                  <div key={occ.id} className="gc-print-ev gc-print-pill" style={colorOf(occ)}>
+                  <div key={occ.id} className="gc-sheet-ev gc-sheet-pill" style={colorOf(occ)}>
                     {occ.title || t('common.untitled')}
                   </div>
                 ) : (
-                  <div key={occ.id} className="gc-print-line" style={colorOf(occ)}>
-                    <span className="gc-print-dot" />
-                    {printDays(occ)[0] === key && <span className="gc-print-time">{startTime(occ, timeFormat)}</span>}
-                    <span className="gc-print-title">{occ.title || t('common.untitled')}</span>
+                  <div key={occ.id} className="gc-sheet-line" style={colorOf(occ)}>
+                    <span className="gc-sheet-dot" />
+                    {sheetDays(occ)[0] === key && <span className="gc-sheet-time">{startTime(occ, timeFormat)}</span>}
+                    <span className="gc-sheet-title">{occ.title || t('common.untitled')}</span>
                   </div>
                 )
               )}
-              {more > 0 && <div className="gc-print-more">{t('print.more', { count: more })}</div>}
+              {more > 0 && <div className="gc-sheet-more">{t('screenshot.more', { count: more })}</div>}
             </div>
           )
         })}
@@ -264,4 +261,4 @@ const MonthPage: React.FC<PrintSheetProps> = ({ period, occurrences, timeFormat,
   )
 }
 
-export default PrintSheet
+export default CalendarSheet

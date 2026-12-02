@@ -134,22 +134,17 @@ export const IPC_CHANNELS = {
     /** Main -> renderer: an opened file is waiting. */
     FILE_OPENED: 'xrncal:ics:file-opened'
   },
-  PRINT: {
-    SAVE_PDF: 'xrncal:print:save-pdf',
-    PRINT: 'xrncal:print:print',
-    SHOW_SAVED: 'xrncal:print:show-saved'
-  },
-  MINI: {
-    OPEN_MAIN: 'xrncal:mini:open-main',
-    TOGGLE: 'xrncal:mini:toggle',
-    GET_UPCOMING: 'xrncal:mini:get-upcoming',
-    SET_ALWAYS_ON_TOP: 'xrncal:mini:set-always-on-top'
+  SCREENSHOT: {
+    SAVE: 'xrncal:screenshot:save',
+    SHOW_SAVED: 'xrncal:screenshot:show-saved'
   },
   HOLIDAYS: {
     SUBSCRIBE: 'xrncal:holidays:subscribe',
     UNSUBSCRIBE: 'xrncal:holidays:unsubscribe'
   },
   SUBSCRIPTIONS: {
+    LIST_OUTLOOK: 'xrncal:subscriptions:list-outlook',
+    ADD_OUTLOOK: 'xrncal:subscriptions:add-outlook',
     ADD: 'xrncal:subscriptions:add',
     REFRESH: 'xrncal:subscriptions:refresh'
   }
@@ -182,17 +177,24 @@ export interface IcsImportResult {
   message?: string
 }
 
-/** Printing prints the window's print sheet (`.gc-print-host`); the rest of the window is hidden for print. */
-export interface PdfExportResult {
-  saved: boolean
-  /** The name it was saved under (the folder is not handed back). */
-  fileName?: string
+export const LOCAL_OUTLOOK_SOURCE_PREFIX = 'outlook-local://'
+
+export interface LocalOutlookCalendar {
+  id: string
+  name: string
+  email: string
 }
 
-export interface PrintResult {
-  printed: boolean
-  /** Why it did not print; absent when the dialog was cancelled. */
-  error?: string
+export interface ScreenshotBounds {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+export interface ScreenshotResult {
+  saved: boolean
+  fileName?: string
 }
 
 export interface IcsExportResult {
@@ -374,20 +376,10 @@ export interface XrncalAPI {
     /** Fires when an opened file is waiting. Returns an unsubscribe. */
     onFileOpened: (callback: () => void) => () => void
   },
-  print: {
-    /** Save the print sheet as an A4 landscape PDF where the user picks. */
-    savePdf: (suggestedName: string) => Promise<PdfExportResult>
-    /** The system print dialog, for the print sheet. */
-    print: () => Promise<PrintResult>
-    /** Show the PDF saved last in the file manager. False when there is none. */
+  screenshot: {
+    save: (suggestedName: string, bounds: ScreenshotBounds) => Promise<ScreenshotResult>
     showSaved: () => Promise<boolean>
   }
-  mini: {
-    openMain: () => Promise<void>
-    toggle: () => Promise<void>
-    getUpcoming: (limit?: number) => Promise<{ occurrences: ExpandedOccurrence[] }>
-    setAlwaysOnTop: (flag: boolean) => Promise<boolean>
-  },
   holidays: {
     subscribe: (type: HolidayCalendarOption) => Promise<{ calendarId: string; count: number }>
     unsubscribe: (type: HolidayCalendarOption) => Promise<boolean>
@@ -395,6 +387,8 @@ export interface XrncalAPI {
   /** Calendars subscribed to by .ics / webcal link. Removing one is deleting
    *  the calendar (`calendars.delete`). */
   subscriptions: {
+    listOutlook: () => Promise<LocalOutlookCalendar[]>
+    addOutlook: (storeId: string) => Promise<Calendar>
     add: (url: string, name?: string) => Promise<Calendar>
     /** Fetch the feed now; resolves to how many events it stored. */
     refresh: (calendarId: string) => Promise<number>

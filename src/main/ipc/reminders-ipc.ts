@@ -6,7 +6,7 @@ import { ReminderScheduler } from '../notifications/reminder-scheduler'
 let scheduler: ReminderScheduler | null = null
 
 /**
- * Registered from index.ts rather than ipc.ts, like the mini window's handlers:
+ * Registered from index.ts rather than ipc.ts:
  * a clicked notification has to open the main window, and only index.ts can
  * hand out `showMainWindow`, the one path that opens the main window.
  */

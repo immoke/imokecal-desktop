@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { AlertCircle, Check, ExternalLink, Loader2, Palette, RefreshCw, Trash2 } from 'lucide-react'
 import { DateTime } from 'luxon'
 import type { Calendar, CalendarAccount } from '@shared/event-model'
-import type { ProviderStatus } from '@shared/ipc-contract'
+import { LOCAL_OUTLOOK_SOURCE_PREFIX, type ProviderStatus } from '@shared/ipc-contract'
 import type { OAuthClientInfo, OAuthProvider } from '@shared/oauth-client'
 import {
   classifyConnectError,
@@ -44,7 +44,7 @@ export const ProviderPickView: React.FC<AccountsPageProps> = (props) => {
     }
   }, [])
   const needsSetup = (provider: AddableProvider): boolean =>
-    (provider === 'google' && !status.google) || (provider === 'graph' && !status.microsoft)
+    (provider === 'google' && !status.google)
 
   return (
     <div className="flex flex-col gap-0.5">
@@ -377,7 +377,7 @@ export const SubscriptionsView: React.FC<AccountsPageProps> = (props) => {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm text-primary">{cal.name}</span>
                   <span className="block truncate text-xs text-muted">
-                    {hostOf(cal.subscriptionUrl!)} ·{' '}
+                    {cal.subscriptionUrl!.startsWith(LOCAL_OUTLOOK_SOURCE_PREFIX) ? t('outlook.title') : hostOf(cal.subscriptionUrl!)} ·{' '}
                     {cal.subscriptionRefreshedAt
                       ? t('subscriptions.refreshed', {
                           when: DateTime.fromISO(cal.subscriptionRefreshedAt).setLocale(i18n.language).toRelative()

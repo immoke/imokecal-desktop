@@ -231,10 +231,6 @@ export const resources = {
         newEvent: 'New event',
         editEvent: 'Edit event',
         titlePlaceholder: 'Event title…',
-        titleEntry: {
-          savesAs: 'Saved as “{{title}}”',
-          keepTyped: 'Keep the title as typed'
-        },
         emoji: {
           button: 'Put an emoji in front of the title',
           title: 'Emoji',
@@ -417,6 +413,15 @@ export const resources = {
         calendarCreated: 'Calendar created',
         calendarCreateFailed: 'Could not create the calendar'
       },
+      outlook: {
+        title: "Use classic Outlook on this PC",
+        hint: "Read-only. Open classic Outlook with your Microsoft 365 account signed in.",
+        list: "Find local calendars",
+        empty: "No Exchange calendar was found in the active Outlook profile.",
+        add: "Add calendar",
+        browser: "Connect through Microsoft Graph",
+        browserHint: "Use your Microsoft 365 or Outlook.com account in the default browser for two-way sync."
+      },
       addAccount: {
         title: 'Add account',
         needsSetup: 'Needs setup',
@@ -457,7 +462,7 @@ export const resources = {
         allSet: 'Account added',
         providers: {
           google: { title: 'Google' },
-          graph: { title: 'Microsoft' },
+          graph: { title: 'Microsoft 365 / Outlook' },
           icloud: { title: 'iCloud' },
           caldav: { title: 'CalDAV' },
           subscription: { title: 'Subscribe by link' },
@@ -584,7 +589,7 @@ export const resources = {
         undo: 'Undo the last move, resize, copy or delete',
         createEvent: 'Create a new event',
         searchPalette: 'Open the search palette',
-        print: 'Print or save as PDF',
+        screenshot: 'Save calendar screenshot',
         syncNow: 'Sync now',
         openSettings: 'Open settings',
         openShortcuts: 'Open this shortcut sheet',
@@ -661,32 +666,18 @@ export const resources = {
         addEvent: 'Create event',
         allDay: 'All day'
       },
-      print: {
-        menu: 'Print or save as PDF',
-        title: 'Print',
-        savePdf: 'Save as PDF',
-        print: 'Print…',
-        saving: 'Saving…',
-        saved: 'PDF saved',
-        showInFolder: 'Show in folder',
-        saveFailed: "Couldn't save the PDF",
-        printFailed: "Couldn't print",
-        allDay: 'All day',
-        more_one: '+{{count}} more',
-        more_other: '+{{count}} more',
-        preview: 'Preview of the printed page'
-      },
-      mini: {
-        events: 'Events',
-        openMain: 'Open main calendar',
-        pin: 'Pin on top',
-        unpin: 'Unpin window',
-        refresh: 'Refresh',
-        noUpcoming: 'No upcoming events in the next 7 days.',
-        today: 'Today',
-        tomorrow: 'Tomorrow',
-        allDay: 'All day',
-        untitled: '(untitled)'
+      screenshot: {
+        menu: "Calendar screenshot",
+        title: "Calendar screenshot",
+        save: "Save PNG",
+        saving: "Saving…",
+        saved: "Screenshot saved",
+        showInFolder: "Show in folder",
+        saveFailed: "Could not save the screenshot",
+        allDay: "All day",
+        more_one: "+{{count}} more",
+        more_other: "+{{count}} more",
+        preview: "Calendar screenshot preview"
       },
       friendly: {
         staleTitle: 'This event just changed',

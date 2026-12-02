@@ -123,7 +123,7 @@ describe('commandForKey', () => {
   it('handles Ctrl+B, Ctrl+Z and Ctrl+P and leaves other Ctrl keys to Electron', () => {
     expect(commandForKey(key('b', { ctrl: true }), calm)).toBeNull()
     expect(commandForKey(key('z', { ctrl: true }), calm)).toEqual({ type: 'undo' })
-    expect(commandForKey(key('p', { ctrl: true }), calm)).toEqual({ type: 'print' })
+    expect(commandForKey(key('p', { ctrl: true }), calm)).toEqual({ type: 'screenshot' })
     expect(commandForKey(key('p', { ctrl: true }), { ...calm, overlayOpen: true })).toBeNull()
     expect(commandForKey(key('p', { ctrl: true, inTextField: true }), calm)).toBeNull()
     expect(commandForKey(key('z', { ctrl: true, shift: true }), calm)).toBeNull()

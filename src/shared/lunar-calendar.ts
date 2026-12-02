@@ -116,7 +116,7 @@ export function nextCalendarLunarOccurrences(
   return out
 }
 
-/** A compact numeric date for the English UI and print layouts. */
+/** A compact numeric date for the English UI and screenshot layouts. */
 export function englishLunarLabel(day: number, month: number, year: number, full = false): string {
   const lunar = lunarRuleForDate(day, month, year)
   return full || lunar.day === 1 ? `${lunar.day}/${lunar.month}${lunar.leap ? '*' : ''}` : String(lunar.day)

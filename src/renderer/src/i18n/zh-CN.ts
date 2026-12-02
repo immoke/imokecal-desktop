@@ -227,10 +227,6 @@ export const zhCN = {
     newEvent: '新建日程',
     editEvent: '编辑日程',
     titlePlaceholder: '日程标题…',
-    titleEntry: {
-      savesAs: '保存为“{{title}}”',
-      keepTyped: '保留原样输入的标题'
-    },
     emoji: {
       button: '在标题前添加表情',
       title: '表情',
@@ -421,6 +417,15 @@ export const zhCN = {
     calendarCreated: '日历已创建',
     calendarCreateFailed: '无法创建日历'
   },
+  outlook: {
+    title: "复用本机经典版 Outlook",
+    hint: "只读。请先打开经典版 Outlook 并登录 Microsoft 365。",
+    list: "读取本机日历",
+    empty: "当前 Outlook 配置中未找到 Exchange 日历。",
+    add: "添加日历",
+    browser: "通过 Microsoft Graph 连接",
+    browserHint: "使用默认浏览器登录 Microsoft 365 或 Outlook.com，可双向同步。"
+  },
   addAccount: {
     title: '添加账户',
     needsSetup: '需要配置',
@@ -464,7 +469,7 @@ export const zhCN = {
         title: 'Google'
       },
       graph: {
-        title: 'Microsoft'
+        title: 'Microsoft 365 / Outlook'
       },
       icloud: {
         title: 'iCloud'
@@ -600,7 +605,7 @@ export const zhCN = {
     undo: '撤销最近一次移动、调整、复制或删除',
     createEvent: '新建日程',
     searchPalette: '打开搜索',
-    print: '打印或保存为 PDF',
+    screenshot: '生成日历截图',
     syncNow: '立即同步',
     openSettings: '打开设置',
     openShortcuts: '打开快捷键列表',
@@ -677,32 +682,18 @@ export const zhCN = {
     addEvent: '创建日程',
     allDay: '全天'
   },
-  print: {
-    menu: '打印或保存为 PDF',
-    title: '打印',
-    savePdf: '保存为 PDF',
-    print: '打印…',
-    saving: '正在保存…',
-    saved: 'PDF 已保存',
-    showInFolder: '在文件夹中显示',
-    saveFailed: '无法保存 PDF',
-    printFailed: '无法打印',
-    allDay: '全天',
-    more_one: '另有 {{count}} 条',
-    more_other: '另有 {{count}} 条',
-    preview: '打印预览'
-  },
-  mini: {
-    events: '日程',
-    openMain: '打开主日历',
-    pin: '窗口置顶',
-    unpin: '取消置顶',
-    refresh: '刷新',
-    noUpcoming: '未来 7 天没有日程。',
-    today: '今天',
-    tomorrow: '明天',
-    allDay: '全天',
-    untitled: '（无标题）'
+  screenshot: {
+    menu: "生成日历截图",
+    title: "日历截图",
+    save: "保存 PNG",
+    saving: "正在保存…",
+    saved: "截图已保存",
+    showInFolder: "在文件夹中显示",
+    saveFailed: "无法保存截图",
+    allDay: "全天",
+    more_one: "另有 {{count}} 条",
+    more_other: "另有 {{count}} 条",
+    preview: "日历截图预览"
   },
   friendly: {
     staleTitle: '此日程刚刚被修改',

@@ -1,11 +1,20 @@
 import { BrowserWindow, ipcMain } from 'electron'
 import { IPC_CHANNELS } from '@shared/ipc-contract'
 import { getDatabase } from '../db/database'
-import { addSubscription, refreshSubscription } from '../subscriptions/ics-subscription'
+import { addLocalOutlookCalendar, addSubscription, refreshSubscription } from '../subscriptions/ics-subscription'
+
+import { listLocalOutlookCalendars } from '../subscriptions/local-outlook'
 
 export function registerSubscriptionIpcHandlers(): void {
   ipcMain.removeHandler(IPC_CHANNELS.SUBSCRIPTIONS.ADD)
   ipcMain.removeHandler(IPC_CHANNELS.SUBSCRIPTIONS.REFRESH)
+  ipcMain.removeHandler(IPC_CHANNELS.SUBSCRIPTIONS.LIST_OUTLOOK)
+  ipcMain.removeHandler(IPC_CHANNELS.SUBSCRIPTIONS.ADD_OUTLOOK)
+
+  ipcMain.handle(IPC_CHANNELS.SUBSCRIPTIONS.LIST_OUTLOOK, () => listLocalOutlookCalendars())
+  ipcMain.handle(IPC_CHANNELS.SUBSCRIPTIONS.ADD_OUTLOOK, (_event, storeId: unknown) =>
+    addLocalOutlookCalendar(getDatabase(), storeId)
+  )
 
   ipcMain.handle(IPC_CHANNELS.SUBSCRIPTIONS.ADD, (_event, url: string, name?: string) => {
     if (typeof url !== 'string' || !url.trim()) throw new Error('A calendar link is required')

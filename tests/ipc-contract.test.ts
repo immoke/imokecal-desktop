@@ -227,9 +227,8 @@ describe('IPC Channels and Contracts', () => {
         restore: async () => ({}) as never,
         resolveConflict: async () => true
       },
-      print: {
-        savePdf: async () => ({ saved: true, fileName: 'xrncal 2026-11.pdf' }),
-        print: async () => ({ printed: true }),
+      screenshot: {
+        save: async () => ({ saved: true }),
         showSaved: async () => true
       },
       ics: {
@@ -238,13 +237,9 @@ describe('IPC Channels and Contracts', () => {
         takeOpenedFiles: async () => [],
         onFileOpened: () => () => {}
       },
-      mini: {
-        openMain: async () => {},
-        toggle: async () => {},
-        getUpcoming: async () => ({ occurrences: [] }),
-        setAlwaysOnTop: async () => true
-      },
       subscriptions: {
+        listOutlook: async () => [],
+        addOutlook: async () => { throw new Error('No local Outlook calendar') },
         add: async () => ({}) as never,
         refresh: async () => 0
       },

@@ -24,7 +24,7 @@ const DAY_MS = 24 * 60 * 60_000
  * It used to give every timed event a single notification ten minutes before,
  * ignore all-day events entirely, and focus `BrowserWindow.getAllWindows()[0]`
  * when a notification was clicked - which, once the main window had been
- * closed to the tray, was the hidden mini window or nothing at all.
+ * can be closed while the tray process is still running.
  *
  * An event rings with its own reminders (effectiveReminders), as in One
  * Calendar. The default reminders in Settings are what a new event starts

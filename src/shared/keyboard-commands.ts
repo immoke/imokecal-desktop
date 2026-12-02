@@ -43,7 +43,7 @@ export type KeyCommand =
   /** Close the top layer that does not close itself, else drop the cursor. */
   | { type: 'escape' }
   | { type: 'undo' }
-  | { type: 'print' }
+  | { type: 'screenshot' }
   | { type: 'nudge'; delta: { days?: number; minutes?: number }; mode: 'move' | 'resize' }
   | { type: 'today' }
   | { type: 'page'; direction: 1 | -1 }
@@ -114,7 +114,7 @@ export function commandForKey(input: KeyInput, ctx: KeyContext): KeyCommand | nu
   if ((input.key === 'Enter' || input.key === ' ') && input.onControl) return null
 
   if (input.ctrl && !input.shift && lower === 'z') return { type: 'undo' }
-  if (input.ctrl && !input.shift && lower === 'p') return { type: 'print' }
+  if (input.ctrl && !input.shift && lower === 'p') return { type: 'screenshot' }
   // Anything else held with Ctrl/Cmd belongs to Electron (reload, zoom...).
   if (input.ctrl) return null
 

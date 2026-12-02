@@ -1,26 +1,18 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import type { DateTime } from 'luxon'
-import { ChevronLeft, ChevronRight, FileDown, Printer, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Camera, FileDown, X } from 'lucide-react'
 import type { Calendar, ExpandedOccurrence } from '@shared/event-model'
-import { printFileName, printPeriod, type PrintLayout } from '@shared/print-layout'
+import { sheetFileName, sheetPeriod, type SheetLayout } from '@shared/calendar-sheet'
 import { getVisibleRange, stepAnchor, type CalendarViewType } from '@shared/visible-range'
 import { useSettings } from '../context/SettingsContext'
 import { useDisplayPreferences } from '../context/DisplayPreferencesContext'
 import { readVisibleOccurrences } from '../hooks/use-calendar-data'
 import { showFriendlyError, toast } from '../components/ui/toast'
-import { PrintSheet } from './PrintSheet'
+import { CalendarSheet } from './CalendarSheet'
 
-/**
- * Print or save as PDF the week or month around where the calendar is. The
- * page is drawn twice: scaled down here as a preview, and full size in
- * `.gc-print-host` at the end of <body>, which is all a print shows
- * (`@media print` in index.css). Escape is App's: it closes this like the
- * other plain dialogs.
- */
-
-interface PrintDialogProps {
+/** Preview and save a landscape calendar snapshot. */
+interface ScreenshotDialogProps {
   calendars: Calendar[]
   view: CalendarViewType
   anchorDate: DateTime
@@ -44,22 +36,24 @@ function useFitScale(): [React.RefObject<HTMLDivElement | null>, number] {
   return [ref, scale]
 }
 
-export const PrintDialog: React.FC<PrintDialogProps> = ({ calendars, view, anchorDate, onClose }) => {
+export const ScreenshotDialog: React.FC<ScreenshotDialogProps> = ({ calendars, view, anchorDate, onClose }) => {
   const { t, i18n } = useTranslation()
   const { settings } = useSettings()
   const { timeFormat, firstDayOfWeek } = useDisplayPreferences()
-  const [layout, setLayout] = useState<PrintLayout>(view === 'day' || view === 'week' ? 'week' : 'month')
+  const [layout, setLayout] = useState<SheetLayout>(view === 'day' || view === 'week' ? 'week' : 'month')
   const [anchor, setAnchor] = useState(anchorDate)
-  const [busy, setBusy] = useState<'pdf' | 'print' | null>(null)
+  const [busy, setBusy] = useState(false)
   const [previewRef, scale] = useFitScale()
+  const sheetRef = useRef<HTMLDivElement>(null)
 
-  const period = useMemo(() => printPeriod(layout, anchor, firstDayOfWeek), [layout, anchor, firstDayOfWeek])
-  const [read, setRead] = useState<{ startUtc: string; occurrences: ExpandedOccurrence[] } | null>(null)
+  const period = useMemo(() => sheetPeriod(layout, anchor, firstDayOfWeek), [layout, anchor, firstDayOfWeek])
+  const periodKey = period.startUtc + period.endUtc
+  const [read, setRead] = useState<{ key: string; occurrences: ExpandedOccurrence[] } | null>(null)
   useEffect(() => {
     let live = true
     readVisibleOccurrences(calendars, period.startUtc, period.endUtc).then(
       (occurrences) => {
-        if (live) setRead({ startUtc: period.startUtc, occurrences })
+        if (live) setRead({ key: periodKey, occurrences })
       },
       (err: unknown) => {
         if (live) showFriendlyError(err)
@@ -68,9 +62,9 @@ export const PrintDialog: React.FC<PrintDialogProps> = ({ calendars, view, ancho
     return () => {
       live = false
     }
-  }, [calendars, period.startUtc, period.endUtc])
+  }, [calendars, period.startUtc, period.endUtc, periodKey])
   // Until the period's own events are in, nothing is drawn rather than the last period's.
-  const ready = read?.startUtc === period.startUtc
+  const ready = read?.key === periodKey
   const occurrences = ready ? read.occurrences : []
 
   const title =
@@ -79,7 +73,7 @@ export const PrintDialog: React.FC<PrintDialogProps> = ({ calendars, view, ancho
       : getVisibleRange(period.anchor, 'month', i18n.language, firstDayOfWeek).label
 
   const sheet = (
-    <PrintSheet
+    <CalendarSheet
       period={period}
       occurrences={occurrences}
       timeFormat={timeFormat}
@@ -88,52 +82,42 @@ export const PrintDialog: React.FC<PrintDialogProps> = ({ calendars, view, ancho
     />
   )
 
-  const savePdf = async (): Promise<void> => {
-    const api = window.xrncal?.print
-    if (!api) return
-    setBusy('pdf')
+  const saveScreenshot = async (): Promise<void> => {
+    const api = window.xrncal?.screenshot
+    if (!api || !ready || !sheetRef.current || busy) return
+    setBusy(true)
     try {
-      const result = await api.savePdf(printFileName(period))
+      await document.fonts.ready
+      await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+      const bounds = sheetRef.current?.getBoundingClientRect()
+      if (!bounds) return
+      const { x, y, width, height } = bounds
+      const result = await api.save(sheetFileName(period), { x, y, width, height })
       if (result.saved) {
-        toast.success(t('print.saved'), {
+        toast.success(t('screenshot.saved'), {
           description: result.fileName,
-          action: { label: t('print.showInFolder'), onClick: () => void api.showSaved() }
+          action: { label: t('screenshot.showInFolder'), onClick: () => void api.showSaved() }
         })
         onClose()
       }
     } catch (err) {
-      showFriendlyError(err, t('print.saveFailed'))
+      showFriendlyError(err, t('screenshot.saveFailed'))
     } finally {
-      setBusy(null)
-    }
-  }
-
-  const print = async (): Promise<void> => {
-    const api = window.xrncal?.print
-    if (!api) return
-    setBusy('print')
-    try {
-      const result = await api.print()
-      if (result.printed) onClose()
-      else if (result.error) toast.error(t('print.printFailed'), { description: result.error })
-    } catch (err) {
-      showFriendlyError(err, t('print.printFailed'))
-    } finally {
-      setBusy(null)
+      setBusy(false)
     }
   }
 
   return (
-    <div className="gc-overlay select-none" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="gc-dialog w-full max-w-4xl" role="dialog" aria-modal="true" aria-labelledby="gc-print-title">
+    <div className="gc-overlay select-none" onMouseDown={(e) => !busy && e.target === e.currentTarget && onClose()}>
+      <div className="gc-dialog w-full max-w-4xl" role="dialog" aria-modal="true" aria-labelledby="gc-screenshot-title">
         <div className="flex items-center justify-between border-b border-hairline bg-app px-6 py-4">
           <div className="flex items-center gap-2">
-            <Printer className="h-5 w-5 text-accent" />
-            <h3 id="gc-print-title" className="text-sm font-semibold text-primary">
-              {t('print.title')}
+            <Camera className="h-5 w-5 text-accent" />
+            <h3 id="gc-screenshot-title" className="text-sm font-semibold text-primary">
+              {t('screenshot.title')}
             </h3>
           </div>
-          <button type="button" onClick={onClose} className="gc-icon-btn" aria-label={t('common.close')}>
+          <button type="button" onClick={onClose} disabled={busy} className="gc-icon-btn" aria-label={t('common.close')}>
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -144,6 +128,7 @@ export const PrintDialog: React.FC<PrintDialogProps> = ({ calendars, view, ancho
               <button
                 key={option}
                 type="button"
+                disabled={busy}
                 aria-pressed={layout === option}
                 // Focus starts on the page chosen, so the keyboard is in the dialog from the start.
                 autoFocus={layout === option}
@@ -161,6 +146,7 @@ export const PrintDialog: React.FC<PrintDialogProps> = ({ calendars, view, ancho
               type="button"
               className="gc-icon-btn gc-focus-ring p-1.5"
               aria-label={t('nav.prev')}
+              disabled={busy}
               onClick={() => setAnchor((a) => stepAnchor(a, layout, -1))}
             >
               <ChevronLeft className="h-4 w-4" />
@@ -169,6 +155,7 @@ export const PrintDialog: React.FC<PrintDialogProps> = ({ calendars, view, ancho
               type="button"
               className="gc-icon-btn gc-focus-ring p-1.5"
               aria-label={t('nav.next')}
+              disabled={busy}
               onClick={() => setAnchor((a) => stepAnchor(a, layout, 1))}
             >
               <ChevronRight className="h-4 w-4" />
@@ -182,13 +169,14 @@ export const PrintDialog: React.FC<PrintDialogProps> = ({ calendars, view, ancho
         <div className="min-h-0 overflow-y-auto px-6 py-4">
           <div
             ref={previewRef}
-            className="relative mx-auto w-full overflow-hidden rounded-[3px] border border-hairline bg-white"
+            className="relative mx-auto w-full overflow-hidden bg-white ring-1 ring-hairline"
             // As wide as the dialog, or as wide as fits the window's height with the dialog's bars around it.
-            style={{ aspectRatio: '297 / 209', maxWidth: 'calc((90vh - 230px) * 297 / 209)' }}
+            style={{ aspectRatio: '297 / 209', maxWidth: 'calc(max(100px, 90vh - 230px) * 297 / 209)' }}
             role="img"
-            aria-label={t('print.preview')}
+            aria-label={t('screenshot.preview')}
           >
             <div
+              ref={sheetRef}
               className="pointer-events-none absolute left-0 top-0 origin-top-left"
               style={{ transform: `scale(${scale})` }}
               aria-hidden
@@ -201,33 +189,17 @@ export const PrintDialog: React.FC<PrintDialogProps> = ({ calendars, view, ancho
         <div className="flex flex-wrap items-center justify-end gap-2 border-t border-hairline bg-app px-6 py-3">
           <button
             type="button"
-            className="gc-btn gc-focus-ring"
-            disabled={!ready || busy !== null}
-            onClick={() => void print()}
-          >
-            <Printer className="h-3.5 w-3.5" />
-            {t('print.print')}
-          </button>
-          <button
-            type="button"
             className="gc-btn-primary gc-focus-ring"
-            disabled={!ready || busy !== null}
-            onClick={() => void savePdf()}
+            disabled={!ready || busy}
+            onClick={() => void saveScreenshot()}
           >
             <FileDown className="h-3.5 w-3.5" />
-            {busy === 'pdf' ? t('print.saving') : t('print.savePdf')}
+            {busy ? t('screenshot.saving') : t('screenshot.save')}
           </button>
         </div>
       </div>
-
-      {createPortal(
-        <div className="gc-print-host" aria-hidden>
-          {sheet}
-        </div>,
-        document.body
-      )}
     </div>
   )
 }
 
-export default PrintDialog
+export default ScreenshotDialog

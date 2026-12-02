@@ -44,10 +44,7 @@ publish:
   repo: xrncal-desktop
   releaseType: draft
 
-# "Open with xrncal" for calendar files. The installer registers it on
-# Windows; on Linux the AppImage's desktop entry carries the MIME type, and so
-# does the launcher scripts/install-linux-app.sh writes. A file opened this way
-# arrives in argv (src/main/opened-ics-files.ts).
+# The Windows installer registers calendar files, passed to the app in argv.
 fileAssociations:
   - ext: ics
     name: iCalendar file
@@ -70,19 +67,3 @@ nsis:
   createDesktopShortcut: always
   createStartMenuShortcut: true
   shortcutName: iMoke Calendar
-
-linux:
-  target:
-    - target: AppImage
-      arch:
-        - x64
-  category: Office;Calendar;
-  # Electron 38+ runs as a native Wayland client in a Wayland session, where a
-  # window cannot place itself or stay on top - the tray's mini window does
-  # both. XWayland keeps them working; this has to be a command-line switch, as
-  # app.commandLine.appendSwitch() runs too late to choose the platform.
-  executableArgs:
-    - --ozone-platform=x11
-  synopsis: Modern desktop calendar with multi-provider sync
-  description: iMoke Calendar desktop client for Windows and Linux
-  icon: resources/icon.png

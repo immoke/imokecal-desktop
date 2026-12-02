@@ -7,14 +7,13 @@
 iMoke Calendar 由 immoke 维护，基于 Xernnn 的 xrncal，采用 MIT 许可证。[原项目](https://github.com/Xernnn/xrncal-desktop) · [许可证](LICENSE)
 
 <p align="center">
-  <strong>面向 Windows 和 Linux 的本地优先桌面日历与群晖任务管理工具。</strong><br>
-  在同一窗口使用 Google 日历、Microsoft 365 和 CalDAV，支持中越农历和按农历年份重复的纪念日。
+  <strong>面向 Windows 的本地优先桌面日历与群晖任务管理工具。</strong><br>
+  在同一窗口使用 Google 日历、Microsoft 365 和 CalDAV，支持中国农历和按农历年份重复的纪念日。
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/version-1.2.0.5-5865F2?style=flat-square" alt="版本 1.2.0.5">
   <img src="https://img.shields.io/badge/Windows-10%2F11-1A73E8?style=flat-square" alt="Windows">
-  <img src="https://img.shields.io/badge/Linux-AppImage-34C77B?style=flat-square" alt="Linux">
   <img src="https://img.shields.io/badge/Electron-44-47848F?style=flat-square" alt="Electron">
   <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square" alt="React">
   <img src="https://img.shields.io/badge/TypeScript-6-3178C6?style=flat-square" alt="TypeScript">
@@ -58,7 +57,7 @@ Google 日历、Microsoft 365、Outlook.com 和 CalDAV 可以并行同步。CalD
 
 ### 加密保存账户信息
 
-OAuth 令牌与 CalDAV 密码通过 Electron `safeStorage` 加密保存。Linux 需要可用的系统密钥环才能持久保存凭据。同步直接连接所配置的服务，使用者可自行管理本地数据，无需注册 xrncal 账户。应用不收集遥测。
+OAuth 令牌与 CalDAV 密码通过 Electron `safeStorage` 加密保存。同步直接连接所配置的服务，使用者可自行管理本地数据，无需注册 xrncal 账户。应用不收集遥测。
 
 ### 自建日历视图
 
@@ -75,7 +74,7 @@ OAuth 令牌与 CalDAV 密码通过 Electron `safeStorage` 加密保存。Linux 
 
 ### 界面设计
 
-交互参考 One Calendar（Code Spark）。点击空白时间段可打开完整的日程编辑器。侧栏按账户列出日历，添加账户时按账户类型引导配置。应用也提供农历纪念日、Linux 版、英语自然语言日期输入、冲突处理及数据库备份。以上功能均免费提供。 [用户需求文档](docs/urd.md)
+交互参考 One Calendar（Code Spark）。点击空白时间段可打开完整的日程编辑器。侧栏按账户列出日历，添加账户时按账户类型引导配置。应用也提供农历纪念日、日历截图、冲突处理及数据库备份。以上功能均免费提供。 [用户需求文档](docs/urd.md)
 
 ---
 
@@ -113,10 +112,6 @@ OAuth 令牌与 CalDAV 密码通过 Electron `safeStorage` 加密保存。Linux 
 <img src="docs/assets/screenshots/add-account.png" alt="列出各账户类型和订阅选项的添加账户窗口">
 <p align="center"><sub>添加账户可选择 Google、Microsoft、iCloud、CalDAV、订阅链接、节假日或本机日历。</sub></p>
 </td>
-<td width="50%" valign="top" align="center">
-<img src="docs/assets/screenshots/mini.png" alt="显示今天和明天日程的迷你窗口" width="300">
-<p align="center"><sub>可从系统托盘打开迷你窗口，并将其置顶。</sub></p>
-</td>
 </tr>
 </table>
 
@@ -126,11 +121,10 @@ OAuth 令牌与 CalDAV 密码通过 Electron `safeStorage` 加密保存。Linux 
 
 ## 安装
 
-1.2.0.5 提供 Windows x64 安装版、Windows x64 绿色版和 Linux x64 AppImage。 [下载与发行说明](https://github.com/immoke/xrncal-desktop/releases/tag/v1.2.0.5)
+当前发行流程提供 Windows x64 安装版和绿色版。 [下载与发行说明](https://github.com/immoke/xrncal-desktop/releases)
 
 - **Windows 10/11 安装版**。运行 `xrncal-Setup-<version>.exe`。未签名的安装包可能触发 SmartScreen 提示，可在确认文件来源后选择「更多信息」和「仍要运行」。
-- **Windows 绿色版**。将 `xrncal-<version>-windows-x64-portable.zip` 完整解压到可写目录，运行 `xrncal.exe`。将 `portable.flag` 和其他文件保留在原目录。首次启动会在同目录创建 `xrncal.sqlite`。
-- **Linux**。下载 `xrncal-<version>.AppImage`，通过 `chmod +x` 或文件属性赋予执行权限后打开。
+- **Windows 绿色版**。将 `xrncal-<version>-windows-x64-portable.zip` 完整解压到可写目录，运行 `iMoke Calendar.exe`。将 `portable.flag` 和其他文件保留在原目录。首次启动会在同目录创建 `xrncal.sqlite`。
 
 首次启动可选择语言、农历、节假日、开机启动及需要接入的日历。在「设置 → 常规 → 检查更新」管理 [GitHub Releases](https://github.com/immoke/xrncal-desktop/releases) 更新检查。绿色版发现更新后会提示下载。绿色版升级时先退出程序，再完整解压新包并保留原目录中的 `xrncal.sqlite`。
 
@@ -144,21 +138,9 @@ cd xrncal-desktop
 npm install
 ```
 
-在 Linux 上运行以下命令可构建和安装 AppImage，并添加系统菜单入口。
+构建 Windows x64 安装包。
 
 ```bash
-npm run app:install
-```
-
-安装脚本将 AppImage 放在 `~/Applications/xrncal.AppImage`，将启动器写入 `~/.local/share/applications/xrncal.desktop`。重复运行可更新。已打开的窗口会继续使用启动时的版本，退出重开后加载新版本。启动器从 `~/.cache/xrncal` 中的解包副本运行，在 Wayland 桌面通过 X11 保留迷你窗口的定位和置顶功能。
-
-也可自行构建 AppImage 或 Windows x64 安装包。
-
-```bash
-npm run pack:linux
-chmod +x dist/xrncal-*.AppImage
-./dist/xrncal-*.AppImage
-
 npm run pack:win
 ```
 
@@ -169,6 +151,8 @@ Windows 安装包位于 `dist/`。如需直接运行源码并启用渲染器热�
 CalDAV 和 iCloud 需要服务器地址和登录凭据。iCloud 使用 App 专用密码。纯 HTTP 仅适用于本机、专用网络、Tailnet 或本地域名，公网连接使用 HTTPS。
 
 Google 和 Microsoft 通过浏览器进行 OAuth 登录。预置 OAuth 客户端的发行包可直接登录。从源码构建时，也可通过「添加账户 → Google 或 Microsoft」配置自己的 OAuth 客户端。凭据由系统密钥环加密保存。
+
+Microsoft 365 账户也可通过「添加账户 → Microsoft 365 / Outlook → 读取本机日历」复用已登录并打开的经典版 Outlook。日历以只读方式添加，刷新时从 Outlook 读取最新内容。需要双向同步时，可用同一页面的 Microsoft Graph 连接。
 
 开发环境可将 `.env.example` 复制为 `.env` 并设置以下参数。自行打包时，也可将同样的配置写到数据目录下的 `xrncal.env`。 [环境变量模板](.env.example) · [部署指南](docs/deployment-guide.md)
 
@@ -187,7 +171,6 @@ MICROSOFT_CLIENT_SECRET=
 
 | 环境 | 数据库路径 |
 | --- | --- |
-| Linux | `~/.config/xrncal/xrncal.sqlite` |
 | Windows 安装版 | `%APPDATA%\xrncal\xrncal.sqlite` |
 | Windows 绿色版 | `xrncal.exe` 同目录下的 `xrncal.sqlite` |
 
@@ -208,7 +191,7 @@ MICROSOFT_CLIENT_SECRET=
 - 可配置时间对齐步长、编辑器时间列表的步长和默认日程时长。拖选新建时使用选中范围的时长。
 - 编辑器支持标题表情，可从英语标题读取日期、时间和重复规则。保留原文时可取消解析。
 - 可修改本次、本次及以后或整个重复系列，也可移动部分重复日程。支持撤销移动、缩放、复制和删除。
-- 可在单张 A4 页面打印周历或月历、导出 PDF，并显示农历日期。
+- 通过设置菜单或 `Ctrl+P` 将当前周历或月历保存为 PNG。截图采用横向排版，包含设置中已开启的农历日期。
 
 ### 同步
 
@@ -318,7 +301,7 @@ npm run build
 Xernnn 创建了原项目并采用 MIT 许可证。本分支由 immoke 维护。发行包的 `resources` 目录保留原始版权声明、完整的 MIT 许可证和第三方许可声明。应用使用小米的 MiSans Latin 字体。 [MIT 许可证](LICENSE) · [第三方许可声明](THIRD-PARTY-NOTICES.md)
 
 <p align="center">
-  <sub>Electron · React · TypeScript · Tailwind · SQLite · Windows &amp; Linux</sub>
+  <sub>Electron · React · TypeScript · Tailwind · SQLite · Windows</sub>
 </p>
 
 [版本变化（CHANGELOG.immoke.md）](CHANGELOG.immoke.md)

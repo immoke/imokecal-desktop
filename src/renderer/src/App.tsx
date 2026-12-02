@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DateTime } from 'luxon'
-import { CheckCircle2, Circle, Copy, Pencil, Plus, RefreshCw, Server, Trash2 } from 'lucide-react'
+import { CheckCircle2, Circle, Copy, Pencil, Trash2 } from 'lucide-react'
 import type { ExpandedOccurrence } from '@shared/event-model'
 import type { CalDavTask } from '@shared/task-model'
 import type { KeyCommand } from '@shared/keyboard-commands'
@@ -27,11 +27,6 @@ import { useAutoHideHeader } from './hooks/use-auto-hide-header'
 import { useIcsIntake } from './hooks/use-ics-intake'
 import { useCalendarContextMenu } from './hooks/use-calendar-context-menu'
 import { useKeyCommands } from './hooks/use-key-commands'
-import MonthView from './views/MonthView'
-import WeekView from './views/WeekView'
-import DayView from './views/DayView'
-import YearView from './views/YearView'
-import ListView from './views/ListView'
 import { useTaskWorkspace } from './hooks/use-task-workspace'
 import EventEditorDialog, {
   keepDraftPreview,
@@ -45,13 +40,13 @@ import type { AccountsView } from './components/accounts/accounts-nav'
 import SearchPaletteModal from './components/SearchPaletteModal'
 import SettingsPanel, { type SettingsSection } from './components/SettingsPanel'
 import KeyboardShortcutsModal from './components/KeyboardShortcutsModal'
-import PrintDialog from './print/PrintDialog'
+import ScreenshotDialog from './screenshot/ScreenshotDialog'
 import SyncConflictsModal from './components/SyncConflictsModal'
 import ReminderStack from './components/ReminderStack'
 import AppHeader from './components/shell/AppHeader'
 import AppSidebar from './components/shell/AppSidebar'
-import { SidebarTaskLists } from './components/shell/SidebarTaskLists'
-import { SidebarTaskAgenda } from './components/shell/SidebarTaskAgenda'
+import { SidebarTasks } from './components/shell/SidebarTasks'
+import { CalendarViews } from './views/CalendarViews'
 import TaskServersDialog from './components/TaskServersDialog'
 import { TaskEditorDialog } from './components/TaskEditorDialog'
 import ConnectionReuseBar from './components/ConnectionReuseBar'
@@ -112,7 +107,7 @@ const CalendarApp: React.FC = () => {
   const [accountsDialog, setAccountsDialog] = useState<AccountsView[] | null>(null)
   const [isSearchPaletteOpen, setIsSearchPaletteOpen] = useState(false)
   const [isShortcutsModalOpen, setIsShortcutsModalOpen] = useState(false)
-  const [isPrintOpen, setIsPrintOpen] = useState(false)
+  const [isScreenshotOpen, setIsScreenshotOpen] = useState(false)
   const [isConflictsModalOpen, setIsConflictsModalOpen] = useState(false)
   const [syncing, setSyncing] = useState(false)
   const manualSyncRunning = useRef(false)
@@ -430,7 +425,7 @@ const CalendarApp: React.FC = () => {
     isSettingsOpen ||
     Boolean(accountsDialog) ||
     isShortcutsModalOpen ||
-    isPrintOpen ||
+    isScreenshotOpen ||
     isConflictsModalOpen ||
     isSearchPaletteOpen ||
     Boolean(commands.pendingScope) ||
@@ -462,7 +457,7 @@ const CalendarApp: React.FC = () => {
       case 'escape':
         if (commands.pendingScope) commands.cancelScope()
         else if (isShortcutsModalOpen) setIsShortcutsModalOpen(false)
-        else if (isPrintOpen) setIsPrintOpen(false)
+        else if (isScreenshotOpen) setIsScreenshotOpen(false)
         else if (isConflictsModalOpen) setIsConflictsModalOpen(false)
         else if (isSettingsOpen) setIsSettingsOpen(false)
         else setSelection(null)
@@ -470,8 +465,8 @@ const CalendarApp: React.FC = () => {
       case 'undo':
         undo.undoLast()
         break
-      case 'print':
-        setIsPrintOpen(true)
+      case 'screenshot':
+        setIsScreenshotOpen(true)
         break
       case 'nudge': {
         // The same commit path as a drag or an edge-resize, so read-only
@@ -653,154 +648,73 @@ const CalendarApp: React.FC = () => {
             }
             onAddCalendar={() => setAccountsDialog([{ name: 'newCalendar' }])}
             afterCalendars={
-              <section aria-label={t('tasks.title')} className="shrink-0 border-t border-hairline pt-2">
-                <div className="flex items-center gap-1 px-1.5">
-                  <h2 className="mr-auto text-[11px] font-medium text-muted">{t('tasks.title')}</h2>
-                  {!!taskServers.length && <>
-                    <button type="button" className="gc-icon-btn" aria-label={t('tasks.refreshOnCalendar')}
-                      title={t('tasks.refreshOnCalendar')} disabled={taskWorkspace.busy}
-                      onClick={() => { setTaskError(''); void taskWorkspace.sync() }}>
-                      <RefreshCw className="h-3.5 w-3.5" />
-                    </button>
-                    <button type="button" className="gc-icon-btn" aria-label={t('tasks.createTask')}
-                      title={t('tasks.createTask')} disabled={!calendarTaskServer || taskWorkspace.busy} onClick={() => newCalendarTask()}>
-                      <Plus className="h-4 w-4" />
-                    </button>
-                  </>}
-                  <button type="button" className="gc-icon-btn" aria-label={t('tasks.servers')} title={t('tasks.servers')}
-                    onClick={() => setShowTaskServers(true)}>
-                    <Server className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-                {ready && !welcomeOpen && taskWorkspace.serversReady &&
-                  <ConnectionReuseBar target="tasks" compact refreshKey={connectionRefreshKey} onReuse={taskWorkspace.reuseServer} />}
-                {taskServers.length > 0 ? (
-                  <>
-                    <SidebarTaskAgenda sources={taskSources} busy={taskWorkspace.busy} loading={taskWorkspace.loading}
-                      tab={taskTab} onTabChange={setTaskTab}
-                      categories={<SidebarTaskLists workspace={taskWorkspace} onSelectCategory={() => setTaskTab('pending')} />}
-                      error={taskError || taskWorkspace.error} onToggle={(task, serverId) => void toggleTask(task, serverId)}
-                      entries={taskMenuEntries} />
-                  </>
-                ) : taskWorkspace.serversReady && (
-                  <button type="button" className="gc-btn mt-1" onClick={() => setShowTaskServers(true)}>
-                    {t('tasks.addAccount')}
-                  </button>
-                )}
-              </section>
+              <SidebarTasks
+                workspace={taskWorkspace}
+                sources={taskSources}
+                canCreate={Boolean(calendarTaskServer)}
+                allowReuse={ready && !welcomeOpen}
+                connectionRefreshKey={connectionRefreshKey}
+                tab={taskTab}
+                onTabChange={setTaskTab}
+                error={taskError}
+                entries={taskMenuEntries}
+                onToggle={(task, serverId) => void toggleTask(task, serverId)}
+                onSync={() => { setTaskError(''); void taskWorkspace.sync() }}
+                onCreate={() => newCalendarTask()}
+                onOpenServers={() => setShowTaskServers(true)}
+              />
             }
           />
         )}
 
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        {ready && !welcomeOpen && (
-          <ConnectionReuseBar target="calendar"
-            refreshKey={connectionRefreshKey} onReuse={async (sourceId) => {
-              const api = window.xrncal?.connections
-              if (!api) throw new Error('Calendar connection is unavailable')
-              await api.reuse('calendar', sourceId)
-              await reload()
-            }} />
-        )}
-        <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-surface">
-
-          {currentView === 'month' && (
-            <MonthView
-              anchorDate={anchorDate}
-              occurrences={calendarItems}
-              showLunar={settings.showLunar}
-              showWeekNumbers={settings.showWeekNumbers}
-              onSelectDate={(date) => openEditorForDate(date, lastX())}
-              onSelectOccurrence={handleSelectOccurrence}
-              onStepMonths={stepMonths}
-              draggedOccurrenceId={draggedOccurrence?.id}
-              selectedOccurrenceId={selection?.occurrenceId}
-              dropTarget={dropTarget}
-              onDragStart={handleDragStart}
-              onDragEnd={handleDragEnd}
-              onDragOverTarget={handleDragOverTarget}
-              onDropOnDate={handleDropOnDate}
-            />
+          {ready && !welcomeOpen && (
+            <ConnectionReuseBar target="calendar"
+              refreshKey={connectionRefreshKey} onReuse={async (sourceId) => {
+                const api = window.xrncal?.connections
+                if (!api) throw new Error('Calendar connection is unavailable')
+                await api.reuse('calendar', sourceId)
+                await reload()
+              }} />
           )}
-
-          {currentView === 'week' && (
-            <WeekView
-              anchorDate={anchorDate}
-              occurrences={calendarItems}
-              showLunar={settings.showLunar}
-              showWeekNumbers={settings.showWeekNumbers}
-              previewSlot={draftPreview}
-              onSelectSlot={(start, end, meta) => openEditorForSlot(start, end, meta?.allDay, meta?.clientX)}
-              onSelectOccurrence={handleSelectOccurrence}
-              onDeleteOccurrence={handleQuickDeleteOccurrence}
-              onGoToday={handleToday}
-              onPrevWeek={handlePrev}
-              onNextWeek={handleNext}
-              draggedOccurrenceId={draggedOccurrence?.id}
-              selectedOccurrenceId={selection?.occurrenceId}
-              dropTarget={dropTarget}
-              onDragStart={handleDragStart}
-              onDragEnd={handleDragEnd}
-              onDragOverTarget={handleDragOverTarget}
-              onDropOnDate={handleDropOnDate}
-              onDropOnAllDayLane={handleWeekAllDayDrop}
-              onResizeCommit={handleResizeCommit}
-              onResizeBusyEnd={markPointerBusyEnd}
-            />
-          )}
-
-          {currentView === 'day' && (
-            <DayView
-              anchorDate={anchorDate}
-              occurrences={calendarItems}
-              showLunar={settings.showLunar}
-              previewSlot={draftPreview}
-              onSelectSlot={(start, end, meta) => openEditorForSlot(start, end, meta?.allDay, meta?.clientX)}
-              onSelectOccurrence={handleSelectOccurrence}
-              onPrevDay={handlePrev}
-              onNextDay={handleNext}
-              draggedOccurrenceId={draggedOccurrence?.id}
-              selectedOccurrenceId={selection?.occurrenceId}
-              dropTarget={dropTarget}
-              onDragStart={handleDragStart}
-              onDragEnd={handleDragEnd}
-              onDragOverTarget={handleDragOverTarget}
-              onDropOnDate={handleDropOnDate}
-              onResizeCommit={handleResizeCommit}
-              onResizeBusyEnd={markPointerBusyEnd}
-            />
-          )}
-
-          {currentView === 'year' && (
-            <YearView
-              anchorDate={anchorDate}
-              occurrences={calendarItems}
-              showLunar={settings.showLunar}
-              onPrevYear={handlePrev}
-              onNextYear={handleNext}
-              onSelectMonth={(year, month) => {
-                setAnchorDate((d) => d.set({ year, month, day: 1 }))
-                setCurrentView('month')
-              }}
-              onSelectDate={(date) => {
-                setAnchorDate(date)
-                setCurrentView('day')
-              }}
-            />
-          )}
-
-          {currentView === 'list' && (
-            <ListView
-              anchorDate={anchorDate}
-              occurrences={calendarItems}
-              showLunar={settings.showLunar}
-              selectedOccurrenceId={selection?.occurrenceId}
-              onSelectOccurrence={handleSelectOccurrence}
-              onAddEvent={() => openEditorForDate(anchorDate)}
-              onNearEdge={extendList}
-            />
-          )}
-        </main>
+          <CalendarViews
+            view={currentView}
+            anchorDate={anchorDate}
+            occurrences={calendarItems}
+            showLunar={settings.showLunar}
+            showWeekNumbers={settings.showWeekNumbers}
+            selectedOccurrenceId={selection?.occurrenceId}
+            previewSlot={draftPreview}
+            onSelectOccurrence={handleSelectOccurrence}
+            onSelectDate={(date) => openEditorForDate(date, lastX())}
+            onSelectSlot={(start, end, meta) => openEditorForSlot(start, end, meta?.allDay, meta?.clientX)}
+            onAddEvent={() => openEditorForDate(anchorDate)}
+            onDeleteOccurrence={handleQuickDeleteOccurrence}
+            onGoToday={handleToday}
+            onPrev={handlePrev}
+            onNext={handleNext}
+            onStepMonths={stepMonths}
+            onSelectYearMonth={(year, month) => {
+              setAnchorDate((d) => d.set({ year, month, day: 1 }))
+              setCurrentView('month')
+            }}
+            onSelectYearDate={(date) => {
+              setAnchorDate(date)
+              setCurrentView('day')
+            }}
+            onListEdge={extendList}
+            drag={{
+              draggedOccurrenceId: draggedOccurrence?.id,
+              dropTarget,
+              onDragStart: handleDragStart,
+              onDragEnd: handleDragEnd,
+              onDragOverTarget: handleDragOverTarget,
+              onDropOnDate: handleDropOnDate
+            }}
+            onDropOnAllDayLane={handleWeekAllDayDrop}
+            onResizeCommit={handleResizeCommit}
+            onResizeBusyEnd={markPointerBusyEnd}
+          />
         </div>
       </div>
 
@@ -856,12 +770,12 @@ const CalendarApp: React.FC = () => {
         onClose={() => setIsShortcutsModalOpen(false)}
       />
 
-      {isPrintOpen && (
-        <PrintDialog
+      {isScreenshotOpen && (
+        <ScreenshotDialog
           calendars={calendars}
           view={currentView}
           anchorDate={anchorDate}
-          onClose={() => setIsPrintOpen(false)}
+          onClose={() => setIsScreenshotOpen(false)}
         />
       )}
 
@@ -937,9 +851,9 @@ const CalendarApp: React.FC = () => {
           icsInputRef.current?.click()
         }}
         onRestoreBackup={() => void restoreFromBackup()}
-        onPrint={() => {
+        onScreenshot={() => {
           setIsSettingsOpen(false)
-          setIsPrintOpen(true)
+          setIsScreenshotOpen(true)
         }}
         conflictCount={conflicts.length}
         onOpenConflicts={() => setIsConflictsModalOpen(true)}

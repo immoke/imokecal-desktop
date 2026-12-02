@@ -24,16 +24,13 @@ function checksEnabled(): boolean {
 /**
  * Keep an installed build up to date from the project's GitHub releases.
  *
- * Only a packaged build can update itself, and on Linux only an AppImage - a
- * build run from source, or unpacked some other way, has nothing to replace.
- * An installer or AppImage downloads in the background and installs on exit.
+ * An installed Windows build downloads in the background and installs on exit.
  * A portable ZIP instead offers to open the project's downloads. Asking GitHub is the one request the app
  * makes that is not to a calendar provider, so it follows the
  * `checkForUpdates` setting, read again before every check.
  */
 export function startAutoUpdates(): void {
-  if (started || !app.isPackaged) return
-  if (process.platform === 'linux' && !process.env.APPIMAGE) return
+  if (started || !app.isPackaged || process.platform !== 'win32') return
   started = true
 
   const portable = Boolean(getPortableFolder())

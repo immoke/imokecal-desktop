@@ -7,11 +7,10 @@ import { loadCredentialsFile } from './load-credentials'
 import { adoptLegacyUserDataForApp, adoptPreviousPortableUserData } from './adopt-legacy-userdata'
 import { closeDatabase, getDatabase } from './db/database'
 import { SettingsRepo, setSystemDefaults } from './db/repos/settings-repo'
-import { hasTray, refreshTrayHost, setupTray } from './tray'
+import { hasTray, setupTray } from './tray'
 import { initLog, log } from './log'
 import { startAutoBackups } from './auto-backup'
 import { describeError } from './sync/http'
-import { registerMiniIpcHandlers } from './mini-window'
 import { registerReminderIpcHandlers } from './ipc/reminders-ipc'
 import { getSyncWorker } from './ipc/auth-sync-ipc'
 import { denyUnusedPermissions, devServerUrl, guardIpcSenders, lockDownContents } from './web-contents-guard'
@@ -147,8 +146,6 @@ if (!gotTheLock) {
 
     // Adaptive sync polling on focus/blur; also sync right away when the user comes back
     mainWindow.on('focus', () => {
-      // GNOME's tray extension may have been turned on or off since.
-      void refreshTrayHost()
       const worker = getSyncWorker()
       worker?.setFocusState(true)
       worker?.triggerSync().catch(() => {})
@@ -176,7 +173,7 @@ if (!gotTheLock) {
   /**
    * Bring the main window to the front, building a new one if it was closed.
    * Everything that means "open xrncal" goes through here: launching it again,
-   * the tray's Open item and the mini window's button. Each used to poke the
+   * the tray's Open item. Each used to poke the
    * first window it was given; once that window had been closed while the tray
    * kept the app alive, launching threw "Object has been destroyed" in a modal
    * error box and the tray item silently did nothing - the app was stuck until
@@ -254,7 +251,6 @@ if (!gotTheLock) {
     guardIpcSenders()
     denyUnusedPermissions()
     registerIpcHandlers()
-    registerMiniIpcHandlers(showMainWindow)
     registerReminderIpcHandlers(showMainWindow)
     try {
       setupTray(showMainWindow)
@@ -262,10 +258,7 @@ if (!gotTheLock) {
       // No system tray on this desktop - the app runs without one.
     }
 
-    // Started by the login entry: stay in the tray, where reminders still
-    // ring, unless there is no tray to come back from - or one GNOME does not
-    // show (asked first; elsewhere this answers at once).
-    await refreshTrayHost()
+    // Start in the tray when requested and a tray icon is available.
     if (!(process.argv.includes(START_HIDDEN_ARG) && hasTray())) createWindow()
     queueOpenedFiles(icsPathsIn(process.argv.slice(1)))
 
@@ -292,8 +285,7 @@ if (!gotTheLock) {
   }
 
   // Closing windows never quits by itself: the main window's 'closed' handler
-  // decides (tray or quit), and a hidden mini window must not keep a quit from
-  // happening or cause one. Electron quits on its own unless this is handled.
+  // decides whether to keep running in the tray or quit.
   app.on('window-all-closed', () => {})
 
   app.on('will-quit', () => {

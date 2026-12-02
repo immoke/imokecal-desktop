@@ -11,8 +11,12 @@ let currentLocale: AppLocale = 'en'
 
 const STRINGS: Record<AppLocale, Record<string, string>> = {
   en: {
+    'outlook.openClassic': "Open classic Outlook and sign in to Microsoft 365 before reading the local calendar.",
+    'outlook.calendarUnavailable': "The selected Outlook calendar is unavailable in this profile.",
+    'outlook.exportFailed': "Could not read the calendar from classic Outlook.",
+    'outlook.timeout': "Reading the calendar from Outlook timed out.",
+    'outlook.tooLarge': "The Outlook calendar is too large to import.",
     'tray.openMain': 'Open iMoke Calendar',
-    'tray.miniWindow': 'Mini window (upcoming events)',
     'tray.quit': 'Quit',
     'tray.stillRunningTitle': 'iMoke Calendar is still running',
     'tray.stillRunningBody': 'Reminders will still ring. Open it again from its tray icon or your app menu; quit from the tray menu or with Ctrl+Q.',
@@ -48,8 +52,12 @@ const STRINGS: Record<AppLocale, Record<string, string>> = {
       'The database {path} was last used by a newer version of iMoke Calendar (data version {version}; this version reads up to {known}). This version will not open it, so that nothing in it is changed. Install the newer iMoke Calendar again to use it.'
   },
   'zh-CN': {
+    'outlook.openClassic': "请打开经典版 Outlook 并登录 Microsoft 365，然后读取本机日历。",
+    'outlook.calendarUnavailable': "当前 Outlook 配置中找不到所选日历。",
+    'outlook.exportFailed': "无法从经典版 Outlook 读取日历。",
+    'outlook.timeout': "读取 Outlook 日历超时。",
+    'outlook.tooLarge': "Outlook 日历太大，无法导入。",
     'tray.openMain': '打开 iMoke Calendar',
-    'tray.miniWindow': '迷你窗口（即将到来的日程）',
     'tray.quit': '退出',
     'tray.stillRunningTitle': 'iMoke Calendar 仍在运行',
     'tray.stillRunningBody': '提醒仍会响起。可从托盘图标或应用菜单重新打开，也可通过托盘菜单或 Ctrl+Q 退出。',
