@@ -99,8 +99,8 @@ The way xrncal looks and behaves follows One Calendar (Code Spark), which has no
 <table>
 <tr>
 <td width="50%" valign="top">
-<img src="docs/assets/screenshots/week-light.png" alt="Week view in the light theme with a second time zone beside the hours">
-<p align="center"><sub><strong>Week</strong> — light theme, a second time zone beside the hours, the current-time line</sub></p>
+<img src="docs/assets/screenshots/week-light.png" alt="Week view in the light theme">
+<p align="center"><sub><strong>Week</strong> — light theme, the current-time line</sub></p>
 </td>
 <td width="50%" valign="top">
 <img src="docs/assets/screenshots/year.png" alt="Year view with twelve months on one page">
@@ -137,12 +137,11 @@ The way xrncal looks and behaves follows One Calendar (Code Spark), which has no
 
 ## Install
 
-The current release workflow builds a Windows x64 installer and portable ZIP. [Downloads and release notes](https://github.com/immoke/xrncal-desktop/releases)
+The current release workflow builds a Windows x64 portable ZIP. [Downloads and release notes](https://github.com/immoke/xrncal-desktop/releases)
 
-- **Windows 10/11:** Run `xrncal-Setup-<version>.exe`. If SmartScreen prompts for an unsigned installer, verify the download source before choosing *More info → Run anyway*.
-- **Windows portable:** Extract the entire `xrncal-<version>-windows-x64-portable.zip` to a writable folder and run `iMoke Calendar.exe` directly. Keep `portable.flag` and the other files beside it. The first launch creates `xrncal.sqlite` in the same folder.
+- **Windows portable:** Extract the entire `iMoke-Calendar-<version>-windows-x64-portable.zip` to a writable folder and run `iMoke Calendar.exe` directly. Keep `portable.flag` and the other files beside it. The first launch creates `xrncal.sqlite` in the same folder.
 
-The first launch lets you choose a language, lunar dates, holidays, startup behaviour, and calendars. Manage update checks for installed copies in *Settings → General → Check for updates*. To upgrade the portable build, quit xrncal, extract the complete ZIP, and keep the existing `xrncal.sqlite`.
+The first launch lets you choose a language, lunar dates, holidays, startup behaviour, and calendars. Manage update checks in *Settings → General → Check for updates*. To upgrade the portable build, quit xrncal, extract the complete ZIP, and keep the existing `xrncal.sqlite`.
 
 ### Build it yourself
 
@@ -157,10 +156,10 @@ npm install
 #### Windows
 
 ```bash
-npm run pack:win       # -> dist/  (NSIS installer, x64)
+npm run pack:win       # -> dist/ (Windows x64 portable ZIP)
 ```
 
-Run the `.exe` in `dist/` to install. There is no macOS build.
+Extract the portable ZIP in `dist/` and run `iMoke Calendar.exe`.
 
 #### Run it straight from source
 
@@ -193,7 +192,6 @@ For Synology tasks, switch to **Tasks** and choose **Add task server**. Enter th
 
 | OS | Path |
 | --- | --- |
-| Windows | `%APPDATA%\xrncal\xrncal.sqlite` |
 
 xrncal also copies it once a week into a `backups` folder next to it, keeping the last four (**Settings → General → Back up automatically**). Back it up yourself at any time from **Settings → Back up database**, which writes a plain `.sqlite` file any SQLite tool can open, and bring one back with **Settings → Restore from backup**, which opens in the automatic backups (what is there now is saved there first). Backups are readable by your user only. A database that a newer xrncal has used is not opened by an older one, and a database that will not open is explained before the app quits.
 
@@ -365,7 +363,7 @@ npm run build          # production bundle -> out/
 
 Run a single test file: `npx vitest run tests/expand-occurrences.test.ts`, or one test with `-t "<name>"`. `test:caldav` starts its own Radicale on a spare port; point `XRNCAL_RADICALE` at the `radicale` executable if it is not on your `PATH` (a virtualenv's, say). CI runs lint + typecheck + test + build on every push and pull request, drives the built app with Playwright under `xvfb-run`, and syncs with a real Radicale server.
 
-For a release, set the internal `version` and public `shortVersion` in `package.json`. The `v<shortVersion>` tag triggers the workflow that builds the Windows installer and Windows portable ZIP. [Release workflow](.github/workflows/release.yml)
+For a release, set the internal `version` and public `shortVersion` in `package.json`. The `v<shortVersion>` tag triggers the workflow that builds the Windows x64 portable ZIP. [Release workflow](.github/workflows/release.yml)
 
 `site/` is the project's homepage and privacy policy, which Google's OAuth consent screen asks for. `.github/workflows/pages.yml` publishes it to [GitHub Pages](https://immoke.github.io/xrncal-desktop/) when it changes on `main`.
 
@@ -384,7 +382,7 @@ For a release, set the internal `version` and public `shortVersion` in `package.
 
 Xernnn created the original project and released it under the [MIT License](LICENSE). This fork is maintained by immoke.
 
-The installer and portable ZIP include the project's MIT license and
+The portable ZIP includes the project's MIT license and
 the [third-party notices](THIRD-PARTY-NOTICES.md) in the application's `resources`
 directory. The application uses MiSans Latin by Xiaomi.
 

@@ -125,7 +125,7 @@ accounts only the maintainer has; the rest is per release.
    `XRNCAL_MICROSOFT_CLIENT_ID`.
 3. **Windows signing** - [Code signing](#code-signing). Optional, but without it SmartScreen
    warns on every download.
-4. Bump `version` in `package.json`, commit, tag `v<version>` and push the tag.
+4. Update `version`, `shortVersion`, the package lock and release notes. Commit, tag `v<shortVersion>` and push the tag.
 5. Wait for the Release workflow, install the draft's artifacts on Windows, sign in to
    Google and Microsoft with them, then publish the draft. Publishing is what installed copies
    update from.
@@ -135,19 +135,20 @@ accounts only the maintainer has; the rest is per release.
 1. Checks the tag equals `v` + `package.json`'s `version` (electron-builder names the release
    after `package.json`, so a mismatch would publish under the wrong version).
 2. Lint, typecheck and tests.
-3. On `windows-latest`, build the NSIS installer and portable ZIP. The workflow uploads them and the Windows updater metadata to the release.
+3. On `windows-latest`, build the Windows x64 portable ZIP and upload it to the release.
 
 To ship:
 
 ```bash
-npm version 0.2.0 --no-git-tag-version   # or edit package.json by hand
-git commit -am "chore: release 0.2.0"
-git tag v0.2.0 && git push origin main v0.2.0
-# then review and publish the draft on GitHub
+# After updating version and shortVersion in package.json:
+npm install --package-lock-only
+git add package.json package-lock.json CHANGELOG.immoke.md docs/releases/
+git commit -m "Release 1.2.0.6"
+git tag v1.2.0.6
+git push origin main v1.2.0.6
 ```
 
-Installed builds check the published releases every six hours (`src/main/updater.ts`), download
-a newer one in the background and install it when the app quits. Only packaged builds update, and The **Check for updates** setting turns it off.
+The Windows portable build checks the latest GitHub release at startup and every six hours. The update notification opens the release page, where users can download and extract the ZIP. Control the check in General settings.
 
 ### OAuth for an official build
 
@@ -227,8 +228,7 @@ to sign in again after a change; the form says so when there are any.
 
 ### Code signing
 
-Unsigned, the Windows installer makes SmartScreen ask before the first run, and nothing ties an
-update to its publisher. The release workflow signs it as soon as one of these is set up in the
+The release workflow can sign the EXE inside the portable ZIP when signing is configured in the
 repository's **Settings → Secrets and variables → Actions** (until then it builds unsigned):
 
 - **Azure Trusted Signing** (Microsoft's signing service; the usual choice now that new
@@ -238,9 +238,6 @@ repository's **Settings → Secrets and variables → Actions** (until then it b
   Variables: `AZURE_PUBLISHER_NAME` (the certificate's subject CN), `AZURE_ENDPOINT` (e.g.
   `https://eus.codesigning.azure.net`), `AZURE_CODE_SIGNING_ACCOUNT`, `AZURE_CERTIFICATE_PROFILE`.
 - **A `.pfx` certificate**: `WIN_CSC_LINK` (the file, base64-encoded) and `WIN_CSC_KEY_PASSWORD`.
-
-Once releases are signed, electron-updater checks each Windows update against the publisher name
-before installing it.
 
 ---
 
@@ -258,12 +255,11 @@ npm run build
 
 ## Packaging
 
-### Windows (NSIS x64 Installer)
+### Windows x64 portable ZIP
 
 ```bash
 npm run pack:win
-# Runs: electron-vite build && electron-builder --win --x64
-# Output: dist/*.exe (NSIS installer)
+# Output: dist/iMoke-Calendar-<version>-windows-x64-portable.zip
 ```
 
 Requirements:
@@ -274,12 +270,10 @@ Requirements:
 
 See [`electron-builder.yml`](../electron-builder.yml) at the project root. Key settings:
 
-- `appId`: `app.xrncal.desktop`
-- `productName`: `xrncal`
-- `nsis.oneClick`: false (installer shows options)
-- `fileAssociations`: `.ics` / `text/calendar` (see Opening .ics Files)
+- `appId`: `app.imoke.calendar`
+- `productName`: `iMoke Calendar`
+- `win.target`: directory for the portable ZIP
 - `files` + `asarUnpack`: the app icon in `resources/`, for the tray and window icon
-- `publish`: GitHub, `Xernnn/xrncal-desktop`, as a draft release (see Releases above)
 
 ### The logo
 
@@ -394,7 +388,7 @@ app to start at login, in the tray, with `--hidden` via `app.setLoginItemSetting
 
 ## Opening .ics Files
 
-`electron-builder.yml` registers `.ics` (`text/calendar`) with the Windows installer. A file opened with xrncal arrives in `argv` - at launch, or through `second-instance`
+A file opened with iMoke Calendar arrives in `argv` at launch or through `second-instance`
 when it is already running - and `src/main/opened-ics-files.ts` holds it until the window
 collects it and asks which calendar to import into. Files can also be dropped on the window, or
 picked in Settings → *Import .ics file…*.

@@ -1,8 +1,8 @@
 {
   "name": "xrncal",
   "productName": "iMoke Calendar",
-  "version": "1.2.5",
-  "shortVersion": "1.2.0.5",
+  "version": "1.2.6",
+  "shortVersion": "1.2.0.6",
   "description": "Desktop Calendar for Windows with modern UX and multi-provider sync",
   "private": true,
   "license": "MIT",
@@ -32,11 +32,10 @@
     "test": "vitest run",
     "test:e2e": "npm run build && playwright test",
     "test:caldav": "vitest run --config vitest.integration.config.ts",
-    "pack:win": "npm run build && electron-builder --win --x64",
+    "pack:win": "npm run build && electron-builder --win --x64 --dir --publish never && powershell -NoProfile -File scripts/package-windows-portable.ps1",
     "icons": "bash scripts/build-icons.sh"
   },
   "dependencies": {
-    "electron-updater": "^6.8.9",
     "i18next": "^26.4.7",
     "ical.js": "^2.2.1",
     "lucide-react": "^1.16.0",

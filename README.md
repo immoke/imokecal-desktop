@@ -83,8 +83,8 @@ OAuth 令牌与 CalDAV 密码通过 Electron `safeStorage` 加密保存。同步
 <table>
 <tr>
 <td width="50%" valign="top">
-<img src="docs/assets/screenshots/week-light.png" alt="浅色周视图，时间轴旁显示第二时区">
-<p align="center"><sub>周视图显示第二时区和当前时间线。</sub></p>
+<img src="docs/assets/screenshots/week-light.png" alt="浅色周视图">
+<p align="center"><sub>浅色周视图和当前时间线。</sub></p>
 </td>
 <td width="50%" valign="top">
 <img src="docs/assets/screenshots/year.png" alt="同屏显示十二个月的年视图">
@@ -121,10 +121,9 @@ OAuth 令牌与 CalDAV 密码通过 Electron `safeStorage` 加密保存。同步
 
 ## 安装
 
-当前发行流程提供 Windows x64 安装版和绿色版。 [下载与发行说明](https://github.com/immoke/xrncal-desktop/releases)
+当前发行流程只提供 Windows x64 绿色版。 [下载与发行说明](https://github.com/immoke/xrncal-desktop/releases)
 
-- **Windows 10/11 安装版**。运行 `xrncal-Setup-<version>.exe`。未签名的安装包可能触发 SmartScreen 提示，可在确认文件来源后选择「更多信息」和「仍要运行」。
-- **Windows 绿色版**。将 `xrncal-<version>-windows-x64-portable.zip` 完整解压到可写目录，运行 `iMoke Calendar.exe`。将 `portable.flag` 和其他文件保留在原目录。首次启动会在同目录创建 `xrncal.sqlite`。
+- **Windows 绿色版**。将 `iMoke-Calendar-<version>-windows-x64-portable.zip` 完整解压到可写目录，运行 `iMoke Calendar.exe`。将 `portable.flag` 和其他文件保留在原目录。首次启动会在同目录创建 `xrncal.sqlite`。
 
 首次启动可选择语言、农历、节假日、开机启动及需要接入的日历。在「设置 → 常规 → 检查更新」管理 [GitHub Releases](https://github.com/immoke/xrncal-desktop/releases) 更新检查。绿色版发现更新后会提示下载。绿色版升级时先退出程序，再完整解压新包并保留原目录中的 `xrncal.sqlite`。
 
@@ -138,13 +137,13 @@ cd xrncal-desktop
 npm install
 ```
 
-构建 Windows x64 安装包。
+使用 PowerShell 构建 Windows x64 绿色包。
 
 ```bash
 npm run pack:win
 ```
 
-Windows 安装包位于 `dist/`。如需直接运行源码并启用渲染器热重载，使用 `npm run dev`。
+Windows 绿色 ZIP 位于 `dist/`。如需直接运行源码并启用渲染器热重载，使用 `npm run dev`。
 
 ### 连接账户
 
@@ -171,8 +170,7 @@ MICROSOFT_CLIENT_SECRET=
 
 | 环境 | 数据库路径 |
 | --- | --- |
-| Windows 安装版 | `%APPDATA%\xrncal\xrncal.sqlite` |
-| Windows 绿色版 | `xrncal.exe` 同目录下的 `xrncal.sqlite` |
+| Windows 绿色版 | `iMoke Calendar.exe` 同目录下的 `xrncal.sqlite` |
 
 - 可在「设置 → 常规」启用自动备份。应用每周备份到同目录的 `backups`，保留最近四份。
 - 在设置中可手动导出 SQLite 文件或从备份恢复。恢复前会保存当前数据。备份文件仅供本机用户读取，新版数据库应使用支持该数据库结构的客户端打开。
@@ -185,7 +183,7 @@ MICROSOFT_CLIENT_SECRET=
 
 ### 日历
 
-- 日、周、月、年和列表视图，支持全天和多日日程、ISO 周数与第二时区。每周可从星期一、星期日或星期六开始。
+- 日、周、月、年和列表视图，支持全天和多日日程、ISO 周数。每周可从星期一、星期日或星期六开始。
 - 月视图与侧栏小日历可下拉选择年份、月份，或点击「回到今天」。简体中文界面按年月顺序显示日期。
 - 点击空白时间段、日程或「新建」可打开编辑器。支持右键操作、拖拽、调整时长和拖选时间范围。
 - 可配置时间对齐步长、编辑器时间列表的步长和默认日程时长。拖选新建时使用选中范围的时长。

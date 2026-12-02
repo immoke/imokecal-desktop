@@ -57,7 +57,6 @@ describe('IPC Channels and Contracts', () => {
           autoHideHeader: true,
           dayStartHour: 7,
           hourBlockSize: 'medium',
-          secondaryTimezone: '',
           defaultTimeZone: '',
           dragSnapMinutes: 15,
           timePickerStepMinutes: 15,

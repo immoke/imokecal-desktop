@@ -45,7 +45,6 @@ export interface AppSettings {
   hourBlockSize: 'small' | 'medium' | 'large'
   /** IANA zone name (e.g. "America/New_York") shown as a second hour gutter in
    *  Day/Week view - empty means disabled. */
-  secondaryTimezone: string
   /** IANA zone for new events and events without a usable zone, or '' to follow this computer. */
   defaultTimeZone: string
   /** Grid step that dragging, dropping and edge-resizing snap to, in minutes.
@@ -115,7 +114,6 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   autoHideHeader: false,
   dayStartHour: 7,
   hourBlockSize: 'medium',
-  secondaryTimezone: '',
   defaultTimeZone: '',
   dragSnapMinutes: 15,
   timePickerStepMinutes: 15,

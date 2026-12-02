@@ -146,8 +146,6 @@ export const zhCN = {
     hourBlockSizeSmall: '小',
     hourBlockSizeMedium: '中',
     hourBlockSizeLarge: '大',
-    secondaryTimezone: '第二时区',
-    secondaryTimezoneNone: '无',
     defaultTimeZone: '默认时区',
     systemTimeZone: '使用系统时区',
     updateSource: 'GitHub Releases · immoke/xrncal-desktop',

@@ -33,37 +33,6 @@ electronFuses:
   enableNodeCliInspectArguments: false
   onlyLoadAppFromAsar: true
   enableCookieEncryption: true
-
-# Where installed builds look for updates (src/main/updater.ts). A tagged push
-# runs .github/workflows/release.yml, which uploads the installers and the
-# latest*.yml files electron-updater reads to a draft release; publishing that
-# draft is what ships it.
-publish:
-  provider: github
-  owner: immoke
-  repo: xrncal-desktop
-  releaseType: draft
-
-# The Windows installer registers calendar files, passed to the app in argv.
-fileAssociations:
-  - ext: ics
-    name: iCalendar file
-    description: Calendar events
-    mimeType: text/calendar
-    role: Viewer
-
 win:
-  target:
-    - target: nsis
-      arch:
-        - x64
+  target: dir
   icon: resources/icon.ico
-
-nsis:
-  # Keep the installed product’s upgrade identity across the taskbar ID change.
-  guid: efe939ca-b02c-5043-851f-dcad0c632d3e
-  oneClick: false
-  allowToChangeInstallationDirectory: true
-  createDesktopShortcut: always
-  createStartMenuShortcut: true
-  shortcutName: iMoke Calendar

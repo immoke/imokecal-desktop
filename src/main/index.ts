@@ -56,10 +56,7 @@ if (portableExeDir) {
 // unpackaged build; an installed one keeps its profile where it belongs.
 if (!app.isPackaged && process.env.XRNCAL_USER_DATA_DIR) app.setPath('userData', process.env.XRNCAL_USER_DATA_DIR)
 
-// Windows credits a notification to the app whose AppUserModelID it carries,
-// and the installer's Start-menu shortcut is registered under the appId
-// (electron-builder.yml). Without the same id here, reminders could be shown
-// under a generic Electron name or not at all.
+// Match the Windows app identity used for window grouping and notifications.
 app.setName(APP_NAME)
 if (process.platform === 'win32') app.setAppUserModelId(WINDOWS_APP_ID)
 
@@ -263,7 +260,7 @@ if (!gotTheLock) {
     queueOpenedFiles(icsPathsIn(process.argv.slice(1)))
 
     app.on('activate', () => showMainWindow())
-    if (!portableExeDir) startAutoUpdates()
+    startAutoUpdates()
     startAutoBackups(app.getPath('userData'))
   })
 

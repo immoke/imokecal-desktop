@@ -524,23 +524,6 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = (props) => {
                       onChange={(next) => void setSetting('suggestionShowCalendarName', next)}
                     />
                   </Row>
-                  {/* Full width: a searchable zone list needs the room. */}
-                  <div className="border-b border-hairline py-3 last:border-b-0">
-                    <div className="mb-2 text-sm text-primary">{t('settings.secondaryTimezone')}</div>
-                    <CustomSelect
-                      value={settings.secondaryTimezone}
-                      onChange={(next) => void setSetting('secondaryTimezone', next)}
-                      searchable
-                      placeholder={t('settings.secondaryTimezoneNone')}
-                      options={[
-                        { value: '', label: t('settings.secondaryTimezoneNone') },
-                        ...TIME_ZONE_NAMES.map((tz) => ({
-                          value: tz,
-                          label: tz.replace(/_/g, ' ')
-                        }))
-                      ]}
-                    />
-                  </div>
                 </div>
               )}
             </div>

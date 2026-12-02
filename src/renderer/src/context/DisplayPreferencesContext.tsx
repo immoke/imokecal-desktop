@@ -9,7 +9,6 @@ export interface DisplayPreferences {
   hourBlockSize: AppSettings['hourBlockSize']
   dayStartHour: number
   /** IANA zone name, or '' when the secondary timezone gutter is disabled. */
-  secondaryTimezone: string
   /** Whether title suggestions name their calendar as well as colouring it. */
   suggestionShowCalendarName: boolean
   /** Minutes that drag, drop and resize snap to. */
@@ -34,7 +33,6 @@ const DEFAULT_DISPLAY_PREFERENCES: DisplayPreferences = {
   dateFormat: DEFAULT_APP_SETTINGS.dateFormat,
   hourBlockSize: 'medium',
   dayStartHour: 7,
-  secondaryTimezone: '',
   suggestionShowCalendarName: true,
   dragSnapMinutes: 15,
   timePickerStepMinutes: 15,
@@ -53,7 +51,6 @@ export function displayPreferencesOf(settings: AppSettings): DisplayPreferences 
     dateFormat: settings.dateFormat,
     hourBlockSize: settings.hourBlockSize,
     dayStartHour: settings.dayStartHour,
-    secondaryTimezone: settings.secondaryTimezone,
     suggestionShowCalendarName: settings.suggestionShowCalendarName,
     dragSnapMinutes: settings.dragSnapMinutes,
     timePickerStepMinutes: settings.timePickerStepMinutes,

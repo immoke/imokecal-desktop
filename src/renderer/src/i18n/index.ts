@@ -153,8 +153,6 @@ export const resources = {
         hourBlockSizeSmall: 'Small',
         hourBlockSizeMedium: 'Medium',
         hourBlockSizeLarge: 'Large',
-        secondaryTimezone: 'Second timezone',
-        secondaryTimezoneNone: 'None',
         defaultTimeZone: 'Default time zone',
         systemTimeZone: 'Use the computer’s time zone',
         updateSource: 'GitHub Releases · immoke/xrncal-desktop',
