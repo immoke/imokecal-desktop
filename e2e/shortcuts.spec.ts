@@ -16,7 +16,7 @@ async function addEventToday(page: Page, title: string, hour: number): Promise<v
         title,
         dtStartUtc: start.toISOString(),
         dtEndUtc: new Date(start.getTime() + 60 * 60_000).toISOString(),
-        tzid: 'Asia/Ho_Chi_Minh'
+        tzid: 'Asia/Bangkok'
       })
     },
     { title, hour }

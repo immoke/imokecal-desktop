@@ -144,7 +144,7 @@ async function listenForReuseTest(name: string, taskBodies?: string[]) {
 
 test('unifies task categories and a sortable seven-day agenda and creates local and Synology calendars from the sidebar', async () => {
   const testInfo = test.info()
-  const now = DateTime.local().setZone('Asia/Ho_Chi_Minh')
+  const now = DateTime.local().setZone('Asia/Bangkok')
   function fixture(id: string, title: string, offset: number, completedAt?: string) {
     const body = initial.replace('UID:test-task', `UID:${id}`).replace('Existing NAS task', title)
       .replace('20220901\r\nSUMMARY', `${now.plus({ days: offset }).toFormat('yyyyMMdd')}\r\nSUMMARY`)

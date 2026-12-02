@@ -80,7 +80,7 @@ describe('the Location field', () => {
   it('lists the places as options and marks the one highlighted', () => {
     const html = renderToString(
       React.createElement(LocationSuggestionList, {
-        suggestions: [place('Cà phê Sáng'), place('Harbour Library')],
+        suggestions: [place('Café West'), place('Harbour Library')],
         activeIndex: 1,
         onPick: () => {},
         onHover: () => {}
@@ -89,7 +89,7 @@ describe('the Location field', () => {
     expect(html).toContain('role="listbox"')
     expect(html).toContain('aria-label="Places used before"')
     expect(html.match(/role="option"/g)).toHaveLength(2)
-    expect(html).toContain('Cà phê Sáng')
+    expect(html).toContain('Café West')
     expect(html).toMatch(/id="gc-location-suggestions-0"[^>]*aria-selected="false"/)
     expect(html).toMatch(/id="gc-location-suggestions-1"[^>]*aria-selected="true"/)
     // Rows are buttons that never submit the editor's form.

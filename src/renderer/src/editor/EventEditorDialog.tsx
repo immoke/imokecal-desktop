@@ -16,7 +16,7 @@ import type {
 import { calendarMoveBlock, invitationSelf } from '@shared/event-model'
 import type { TitleSuggestion } from '@shared/title-suggestions'
 import { endDateForTimes, formatClockTime, formatClockTimeStr } from '@shared/time-format'
-import { lunarRuleForDate, nextCalendarLunarOccurrences, usesChineseLunar } from '@shared/lunar-calendar'
+import { lunarRuleForDate, nextCalendarLunarOccurrences } from '@shared/lunar-calendar'
 import { DEFAULT_EVENT_COLOR } from '@shared/mini-calendar-grid'
 import { EVENT_COLORS } from '@shared/event-colors'
 import {
@@ -124,11 +124,6 @@ interface EventEditorDialogProps {
    *  "frequently used" row, whether or not the event is then saved. */
   onEmojiPicked?: (emoji: string) => void
 }
-
-const LUNAR_MONTHS = [
-  '', 'Giêng', 'Hai', 'Ba', 'Tư', 'Năm', 'Sáu',
-  'Bảy', 'Tám', 'Chín', 'Mười', 'Mười một', 'Chạp'
-]
 
 const WEEKDAY_CODES = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'] as const
 const RRULE_KNOWN_KEYS = new Set(['FREQ', 'INTERVAL', 'BYDAY', 'BYMONTHDAY', 'BYSETPOS', 'COUNT', 'UNTIL'])
@@ -295,7 +290,7 @@ export function initialForm(
       // Repeat controls belong to the separate series form.
       recurrencePreset: occ.isLunar ? 'lunar-yearly' : occ.isRecurring ? 'custom' : 'none',
       lunarLeap: occ.isLunar
-        ? occ.lunarRule?.leap ?? lunarRuleForDate(startLocal.day, startLocal.month, startLocal.year, false).leap
+        ? occ.lunarRule?.leap ?? lunarRuleForDate(startLocal.day, startLocal.month, startLocal.year).leap
         : false,
       // An occurrence carries no guest list; it is read after opening.
       attendees: [],
@@ -407,7 +402,6 @@ interface ScheduleFields extends EntrySlot {
   recurrenceByDay: string[]
   recurrenceInterval: number
   lunarLeap: boolean
-  chineseLunar: boolean
   reminders: EventReminder[] | null
 }
 
@@ -490,10 +484,6 @@ export const EventEditorDialog: React.FC<EventEditorDialogProps> = ({
   const [recurrenceUntil, setRecurrenceUntil] = useState<string>(initial.recurrenceUntil)
   const [recurrenceCount, setRecurrenceCount] = useState<number>(initial.recurrenceCount)
   const [lunarLeap, setLunarLeap] = useState<boolean>(initial.lunarLeap)
-  const [chineseLunar, setChineseLunar] = useState(() => {
-    const rule = data?.event?.lunarRule ?? data?.occurrence?.lunarRule
-    return rule || data?.occurrence?.isLunar ? rule?.calendar === 'chinese' : usesChineseLunar(i18n.language)
-  })
   const [lunarBusy, setLunarBusy] = useState<boolean>(false)
   const [materializeTargetId, setMaterializeTargetId] = useState<string>('')
 
@@ -521,7 +511,7 @@ export const EventEditorDialog: React.FC<EventEditorDialogProps> = ({
   const [openingSeries, setOpeningSeries] = useState(false)
   const [shareSuccess, setShareSuccess] = useState<boolean>(false)
 
-  // A new event's title is read for when it is ("Họp 3h chiều thứ 6"): the
+  // A new event's title is read for when it is ("Meeting Friday at 3 pm"): the
   // fields follow it as it is typed, and the words are left out of the title
   // saved. `base` is the form before the title changed it, put back when the
   // words are deleted; `frozen` once a date, time or repeat was then changed
@@ -687,7 +677,6 @@ export const EventEditorDialog: React.FC<EventEditorDialogProps> = ({
     recurrenceByDay,
     recurrenceInterval,
     lunarLeap,
-    chineseLunar,
     reminders
   })
 
@@ -701,7 +690,6 @@ export const EventEditorDialog: React.FC<EventEditorDialogProps> = ({
     setRecurrenceByDay(next.recurrenceByDay)
     setRecurrenceInterval(next.recurrenceInterval)
     setLunarLeap(next.lunarLeap)
-    setChineseLunar(next.chineseLunar)
     // Reminders picked by hand are the user's, whatever the title says.
     if (!remindersTouchedRef.current) setReminders(next.reminders)
   }
@@ -711,18 +699,6 @@ export const EventEditorDialog: React.FC<EventEditorDialogProps> = ({
     const next = { ...base, ...applyEntry(base, entry, defaultEventMinutes) }
     const repeat = entry.repeat
     if (!repeat) return next
-    if (repeat.kind === 'lunar-yearly') {
-      // As when "lunar yearly" is picked from the list: a day's notice, unless
-      // there is an all-day default.
-      const reminders = defaultAllDayReminderMinutes === null ? [{ minutesBefore: LUNAR_ANNIVERSARY_REMINDER }] : base.reminders
-      return {
-        ...next,
-        recurrencePreset: 'lunar-yearly',
-        lunarLeap: repeat.spec.leap,
-        chineseLunar: repeat.spec.calendar === 'chinese',
-        reminders
-      }
-    }
     const weekday = DateTime.fromISO(next.startDate).weekday
     return {
       ...next,
@@ -986,17 +962,16 @@ export const EventEditorDialog: React.FC<EventEditorDialogProps> = ({
   const lunarSpec: LunarRecurrenceSpec | null = (() => {
     if (!isLunarYearly || !startDateStr) return null
     const existing = data?.event?.lunarRule ?? data?.occurrence?.lunarRule
-    if (existing && startDateStr === initial.startDateStr) return { ...existing, leap: lunarLeap }
+    if (existing && startDateStr === initial.startDateStr) return { ...existing, calendar: 'chinese', leap: lunarLeap }
     const d = DateTime.fromISO(startDateStr)
     if (!d.isValid) return null
-    return { ...lunarRuleForDate(d.day, d.month, d.year, chineseLunar), leap: lunarLeap }
+    return { ...lunarRuleForDate(d.day, d.month, d.year), leap: lunarLeap }
   })()
 
   const describeLunarSpec = (spec: LunarRecurrenceSpec): string =>
-    t(spec.calendar === 'chinese' ? 'editor.lunarDescribeChinese' : 'editor.lunarDescribe', {
+    t('editor.lunarDescribeChinese', {
       day: spec.day,
       month: spec.month,
-      name: LUNAR_MONTHS[spec.month] || String(spec.month),
       leap: spec.leap ? t('editor.lunarLeapSuffix') : ''
     })
 
@@ -1011,7 +986,7 @@ export const EventEditorDialog: React.FC<EventEditorDialogProps> = ({
   const scheduleSummary = (() => {
     if (!parsedTitle) return ''
     const day = DateTime.fromISO(startDateStr).setLocale(i18n.language)
-    const parts = [day.isValid ? day.toFormat(i18n.language === 'vi' ? 'cccc, d/M' : 'ccc d LLL') : '']
+    const parts = [day.isValid ? day.toFormat('ccc d LLL') : '']
     if (isLunarYearly) parts.push(lunarSpec ? describeLunarSpec(lunarSpec) : t('editor.repeatLunar'))
     else if (allDay) parts.push(t('editor.allDay'))
     else parts.push(`${formatClockTimeStr(startTimeStr, timeFormat)}–${formatClockTimeStr(endTimeStr, timeFormat)}`)
@@ -1441,11 +1416,11 @@ export const EventEditorDialog: React.FC<EventEditorDialogProps> = ({
                     value={recurrencePreset}
                     onChange={(val) => {
                       editRepeat(setRecurrencePreset, val)
-                      if (val === 'lunar-yearly' && chineseLunar && recurrencePreset !== val) {
+                      if (val === 'lunar-yearly' && recurrencePreset !== val) {
                         const date = DateTime.fromISO(startDateStr)
-                        if (date.isValid) setLunarLeap(lunarRuleForDate(date.day, date.month, date.year, true).leap)
+                        if (date.isValid) setLunarLeap(lunarRuleForDate(date.day, date.month, date.year).leap)
                       }
-                      // A new giỗ gets a day's notice unless there is an all-day
+                      // A new lunar anniversary gets a day's notice unless there is an all-day
                       // default (or reminders were already picked).
                       if (
                         val === 'lunar-yearly' &&

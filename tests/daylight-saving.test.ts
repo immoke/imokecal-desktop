@@ -79,7 +79,7 @@ describe('recurring events across a DST change', () => {
   })
 
   it('leaves a zone without DST exactly as it was', () => {
-    const zone = 'Asia/Ho_Chi_Minh'
+    const zone = 'Asia/Bangkok'
     const event = weeklyAt('2026-09-01T09:00', zone, 'FREQ=WEEKLY;BYDAY=TU')
 
     const times = clockTimes(event, zone, '2026-09-01T00:00:00Z', '2026-12-01T00:00:00Z')

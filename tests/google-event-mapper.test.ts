@@ -14,8 +14,8 @@ describe('Google Event Mapper', () => {
       summary: 'Q3 Product Strategy Review',
       description: 'Review product deliverables for next quarter',
       location: 'Conference Room Alpha',
-      start: { dateTime: '2026-08-18T14:00:00+07:00', timeZone: 'Asia/Ho_Chi_Minh' },
-      end: { dateTime: '2026-08-18T15:30:00+07:00', timeZone: 'Asia/Ho_Chi_Minh' },
+      start: { dateTime: '2026-08-18T14:00:00+07:00', timeZone: 'Asia/Bangkok' },
+      end: { dateTime: '2026-08-18T15:30:00+07:00', timeZone: 'Asia/Bangkok' },
       colorId: '9', // Blueberry (#3f51b5)
       hangoutLink: 'https://meet.google.com/abc-defg-hij',
       etag: '"312891238912"'
@@ -82,8 +82,8 @@ describe('Google Event Mapper', () => {
     const fixture: GoogleCalendarApiEvent = {
       id: 'g_master_recurring',
       summary: 'Weekly Sprint Standup',
-      start: { dateTime: '2026-08-03T09:00:00+07:00', timeZone: 'Asia/Ho_Chi_Minh' },
-      end: { dateTime: '2026-08-03T09:30:00+07:00', timeZone: 'Asia/Ho_Chi_Minh' },
+      start: { dateTime: '2026-08-03T09:00:00+07:00', timeZone: 'Asia/Bangkok' },
+      end: { dateTime: '2026-08-03T09:30:00+07:00', timeZone: 'Asia/Bangkok' },
       recurrence: ['RRULE:FREQ=WEEKLY;BYDAY=MO,WE,FR;COUNT=20']
     }
 
@@ -118,10 +118,10 @@ describe('Google Event Mapper', () => {
     const fixture: GoogleCalendarApiEvent = {
       id: 'g_master_recurring_20260810T020000Z',
       recurringEventId: 'g_master_recurring',
-      originalStartTime: { dateTime: '2026-08-10T09:00:00+07:00', timeZone: 'Asia/Ho_Chi_Minh' },
+      originalStartTime: { dateTime: '2026-08-10T09:00:00+07:00', timeZone: 'Asia/Bangkok' },
       summary: 'Standup with Guest Speaker',
-      start: { dateTime: '2026-08-10T10:00:00+07:00', timeZone: 'Asia/Ho_Chi_Minh' },
-      end: { dateTime: '2026-08-10T11:00:00+07:00', timeZone: 'Asia/Ho_Chi_Minh' },
+      start: { dateTime: '2026-08-10T10:00:00+07:00', timeZone: 'Asia/Bangkok' },
+      end: { dateTime: '2026-08-10T11:00:00+07:00', timeZone: 'Asia/Bangkok' },
       status: 'confirmed'
     }
 
@@ -139,7 +139,7 @@ describe('Google Event Mapper', () => {
     const fixture: GoogleCalendarApiEvent = {
       id: 'g_master_recurring_20260812T020000Z',
       recurringEventId: 'g_master_recurring',
-      originalStartTime: { dateTime: '2026-08-12T09:00:00+07:00', timeZone: 'Asia/Ho_Chi_Minh' },
+      originalStartTime: { dateTime: '2026-08-12T09:00:00+07:00', timeZone: 'Asia/Bangkok' },
       status: 'cancelled'
     }
 

@@ -64,7 +64,7 @@ npm run test:e2e
 `e2e/` drives the built app through Playwright's Electron support: it launches
 `out/main/index.js` on a throwaway profile (`XRNCAL_USER_DATA_DIR`, which `src/main/index.ts`
 honours outside a packaged build, before taking the single-instance lock, so a running copy of
-xrncal is neither touched nor in the way) with `TZ=Asia/Ho_Chi_Minh` and an `en_GB` locale (a new
+xrncal is neither touched nor in the way) with `TZ=Asia/Bangkok` and an `en_GB` locale (a new
 profile takes its clock and first day of the week from the computer), and checks a fresh start and the first-run welcome,
 the settings IPC, search without diacritics, an edit in another time zone, creating and opening
 an event from the grid, the editor's own time step, the right-click menu, the zone an event saved
@@ -86,7 +86,7 @@ npm run test:caldav
 `tests/integration/` connects to a real Radicale that `radicale-server.ts` starts on a free local
 port with a throwaway store, and goes through the app's own code: the connect handler (from the
 server address alone), then `CalDavSyncEngine.syncAll()` as each poll runs it. It checks an event made
-here reaching the server with its zone, reminder and Vietnamese text, edits each way, an event another
+here reaching the server with its zone, reminder and Chinese text, edits each way, an event another
 client created under a name of its own, deletions each way, a series with a moved and a deleted week
 as a second computer reads it back, undoing that delete, a conflict, and that an unchanged calendar
 costs one PROPFIND. `npm run test` leaves it out: unit tests need no network. Set

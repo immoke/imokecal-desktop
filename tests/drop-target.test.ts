@@ -509,7 +509,7 @@ describe('dropping a timed event onto the all-day lane', () => {
     expect(backToAllDay.start.hour).toBe(0)
   })
 
-  for (const zone of ['UTC', 'Australia/Sydney', 'Asia/Ho_Chi_Minh', 'America/Los_Angeles']) {
+  for (const zone of ['UTC', 'Australia/Sydney', 'Asia/Bangkok', 'America/Los_Angeles']) {
     it(`stores a floating date, not a converted local midnight, in ${zone}`, () => {
       const previous = Settings.defaultZone
       Settings.defaultZone = zone
@@ -660,7 +660,7 @@ describe('an all-day event dropped on another day stays on whole dates', () => {
   /**
    * As useEventDnD reads a dragged occurrence: its stored UTC times shown in
    * this computer's zone. An all-day event is a floating date parked at UTC
-   * midnight, so that reading starts at 07:00 in Vietnam, at 19:00 the evening
+   * midnight, so that reading starts at 07:00 in Bangkok, at 19:00 the evening
    * before in New York, and its end falls on the next local day east of GMT.
    */
   // TZ is what moves luxon's 'local'; this project's tsconfig has no Node types.
@@ -693,7 +693,7 @@ describe('an all-day event dropped on another day stays on whole dates', () => {
     }
   }
 
-  const zones = ['UTC', 'Asia/Ho_Chi_Minh', 'America/New_York', 'Europe/Berlin', 'Pacific/Kiritimati']
+  const zones = ['UTC', 'Asia/Bangkok', 'America/New_York', 'Europe/Berlin', 'Pacific/Kiritimati']
 
   for (const zone of zones) {
     it(`along Week view's all-day lane a one-day event stays one day in ${zone}`, () => {

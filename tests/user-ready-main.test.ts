@@ -16,8 +16,8 @@ describe('settings that follow the computer', () => {
 
   it('uses the computer’s defaults until the user picks something', () => {
     const repo = new SettingsRepo(initDatabase(':memory:'))
-    setSystemDefaults({ locale: 'vi', timeFormat: '12h', firstDayOfWeek: 0 })
-    expect(repo.getAllSettings()).toMatchObject({ locale: 'vi', timeFormat: '12h', firstDayOfWeek: 0 })
+    setSystemDefaults({ locale: 'zh-CN', timeFormat: '12h', firstDayOfWeek: 0 })
+    expect(repo.getAllSettings()).toMatchObject({ locale: 'zh-CN', timeFormat: '12h', firstDayOfWeek: 0 })
     expect(repo.getSetting('firstDayOfWeek')).toBe(0)
 
     repo.setSetting('timeFormat', '24h')
@@ -59,7 +59,7 @@ describe('the first-run welcome', () => {
       allDay: true
     })
     // The computer now says 12-hour and Sunday; this user never chose either.
-    setSystemDefaults({ timeFormat: '12h', firstDayOfWeek: 0, locale: 'vi' })
+    setSystemDefaults({ timeFormat: '12h', firstDayOfWeek: 0, locale: 'zh-CN' })
     settleExistingProfile(db)
     expect(settings.getAllSettings()).toMatchObject({
       welcomeDone: true,

@@ -398,7 +398,7 @@ describe('rankTitleSuggestions', () => {
     // Sample and target are both built from local wall times, so they shift
     // together and the fit is the same everywhere. Asserting it in four zones is
     // what proves that, rather than assuming it.
-    for (const zone of ['UTC', 'Australia/Sydney', 'Asia/Ho_Chi_Minh', 'America/Los_Angeles']) {
+    for (const zone of ['UTC', 'Australia/Sydney', 'Asia/Bangkok', 'America/Los_Angeles']) {
       withZone(zone, () => {
         const out = rankTitleSuggestions(
           [
@@ -447,7 +447,7 @@ describe('rankTitleSuggestions', () => {
     const baseline = withZone('UTC', () => rankTitleSuggestions(samples, options))
     expect(baseline[0].title).toBe('Tuesday holiday')
 
-    for (const zone of ['Australia/Sydney', 'Asia/Ho_Chi_Minh', 'America/Los_Angeles']) {
+    for (const zone of ['Australia/Sydney', 'Asia/Bangkok', 'America/Los_Angeles']) {
       const out = withZone(zone, () => rankTitleSuggestions(samples, options))
       expect(out.map((s) => [s.title, s.score]), zone).toEqual(
         baseline.map((s) => [s.title, s.score])

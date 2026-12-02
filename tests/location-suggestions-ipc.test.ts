@@ -119,13 +119,13 @@ describe('location suggestions, from the database to the renderer', () => {
 
   describe('the suggest-locations handler', () => {
     it('ranks what the repo holds against what was typed, accents ignored', () => {
-      add('Cà phê Sáng', daysFromNow(-2))
-      add('Cà phê Sáng', daysFromNow(-9))
-      add('Cà phê Chiều', daysFromNow(-200))
+      add('Café West', daysFromNow(-2))
+      add('Café West', daysFromNow(-9))
+      add('Café East', daysFromNow(-200))
       add('Harbour Library', daysFromNow(-1))
 
-      expect(suggest({ query: 'ca phe' })).toEqual(['Cà phê Sáng', 'Cà phê Chiều'])
-      expect(suggest({ query: 'ca phe', limit: 1 })).toEqual(['Cà phê Sáng'])
+      expect(suggest({ query: 'cafe' })).toEqual(['Café West', 'Café East'])
+      expect(suggest({ query: 'cafe', limit: 1 })).toEqual(['Café West'])
       expect(suggest({ query: 'zzz' })).toEqual([])
     })
 

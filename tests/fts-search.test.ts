@@ -22,10 +22,10 @@ describe('SQLite FTS5 Full-Text Search and Attendees', () => {
       calendarId: calId,
       title: 'Quarterly Strategic Planning Session',
       notes: 'Review Q3 OKRs and roadmap deliverables',
-      location: 'Executive Boardroom Hanoi',
+      location: 'Executive Boardroom Shanghai',
       dtStartUtc: '2026-08-20T09:00:00.000Z',
       dtEndUtc: '2026-08-20T11:00:00.000Z',
-      tzid: 'Asia/Ho_Chi_Minh'
+      tzid: 'Asia/Bangkok'
     })
 
     repo.createEvent({
@@ -35,7 +35,7 @@ describe('SQLite FTS5 Full-Text Search and Attendees', () => {
       location: 'Clinic 24 Pasteur',
       dtStartUtc: '2026-08-21T14:00:00.000Z',
       dtEndUtc: '2026-08-21T15:00:00.000Z',
-      tzid: 'Asia/Ho_Chi_Minh'
+      tzid: 'Asia/Bangkok'
     })
 
     // Search by title keyword
@@ -88,16 +88,16 @@ describe('SQLite FTS5 Full-Text Search and Attendees', () => {
   it('finds words without their diacritics, which LIKE cannot', () => {
     repo.createEvent({
       calendarId: calId,
-      title: 'Giỗ ông nội',
-      location: 'Hà Nội',
+      title: 'Café appointment',
+      location: 'Résumé Hall',
       dtStartUtc: '2026-08-24T01:00:00.000Z',
       dtEndUtc: '2026-08-24T02:00:00.000Z'
     })
 
-    expect(repo.searchEvents('gio').map((e) => e.title)).toEqual(['Giỗ ông nội'])
-    expect(repo.searchEvents('ha noi').map((e) => e.title)).toEqual(['Giỗ ông nội'])
+    expect(repo.searchEvents('cafe').map((e) => e.title)).toEqual(['Café appointment'])
+    expect(repo.searchEvents('resume hall').map((e) => e.title)).toEqual(['Café appointment'])
     // A match inside a word still comes from LIKE.
-    expect(repo.searchEvents('ội').map((e) => e.title)).toEqual(['Giỗ ông nội'])
+    expect(repo.searchEvents('umé').map((e) => e.title)).toEqual(['Café appointment'])
   })
 
   // The editor can put an emoji in front of a title. Search goes by the
@@ -173,15 +173,15 @@ describe('SQLite FTS5 Full-Text Search and Attendees', () => {
     `)
     repo.createEvent({
       calendarId: calId,
-      title: 'Họp phụ huynh',
+      title: 'Café meeting',
       dtStartUtc: '2026-08-27T01:00:00.000Z',
       dtEndUtc: '2026-08-27T02:00:00.000Z'
     })
-    expect(repo.searchEvents('hop')).toHaveLength(0)
+    expect(repo.searchEvents('cafe')).toHaveLength(0)
 
     db.exec(MIGRATION_019_SQL)
 
-    expect(repo.searchEvents('hop').map((e) => e.title)).toEqual(['Họp phụ huynh'])
+    expect(repo.searchEvents('cafe').map((e) => e.title)).toEqual(['Café meeting'])
   })
 
   it('should persist and retrieve attendees with response statuses', () => {

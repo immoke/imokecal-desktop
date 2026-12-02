@@ -20,7 +20,7 @@ import {
 
 interface GraphDateTimeTimeZone {
   dateTime: string // e.g. "2026-08-18T10:00:00.0000000"
-  timeZone: string // e.g. "UTC", "SE Asia Standard Time", "Asia/Ho_Chi_Minh"
+  timeZone: string // e.g. "UTC", "SE Asia Standard Time", "Asia/Bangkok"
 }
 
 /** What we send to Graph - see GoogleEventWritePayload for why the id is absent.
@@ -374,7 +374,7 @@ export function mapDomainEventToGraph(
   const isAllDay = Boolean(event.allDay)
   // Graph wants the clock time with no offset ("2026-08-18T10:00:00") and a
   // zone it knows. This sent the UTC instant with its "Z" and the event's own
-  // IANA zone, which Graph's list does not always have (Asia/Ho_Chi_Minh). A
+  // IANA zone, which Graph's list does not always have (Asia/Bangkok). A
   // Windows zone keeping the same clock, else UTC; an all-day event is dates
   // only, and goes as UTC midnights.
   const windowsZone = isAllDay ? null : windowsZoneFor(event.tzid)

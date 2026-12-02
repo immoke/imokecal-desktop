@@ -53,7 +53,7 @@ test('a double click on "This and following events" splits the series once', asy
         title: 'Weekly review',
         dtStartUtc: start.toISOString(),
         dtEndUtc: new Date(start.getTime() + 3_600_000).toISOString(),
-        tzid: 'Asia/Ho_Chi_Minh',
+        tzid: 'Asia/Bangkok',
         rrule: 'FREQ=WEEKLY'
       })
     })

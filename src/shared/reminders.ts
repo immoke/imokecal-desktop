@@ -26,7 +26,7 @@ export const TIMED_REMINDER_PRESETS = [0, 5, 10, 15, 30, 60, 120, 1440, 2880, 10
 export const ALL_DAY_REMINDER_PRESETS = [900, 720, 360, 2340, 3780, 9540]
 
 /** What a new lunar anniversary starts with when no all-day default is set. A
- *  giỗ needs a day's notice - the offerings are bought the day before. */
+ *  a lunar anniversary can need a day’s notice. */
 export const LUNAR_ANNIVERSARY_REMINDER = 900
 
 /** Whole minutes in range, duplicates dropped, soonest-to-the-start first. */

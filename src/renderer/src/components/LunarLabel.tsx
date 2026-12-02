@@ -1,7 +1,6 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { chineseLunarLabel, usesChineseLunar } from '@shared/lunar-calendar'
-import { convertSolarToLunar, formatLunarLabel } from '@shared/lunar-vietnam'
+import { chineseLunarLabel, englishLunarLabel, lunarRuleForDate } from '@shared/lunar-calendar'
 
 interface LunarLabelProps {
   day: number
@@ -12,12 +11,12 @@ interface LunarLabelProps {
   forceMonth?: boolean
   /** Always show day/month, spelled out (day X, month Y) - for List view's full date line. */
   full?: boolean
-  /** 'chip' marks mùng 1 and rằm with a tinted chip and a moon glyph; 'text' only
+  /** 'chip' marks the 1st and 15th with a tinted chip and a moon glyph; 'text' only
    *  colours them, for cells too small to hold a chip (Year view). */
   variant?: 'chip' | 'text'
 }
 
-/** Mùng 1 is the new moon, rằm the full moon. */
+/** The 1st and 15th of the lunar month. */
 type MoonPhase = 'new' | 'full'
 
 const PHASE_CLASSES: Record<MoonPhase, { text: string; chip: string }> = {
@@ -38,7 +37,7 @@ const MoonGlyph: React.FC<{ phase: MoonPhase }> = ({ phase }) => (
 
 /**
  * The lunar date under or beside a solar one. Ordinary days are muted text;
- * mùng 1 and rằm - the days people keep - are marked the same way in every
+ * the 1st and 15th are marked the same way in every
  * view, in colours of their own (never today's red, which belongs to today).
  */
 export const LunarLabel: React.FC<LunarLabelProps> = ({
@@ -51,29 +50,19 @@ export const LunarLabel: React.FC<LunarLabelProps> = ({
   variant = 'chip'
 }) => {
   const { i18n } = useTranslation()
-  if (usesChineseLunar(i18n.language)) {
+  if (i18n.language.startsWith('zh')) {
     const { label, title } = chineseLunarLabel(day, month, year, full || forceMonth)
     return <span className={`text-[10px] tracking-tight text-muted ${className}`} title={title}>{label}</span>
   }
-  const lunar = convertSolarToLunar(day, month, year)
-  const info = formatLunarLabel(lunar)
-  const phase: MoonPhase | null = info.isFirstDay ? 'new' : info.isFullMoon ? 'full' : null
-  const label = info.isTet
-    ? i18n.t('ui.lunarTetShort')
-    : full
-      ? i18n.t('ui.lunarFull', { day: lunar.day, month: lunar.month, leap: lunar.leap ? i18n.t('ui.lunarLeap') : '' })
-      : forceMonth && !phase
-        ? `${lunar.day}/${lunar.month}${lunar.leap ? '*' : ''}`
-        : info.label
-
-  const date = i18n.t('ui.lunarTooltip', {
-    day: lunar.day,
-    month: lunar.month,
-    leap: lunar.leap ? i18n.t('ui.lunarLeap') : '',
-    year: lunar.canChiYear
+  const lunar = lunarRuleForDate(day, month, year)
+  const phase: MoonPhase | null = lunar.day === 1 ? 'new' : lunar.day === 15 ? 'full' : null
+  const newYear = lunar.day === 1 && lunar.month === 1 && !lunar.leap
+  const label = newYear ? 'Lunar New Year' : englishLunarLabel(day, month, year, full || forceMonth)
+  const date = i18n.t('ui.lunarFull', {
+    day: lunar.day, month: lunar.month, leap: lunar.leap ? i18n.t('ui.lunarLeap') : ''
   })
   const title = phase
-    ? `${i18n.t(info.isTet ? 'ui.lunarTet' : phase === 'new' ? 'ui.lunarNewMoon' : 'ui.lunarFullMoon')} · ${date}`
+    ? `${i18n.t(newYear ? 'ui.lunarTet' : phase === 'new' ? 'ui.lunarNewMoon' : 'ui.lunarFullMoon')} · ${date}`
     : date
 
   if (!phase) {
@@ -98,7 +87,7 @@ export const LunarLabel: React.FC<LunarLabelProps> = ({
   return (
     <span
       className={`inline-flex items-center gap-1 rounded-[3px] px-1.5 py-0.5 text-[11px] leading-none tabular-nums tracking-tight ${
-        info.isTet ? 'font-bold' : 'font-semibold'
+        newYear ? 'font-bold' : 'font-semibold'
       } ${PHASE_CLASSES[phase].chip} ${className}`}
       title={title}
     >

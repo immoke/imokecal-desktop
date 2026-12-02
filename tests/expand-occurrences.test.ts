@@ -169,7 +169,7 @@ describe('expandOccurrences', () => {
     const lunarMaster: CalendarEvent = {
       ...baseEvent,
       id: 'evt-lunar',
-      title: 'Giỗ ông nội',
+      title: 'Family remembrance',
       allDay: true,
       dtStartUtc: '2024-04-18T00:00:00.000Z',
       dtEndUtc: '2024-04-18T23:59:59.999Z',
@@ -189,7 +189,7 @@ describe('expandOccurrences', () => {
         '2027-04-16T00:00:00.000Z'
       ])
       expect(occs.every((o) => o.allDay && o.isRecurring)).toBe(true)
-      expect(occs[0].title).toBe('Giỗ ông nội')
+      expect(occs[0].title).toBe('Family remembrance')
     })
 
     it('honors an EXDATE for a single year', () => {
@@ -225,7 +225,7 @@ describe('expandOccurrences', () => {
         masterEventId: 'evt-lunar',
         originalStartUtc: '2026-04-26T00:00:00.000Z',
         isCancelled: false,
-        title: 'Giỗ ông nội (làm sớm)',
+        title: 'Family remembrance (moved)',
         dtStartUtc: '2026-04-25T00:00:00.000Z',
         dtEndUtc: '2026-04-25T23:59:59.999Z',
         createdAt: '2026-01-01T00:00:00.000Z',
@@ -238,7 +238,7 @@ describe('expandOccurrences', () => {
         '2026-12-31T23:59:59.999Z'
       )
       expect(occs).toHaveLength(1)
-      expect(occs[0].title).toBe('Giỗ ông nội (làm sớm)')
+      expect(occs[0].title).toBe('Family remembrance (moved)')
       expect(occs[0].startUtc).toBe('2026-04-25T00:00:00.000Z')
       expect(occs[0].isException).toBe(true)
     })

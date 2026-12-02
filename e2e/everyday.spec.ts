@@ -67,9 +67,6 @@ test('China Calendar can be enabled during setup and managed under Public holida
     await expect(welcome).toBeVisible()
     await welcome.getByRole('button', { name: 'Next', exact: true }).click()
     const setupOption = welcome.getByRole('button', { name: 'China Calendar (online)', exact: true })
-    const vietnamOption = welcome.getByRole('button', { name: 'Vietnamese holidays & Tết' })
-    await vietnamOption.click()
-    await expect(vietnamOption).toHaveAttribute('aria-pressed', 'true')
     await setupOption.click()
     await expect(setupOption).toHaveAttribute('aria-pressed', 'true')
     expect(await page.evaluate(async (url) => {
@@ -82,7 +79,6 @@ test('China Calendar can be enabled during setup and managed under Public holida
     const sidebar = page.getByRole('region', { name: 'Calendars', exact: true })
     const holidayGroup = sidebar.getByRole('button', { name: 'Holiday calendars', exact: true })
     const chinaCalendar = sidebar.getByText('中国日历', { exact: true })
-    await expect(sidebar.getByText('Ngày lễ Việt Nam', { exact: true })).toBeVisible()
     await expect(chinaCalendar).toBeVisible()
     await holidayGroup.click()
     await expect(chinaCalendar).toBeHidden()
@@ -210,7 +206,7 @@ test('List view opens on today, however many events the previous view had loaded
         title: 'Standup',
         dtStartUtc: start.toISOString(),
         dtEndUtc: new Date(start.getTime() + 15 * 60_000).toISOString(),
-        tzid: 'Asia/Ho_Chi_Minh',
+        tzid: 'Asia/Bangkok',
         rrule: 'FREQ=DAILY'
       })
     })

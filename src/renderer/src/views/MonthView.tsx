@@ -37,10 +37,10 @@ interface MonthViewProps {
 }
 
 /**
- * Today's cell is the only one tinted. The 1st of the month, mùng 1 and rằm
+ * Today's cell is the only one tinted. The 1st of the month, lunar days 1 and 15
  * used to tint theirs too, in four hues at 10%, which on the dark theme came out
  * as four near-identical muddy cells. Now each day is marked by its own shape -
- * today a filled circle, the 1st its month's name, mùng 1 and rằm a moon chip
+ * today a filled circle, the 1st its month's name, lunar days 1 and 15 a moon chip
  * (LunarLabel) - and the same marks appear in every view.
  */
 const TODAY_CELL_BACKGROUND = 'color-mix(in srgb, var(--color-today-mark) 10%, var(--color-bg-surface))'

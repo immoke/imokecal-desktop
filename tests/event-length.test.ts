@@ -27,7 +27,7 @@ describe('the length of a new event', () => {
   })
 
   it('ends the event that long after its start', () => {
-    const start = DateTime.fromISO('2026-11-12T09:00:00', { zone: 'Asia/Ho_Chi_Minh' })
+    const start = DateTime.fromISO('2026-11-12T09:00:00', { zone: 'Asia/Bangkok' })
     const clock = (setting: unknown): string => newEventEnd(start, setting).toFormat('yyyy-MM-dd HH:mm')
     expect(clock(15)).toBe('2026-11-12 09:15')
     expect(clock(45)).toBe('2026-11-12 09:45')
@@ -38,7 +38,7 @@ describe('the length of a new event', () => {
   })
 
   it('runs past midnight onto the next day, and always ends after it starts', () => {
-    const late = DateTime.fromISO('2026-11-12T23:30:00', { zone: 'Asia/Ho_Chi_Minh' })
+    const late = DateTime.fromISO('2026-11-12T23:30:00', { zone: 'Asia/Bangkok' })
     expect(newEventEnd(late, 60).toFormat('yyyy-MM-dd HH:mm')).toBe('2026-11-13 00:30')
     expect(newEventEnd(late, 120).toFormat('yyyy-MM-dd HH:mm')).toBe('2026-11-13 01:30')
     expect(newEventEnd(late, 15).toFormat('yyyy-MM-dd HH:mm')).toBe('2026-11-12 23:45')

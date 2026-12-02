@@ -19,7 +19,7 @@ import type { CalendarEvent } from '../src/shared/event-model'
  *   start lost that occurrence.
  * - Exchange and Outlook name zones the Windows way. "W. Europe Standard Time"
  *   is no IANA zone, so the series repeated in this computer's zone instead:
- *   a Berlin meeting seen from Vietnam was an hour off from late October.
+ *   a Berlin meeting seen from Bangkok was an hour off from late October.
  *
  * The old tests used no zone at all, which is why neither showed.
  */
@@ -62,9 +62,9 @@ describe('a series cut with UNTIL', () => {
   })
 
   it('east of UTC, keeps an occurrence that starts exactly at UNTIL', () => {
-    // 09:00 Ho Chi Minh is 02:00Z; UNTIL is inclusive.
-    const event = series('2026-07-06T09:00', 'Asia/Ho_Chi_Minh', 'FREQ=DAILY;UNTIL=20260710T020000Z')
-    const days = shown(event, 'Asia/Ho_Chi_Minh', '2026-07-01T00:00:00Z', '2026-07-20T00:00:00Z')
+    // 09:00 in Bangkok is 02:00Z; UNTIL is inclusive.
+    const event = series('2026-07-06T09:00', 'Asia/Bangkok', 'FREQ=DAILY;UNTIL=20260710T020000Z')
+    const days = shown(event, 'Asia/Bangkok', '2026-07-01T00:00:00Z', '2026-07-20T00:00:00Z')
     expect(days).toHaveLength(5)
     expect(days.at(-1)).toBe('2026-07-10 09:00')
   })
@@ -136,7 +136,7 @@ describe('Windows zone names', () => {
   let tz: string | undefined
   beforeEach(() => {
     tz = process.env.TZ
-    process.env.TZ = 'Asia/Ho_Chi_Minh' // far from Berlin, where this computer happens to be
+    process.env.TZ = 'Asia/Bangkok' // far from Berlin, where this computer happens to be
   })
   afterEach(() => {
     if (tz === undefined) delete process.env.TZ
@@ -152,12 +152,12 @@ describe('Windows zone names', () => {
   it('knows every Windows name it lists, in this runtime', () => {
     for (const [, name] of WINDOWS_ZONES) expect(ianaZoneFor(name), name).not.toBeNull()
     for (const name of Object.keys(READ_ONLY_WINDOWS_ZONES)) expect(ianaZoneFor(name), name).not.toBeNull()
-    expect(ianaZoneFor('Asia/Ho_Chi_Minh')).toBe('Asia/Ho_Chi_Minh')
+    expect(ianaZoneFor('Asia/Bangkok')).toBe('Asia/Bangkok')
     expect(ianaZoneFor('tzone://Microsoft/Custom')).toBeNull()
   })
 
   it('still sends Graph the same names as before', () => {
-    expect(windowsZoneFor('Asia/Ho_Chi_Minh')).toBe('SE Asia Standard Time')
+    expect(windowsZoneFor('Asia/Bangkok')).toBe('SE Asia Standard Time')
     expect(windowsZoneFor('Europe/Amsterdam')).toBe('W. Europe Standard Time')
     expect(windowsZoneFor('Australia/Sydney')).toBe('AUS Eastern Standard Time')
   })

@@ -63,19 +63,21 @@ function mapRowToCalendar(row: CalendarRow): Calendar {
   }
 }
 
+export const RETIRED_HOLIDAY_CALENDARS = "SELECT id FROM calendars WHERE holiday_type IS NOT NULL AND holiday_type <> 'international'"
+
 export class CalendarsRepo {
   constructor(private db: ISqliteDatabase) {}
 
   listCalendars(): Calendar[] {
     const rows = this.db
-      .prepare(`SELECT * FROM calendars WHERE id NOT IN (${MISSING_CALDAV_CALENDARS}) ORDER BY is_default DESC, name ASC`)
+      .prepare(`SELECT * FROM calendars WHERE id NOT IN (${MISSING_CALDAV_CALENDARS}) AND id NOT IN (${RETIRED_HOLIDAY_CALENDARS}) ORDER BY is_default DESC, name ASC`)
       .all<CalendarRow>()
     return rows.map(mapRowToCalendar)
   }
 
   getCalendarById(id: string): Calendar | null {
     const row = this.db
-      .prepare(`SELECT * FROM calendars WHERE id = ? AND id NOT IN (${MISSING_CALDAV_CALENDARS})`)
+      .prepare(`SELECT * FROM calendars WHERE id = ? AND id NOT IN (${MISSING_CALDAV_CALENDARS}) AND id NOT IN (${RETIRED_HOLIDAY_CALENDARS})`)
       .get<CalendarRow>(id)
     return row ? mapRowToCalendar(row) : null
   }

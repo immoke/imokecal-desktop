@@ -19,7 +19,7 @@ async function addEvents(page: Page): Promise<void> {
       location: 'Room 4',
       dtStartUtc: start.toISOString(),
       dtEndUtc: new Date(start.getTime() + 90 * 60_000).toISOString(),
-      tzid: 'Asia/Ho_Chi_Minh'
+      tzid: 'Asia/Bangkok'
     })
     const pad = (n: number) => String(n).padStart(2, '0')
     const day = new Date(now.getFullYear(), now.getMonth(), now.getDate())

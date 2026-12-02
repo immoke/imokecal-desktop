@@ -5,7 +5,7 @@ import { getVisibleRange, weekTitle } from '../src/shared/visible-range'
 import { buildMiniCalendarDays } from '../src/shared/mini-calendar-grid'
 
 // Wednesday 21 October 2026.
-const wednesday = DateTime.fromISO('2026-10-21T15:30:00', { zone: 'Asia/Ho_Chi_Minh' })
+const wednesday = DateTime.fromISO('2026-10-21T15:30:00', { zone: 'Asia/Bangkok' })
 
 describe('week start', () => {
   it('maps the setting to a Luxon weekday, Monday for anything unknown', () => {
@@ -39,10 +39,10 @@ describe('week start', () => {
 
   it('starts month and week ranges on the chosen day', () => {
     const sundayWeek = getVisibleRange(wednesday, 'week', 'en', 0)
-    expect(DateTime.fromISO(sundayWeek.startUtc).setZone('Asia/Ho_Chi_Minh').toISODate()).toBe('2026-10-18')
+    expect(DateTime.fromISO(sundayWeek.startUtc).setZone('Asia/Bangkok').toISODate()).toBe('2026-10-18')
     const sundayMonth = getVisibleRange(wednesday, 'month', 'en', 0)
     // October 2026 starts on a Thursday; a Sunday-first grid opens on 27 September.
-    expect(DateTime.fromISO(sundayMonth.startUtc).setZone('Asia/Ho_Chi_Minh').toISODate()).toBe('2026-09-27')
+    expect(DateTime.fromISO(sundayMonth.startUtc).setZone('Asia/Bangkok').toISODate()).toBe('2026-09-27')
     expect(getVisibleRange(wednesday, 'month', 'en').startUtc).not.toBe(sundayMonth.startUtc)
   })
 
@@ -54,9 +54,9 @@ describe('week start', () => {
 describe('week title', () => {
   it('names the month a week is in, or both months it spans', () => {
     expect(weekTitle(DateTime.fromISO('2026-10-19'), 'en')).toBe('October 2026')
-    expect(weekTitle(DateTime.fromISO('2026-10-19'), 'vi')).toBe('Tháng 10, 2026')
+    expect(weekTitle(DateTime.fromISO('2026-10-19'), 'zh-CN')).toBe('10 2026')
     expect(weekTitle(DateTime.fromISO('2026-10-26'), 'en')).toBe('Oct – Nov 2026')
-    expect(weekTitle(DateTime.fromISO('2026-10-26'), 'vi')).toBe('Tháng 10 – 11, 2026')
+    expect(weekTitle(DateTime.fromISO('2026-10-26'), 'zh-CN')).toBe('10 – 11 2026')
     expect(weekTitle(DateTime.fromISO('2026-12-28'), 'en')).toBe('Dec 2026 – Jan 2027')
   })
 })

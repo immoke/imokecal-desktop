@@ -3,8 +3,8 @@ import { resources } from '../src/renderer/src/i18n'
 
 /**
  * The setting that turns the lunar dates under the solar ones on and off was
- * called "Lunar & solar terms" ("Lịch âm & Tiết khí"), in Settings and on the
- * welcome's first page. xrncal shows no solar terms (tiết khí) anywhere, so the
+ * called "Lunar & solar terms" in Settings and on the
+ * welcome's first page. iMoke Calendar shows lunar dates, so the
  * name promised something the switch does not do. It is named for what it
  * shows, and no string in any language mentions solar terms.
  */
@@ -18,12 +18,12 @@ function strings(node: unknown): string[] {
 describe('the lunar dates setting', () => {
   it('is named for the lunar dates it shows', () => {
     expect(resources.en.translation.settings.lunar).toBe('Lunar dates')
-    expect(resources.vi.translation.settings.lunar).toBe('Ngày âm lịch')
+    expect(resources['zh-CN'].translation.settings.lunar).toBe('农历日期')
   })
 
   it('promises no solar terms in any language', () => {
     for (const [locale, bundle] of Object.entries(resources)) {
-      const promised = strings(bundle.translation).filter((s) => /solar term|tiết khí/i.test(s))
+      const promised = strings(bundle.translation).filter((s) => /solar term|节气/i.test(s))
       expect(promised, locale).toEqual([])
     }
   })

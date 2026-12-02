@@ -22,7 +22,7 @@ import { windowsShortDateFormat } from './system-date-format'
 import { IPC_CHANNELS } from '@shared/ipc-contract'
 import { applySavedSettingEffects } from './setting-effects'
 import { windowBackground } from './window-background'
-import { APP_ICON_PNG } from './app-icon'
+import { APP_NAME, WINDOWS_APP_ID, WINDOW_ICON, setWindowsTaskbarIdentity } from './app-icon'
 import { START_HIDDEN_ARG } from './launch-at-login'
 import { noticeRunningInTray, settleExistingProfile } from './first-run'
 import { icsPathsIn, queueOpenedFiles, setOpenedFileNotifier } from './opened-ics-files'
@@ -61,7 +61,8 @@ if (!app.isPackaged && process.env.XRNCAL_USER_DATA_DIR) app.setPath('userData',
 // and the installer's Start-menu shortcut is registered under the appId
 // (electron-builder.yml). Without the same id here, reminders could be shown
 // under a generic Electron name or not at all.
-if (process.platform === 'win32') app.setAppUserModelId('app.xrncal.desktop')
+app.setName(APP_NAME)
+if (process.platform === 'win32') app.setAppUserModelId(WINDOWS_APP_ID)
 
 // An installed build will not run with a debugging port or inspector open:
 // either would let any program running as the user drive the window that
@@ -107,10 +108,8 @@ if (!gotTheLock) {
       autoHideMenuBar: true,
       // In the theme the renderer is about to draw, so it opens without a flash.
       backgroundColor: windowBackground(),
-      // Linux shows this in the dock and window switcher when the app was not
-      // started from its .desktop entry (a bare AppImage); Windows takes the exe's.
-      ...(process.platform === 'linux' ? { icon: APP_ICON_PNG } : {}),
-      title: 'iMoke Calendar',
+      icon: WINDOW_ICON,
+      title: APP_NAME,
       webPreferences: {
         preload: join(__dirname, '../preload/index.js'),
         sandbox: true,
@@ -119,6 +118,8 @@ if (!gotTheLock) {
         webSecurity: true
       }
     })
+
+    setWindowsTaskbarIdentity(mainWindow)
 
     mainWindow.on('ready-to-show', () => {
       mainWindow?.show()

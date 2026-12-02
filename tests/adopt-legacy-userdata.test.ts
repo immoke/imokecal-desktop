@@ -30,7 +30,7 @@ describe('adoptLegacyUserData', () => {
   function seedLegacy(): ReturnType<typeof createSqliteDriver> {
     const db = createSqliteDriver(join(legacyDir, 'gone-calendar.sqlite'))
     db.exec('CREATE TABLE events (id TEXT PRIMARY KEY, title TEXT NOT NULL)')
-    db.prepare('INSERT INTO events (id, title) VALUES (?, ?)').run('ev-1', 'Giỗ ông nội')
+    db.prepare('INSERT INTO events (id, title) VALUES (?, ?)').run('ev-1', 'Family remembrance')
     writeFileSync(join(legacyDir, 'gone-calendar.env'), 'GOOGLE_OAUTH_CLIENT_ID=abc')
     return db
   }
@@ -48,7 +48,7 @@ describe('adoptLegacyUserData', () => {
     const legacy = seedLegacy()
     try {
       expect(adoptLegacyUserData(newDir)).toBe(true)
-      expect(titlesIn(join(newDir, 'xrncal.sqlite'))).toEqual(['Giỗ ông nội'])
+      expect(titlesIn(join(newDir, 'xrncal.sqlite'))).toEqual(['Family remembrance'])
     } finally {
       legacy.close()
     }
@@ -68,7 +68,7 @@ describe('adoptLegacyUserData', () => {
     const legacy = seedLegacy()
     try {
       adoptLegacyUserData(newDir)
-      expect(titlesIn(join(legacyDir, 'gone-calendar.sqlite'))).toEqual(['Giỗ ông nội'])
+      expect(titlesIn(join(legacyDir, 'gone-calendar.sqlite'))).toEqual(['Family remembrance'])
     } finally {
       legacy.close()
     }

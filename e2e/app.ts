@@ -12,7 +12,7 @@ export interface RunningApp {
 }
 
 /**
- * The built app on a fresh profile, in a fixed zone (Asia/Ho_Chi_Minh, UTC+7
+ * The built app on a fresh profile, in a fixed zone (Asia/Bangkok, UTC+7
  * all year) so times read the same on every machine. On Linux without a display
  * (CI) run it under xvfb-run.
  *
@@ -38,7 +38,7 @@ export async function launchApp(
     env: {
       ...process.env,
       XRNCAL_USER_DATA_DIR: profile,
-      TZ: 'Asia/Ho_Chi_Minh',
+      TZ: 'Asia/Bangkok',
       LANG: 'en_GB.UTF-8',
       LANGUAGE: 'en_GB',
       LC_ALL: 'en_GB.UTF-8'

@@ -200,7 +200,7 @@ function during(
 const at = (hour: number): { dtStartUtc: string; dtEndUtc: string; tzid: string } => ({
   dtStartUtc: `2026-12-0${1 + (hour % 9)}T0${hour % 10}:00:00.000Z`,
   dtEndUtc: `2026-12-0${1 + (hour % 9)}T0${hour % 10}:30:00.000Z`,
-  tzid: 'Asia/Ho_Chi_Minh'
+  tzid: 'Asia/Bangkok'
 })
 
 describe('changing an event’s calendar, against Radicale', () => {
@@ -296,7 +296,7 @@ describe('changing an event’s calendar, against Radicale', () => {
   })
 
   it('moves an event whose calendar is changed while the calendar it goes to is being read', async () => {
-    const id = laptop.events.createEvent({ calendarId: WORK, title: 'Đọc sách', ...at(5) }).id
+    const id = laptop.events.createEvent({ calendarId: WORK, title: '读书', ...at(5) }).id
     await laptop.sync()
     // Something new in Study, so the next poll reads it.
     expect((await dav('PUT', `${STUDY}phone-1.ics`, vevent('phone-1', 'From the phone'), { 'Content-Type': 'text/calendar' })).status).toBe(201)
@@ -307,7 +307,7 @@ describe('changing an event’s calendar, against Radicale', () => {
     expect(edit.fired()).toBe(true)
     vi.stubGlobal('fetch', realFetch)
     await laptop.sync()
-    await expectOnlyIn('Đọc sách', STUDY)
+    await expectOnlyIn('读书', STUDY)
   })
 
   it('moves on from a second change made before the first was sent', async () => {
@@ -401,7 +401,7 @@ describe('changing an event’s calendar, against Radicale', () => {
       title: 'Gym',
       dtStartUtc: '2026-12-07T11:00:00.000Z',
       dtEndUtc: '2026-12-07T12:00:00.000Z',
-      tzid: 'Asia/Ho_Chi_Minh',
+      tzid: 'Asia/Bangkok',
       rrule: 'FREQ=WEEKLY;COUNT=6'
     }).id
     await laptop.sync()

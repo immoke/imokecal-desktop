@@ -17,19 +17,19 @@ describe('IPC Channels and Contracts', () => {
   })
 
   it('should support valid AppLocale values', () => {
-    const validLocales: AppLocale[] = ['vi', 'en']
-    expect(validLocales).toContain('vi')
+    const validLocales: AppLocale[] = ['zh-CN', 'en']
+    expect(validLocales).toContain('zh-CN')
     expect(validLocales).toContain('en')
   })
 
   it('should fulfill XrncalAPI contract mock implementation', async () => {
-    let mockLocale: AppLocale = 'vi'
+    let mockLocale: AppLocale = 'zh-CN'
     const mockXrncal: XrncalAPI = {
       app: {
         getVersion: async () => '0.1.0',
         getLocale: async () => mockLocale,
         setLocale: async (loc: AppLocale) => {
-          if (loc === 'vi' || loc === 'en') {
+          if (loc === 'zh-CN' || loc === 'en') {
             mockLocale = loc
             return true
           }
@@ -255,7 +255,7 @@ describe('IPC Channels and Contracts', () => {
     }
 
     expect(await mockXrncal.app.getVersion()).toBe('0.1.0')
-    expect(await mockXrncal.app.getLocale()).toBe('vi')
+    expect(await mockXrncal.app.getLocale()).toBe('zh-CN')
     expect(await mockXrncal.app.setLocale('en')).toBe(true)
     expect(await mockXrncal.app.getLocale()).toBe('en')
     expect(await mockXrncal.app.getPlatform()).toBe('win32')

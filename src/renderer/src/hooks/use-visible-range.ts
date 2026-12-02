@@ -8,7 +8,7 @@ export { getVisibleRange }
 export function useVisibleRange(
   anchorDate: DateTime,
   view: CalendarViewType,
-  locale: string = 'vi',
+  locale: string = 'en',
   firstDayOfWeek: number = 1
 ): VisibleRange {
   return useMemo(

@@ -9,6 +9,7 @@ import { withCalendarColors } from '@shared/event-colors'
 import { DateTime } from 'luxon'
 import { windowBackground } from './window-background'
 import { miniWindowPosition } from './mini-window-position'
+import { APP_NAME, WINDOW_ICON } from './app-icon'
 
 let miniWindow: BrowserWindow | null = null
 /**
@@ -35,7 +36,8 @@ function createMiniWindow(): BrowserWindow {
     alwaysOnTop: true,
     skipTaskbar: true,
     backgroundColor: windowBackground(),
-    title: 'iMoke Calendar Mini',
+    icon: WINDOW_ICON,
+    title: `${APP_NAME} Mini`,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: true,

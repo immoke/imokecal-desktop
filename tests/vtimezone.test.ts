@@ -28,7 +28,7 @@ const ZONES: [string, number, boolean][] = [
   ['Australia/Sydney', 2024, true],
   // Sydney moved its summer time in 2008; the older years are listed one by one.
   ['Australia/Sydney', 2006, true],
-  ['Asia/Ho_Chi_Minh', 2026, true],
+  ['Asia/Bangkok', 2026, true],
   ['Europe/Berlin', 2026, true],
   ['America/New_York', 2026, true],
   // The US moved its summer time in 2007.
@@ -102,9 +102,9 @@ describe('VTIMEZONE from the zone database', () => {
   })
 
   it('gives a zone without summer time one observance', () => {
-    expect(vtimezoneLines('Asia/Ho_Chi_Minh', 2026)).toEqual([
+    expect(vtimezoneLines('Asia/Bangkok', 2026)).toEqual([
       'BEGIN:VTIMEZONE',
-      'TZID:Asia/Ho_Chi_Minh',
+      'TZID:Asia/Bangkok',
       'BEGIN:STANDARD',
       'DTSTART:19700101T000000',
       'TZOFFSETFROM:+0700',
@@ -210,11 +210,11 @@ describe('generateIcs writes a timed event in its own zone', () => {
     const ics = generateIcs(CALENDAR, [
       event({ id: 'a', uid: 'a' }),
       event({ id: 'b', uid: 'b', dtStartUtc: '2023-06-01T00:00:00.000Z', dtEndUtc: '2023-06-01T01:00:00.000Z' }),
-      event({ id: 'c', uid: 'c', tzid: 'Asia/Ho_Chi_Minh' }),
+      event({ id: 'c', uid: 'c', tzid: 'Asia/Bangkok' }),
       event({ id: 'd', uid: 'd', allDay: true, dtStartUtc: '2026-03-05T00:00:00.000Z', dtEndUtc: '2026-03-05T23:59:59.999Z' })
     ])
     expect(ics.match(/TZID:Australia\/Sydney\r\n/g)).toHaveLength(1)
-    expect(ics.match(/TZID:Asia\/Ho_Chi_Minh\r\n/g)).toHaveLength(1)
+    expect(ics.match(/TZID:Asia\/Bangkok\r\n/g)).toHaveLength(1)
     expect(ics).toContain('DTSTART:20220403T030000')
     expect(ics).toContain('DTSTART;VALUE=DATE:20260305')
   })

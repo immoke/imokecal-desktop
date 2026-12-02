@@ -31,7 +31,7 @@ export function expandOccurrences(
     throw new Error(`Invalid range parameters: ${rangeStartUtc}, ${rangeEndUtc}`)
   }
 
-  // Yearly lunar-date recurrence (âm lịch anniversaries / giỗ)
+  // Yearly lunar-date recurrence
   if (event.lunarRule) {
     return expandLunarOccurrences(event, exceptions, rangeStart, rangeEnd, coveredYears)
   }
@@ -219,7 +219,7 @@ function expandRruleOccurrences(
     //
     // Exchange and Outlook name zones the Windows way ("W. Europe Standard
     // Time"), which is no IANA zone; read in this computer's zone, a Berlin
-    // meeting viewed from Vietnam sat an hour off for half the year. Those
+    // meeting viewed from a different time zone sat an hour off for half the year. Those
     // names are translated first.
     const zone = event.allDay || !event.tzid ? 'utc' : (ianaZoneFor(event.tzid) ?? 'local')
     const toWallClockUtc = (dt: DateTime): Date =>
@@ -258,7 +258,7 @@ function expandRruleOccurrences(
     // the second before the cut. Everything else here is wall clock dressed as
     // UTC, so UNTIL moves into the same space. Left as it was, a New York series
     // cut at 08:59:59 local (12:59:59Z) still showed its 09:00 that day, and a
-    // Ho Chi Minh series ending at its last 09:00 (02:00Z) lost that occurrence.
+    // Bangkok series ending at its last 09:00 (02:00Z) lost that occurrence.
     const inWallClock = (rule: string): string =>
       rule.replace(/UNTIL=(\d{8}T\d{6})Z/gi, (whole, stamp: string) => {
         const until = DateTime.fromFormat(stamp, "yyyyMMdd'T'HHmmss", { zone: 'utc' })

@@ -3,8 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { DateTime } from 'luxon'
 import type { ExpandedOccurrence } from '@shared/event-model'
 import { DEFAULT_EVENT_COLOR } from '@shared/mini-calendar-grid'
-import { convertSolarToLunar, formatLunarLabel } from '@shared/lunar-vietnam'
-import { chineseLunarLabel, usesChineseLunar } from '@shared/lunar-calendar'
+import { chineseLunarLabel, englishLunarLabel } from '@shared/lunar-calendar'
 import { segmentDayMinutes, segmentTimedOccurrence } from '@shared/timed-event-segments'
 import { formatClockTime, type TimeFormatPref } from '@shared/time-format'
 import { getVisibleRange } from '@shared/visible-range'
@@ -60,7 +59,7 @@ const startTime = (occ: ExpandedOccurrence, timeFormat: TimeFormatPref): string 
 
 /**
  * The zone the times are in, by name and offset on `day` ("Indochina Time
- * (GMT+7)"). Not the IANA id: Chromium still calls Vietnam's "Asia/Saigon".
+ * (GMT+7)"). Not the IANA id: A region may use an older IANA alias.
  */
 function zoneCaption(day: DateTime, locale: string): string {
   const offset = day.toFormat("'GMT'Z")
@@ -68,9 +67,9 @@ function zoneCaption(day: DateTime, locale: string): string {
   return !name || name.startsWith('GMT') || name.startsWith('UTC') ? offset : `${name} (${offset})`
 }
 
-/** The 1st names its month: "1 Nov"; in Vietnamese "1/11", as dates are written there. */
+/** The 1st names its month, for example "1 Nov". */
 function firstOfMonth(day: DateTime, locale: string): string {
-  return locale === 'vi' ? `${day.day}/${day.month}` : day.setLocale(locale).toFormat('d MMM')
+  return day.setLocale(locale).toFormat('d MMM')
 }
 
 function hourLabel(hour: number, timeFormat: TimeFormatPref): string {
@@ -117,14 +116,14 @@ const WeekPage: React.FC<PrintSheetProps> = ({ period, occurrences, timeFormat, 
       <div className="gc-print-days">
         <div />
         {days.map((day, i) => {
-          const lunar = showLunar && !usesChineseLunar(i18n.language) ? convertSolarToLunar(day.day, day.month, day.year) : null
+
           return (
             <div key={dayKeys[i]} className="gc-print-dayhead">
               <span className="gc-print-wd">{labels[i]}</span>
               <span className="gc-print-dn">{day.day}</span>
               {showLunar && (
                 <span className="gc-print-lunar">
-                  {lunar ? `${lunar.day}/${lunar.month}${lunar.leap ? '*' : ''}` : chineseLunarLabel(day.day, day.month, day.year).label}
+                  {i18n.language.startsWith('zh') ? chineseLunarLabel(day.day, day.month, day.year).label : englishLunarLabel(day.day, day.month, day.year, true)}
                 </span>
               )}
             </div>
@@ -237,9 +236,9 @@ const MonthPage: React.FC<PrintSheetProps> = ({ period, occurrences, timeFormat,
                 <span className="gc-print-dn">{day.day === 1 ? firstOfMonth(day, i18n.language) : day.day}</span>
                 {showLunar && (
                   <span className="gc-print-lunar">
-                    {usesChineseLunar(i18n.language)
+                    {i18n.language.startsWith('zh')
                       ? chineseLunarLabel(day.day, day.month, day.year).label
-                      : formatLunarLabel(convertSolarToLunar(day.day, day.month, day.year)).label}
+                      : englishLunarLabel(day.day, day.month, day.year)}
                   </span>
                 )}
               </div>

@@ -5,7 +5,6 @@ import type { Calendar } from '@shared/event-model'
 import { CHINA_CALENDAR_URL, type HolidayCalendarOption } from '@shared/holiday-calendars'
 
 const OPTIONS = [
-  { type: 'vietnam', icon: '🇻🇳' },
   { type: 'china', icon: '🇨🇳' },
   { type: 'international', icon: '🌐' }
 ] as const

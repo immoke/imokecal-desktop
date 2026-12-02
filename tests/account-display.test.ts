@@ -47,7 +47,7 @@ describe('groupCalendars', () => {
     const groups = groupCalendars(
       [google, server, local],
       [
-        cal('Ngày lễ Việt Nam', LOCAL_ACCOUNT_ID, { isReadOnly: true, holidayType: 'vietnam' }),
+        cal('International Holidays', LOCAL_ACCOUNT_ID, { isReadOnly: true, holidayType: 'international' }),
         cal('Work', 'acc_google'),
         cal('Personal', 'acc_caldav'),
         cal('Notes', LOCAL_ACCOUNT_ID)
@@ -57,7 +57,7 @@ describe('groupCalendars', () => {
       [LOCAL_ACCOUNT_ID, ['Notes']],
       ['acc_caldav', ['Personal']],
       ['acc_google', ['Work']],
-      ['holidays', ['Ngày lễ Việt Nam']]
+      ['holidays', ['International Holidays']]
     ])
   })
 
@@ -65,7 +65,6 @@ describe('groupCalendars', () => {
     const groups = groupCalendars(
       [local],
       [
-        cal('Vietnam', LOCAL_ACCOUNT_ID, { isReadOnly: true, holidayType: 'vietnam' }),
         cal('International', LOCAL_ACCOUNT_ID, { isReadOnly: true, holidayType: 'international' }),
         cal('China', LOCAL_ACCOUNT_ID, { isReadOnly: true, name: 'Renamed feed', subscriptionUrl: CHINA_CALENDAR_URL }),
         cal('Custom feed', LOCAL_ACCOUNT_ID, { isReadOnly: true, name: '中国日历', subscriptionUrl: 'https://example.com/f.ics' }),
@@ -75,18 +74,18 @@ describe('groupCalendars', () => {
     expect(groups.map((g) => [g.key, g.kind, g.calendars.map((c) => c.id).sort()])).toEqual([
       [LOCAL_ACCOUNT_ID, 'local', ['Notes']],
       ['subscriptions', 'subscription', ['Custom feed']],
-      ['holidays', 'holidays', ['China', 'International', 'Vietnam']]
+      ['holidays', 'holidays', ['China', 'International']]
     ])
   })
 
   it('keeps a calendar that is only named like a holiday calendar in its own account', () => {
     const groups = groupCalendars(
       [local, google],
-      [cal('International Holidays', LOCAL_ACCOUNT_ID), cal('Ngày lễ Việt Nam', 'acc_google', { isReadOnly: true })]
+      [cal('International Holidays', LOCAL_ACCOUNT_ID), cal('International Holidays', 'acc_google', { isReadOnly: true })]
     )
     expect(groups.map((g) => [g.key, g.calendars.map((c) => c.name)])).toEqual([
       [LOCAL_ACCOUNT_ID, ['International Holidays']],
-      ['acc_google', ['Ngày lễ Việt Nam']]
+      ['acc_google', ['International Holidays']]
     ])
   })
 
@@ -194,7 +193,7 @@ describe('removing a calendar on this computer', () => {
   const server = account('acc_caldav', 'caldav', '2026-02-01T00:00:00Z')
   const google = account('acc_google', 'google', '2026-03-01T00:00:00Z')
   const personal = cal('calendar-local-default', LOCAL_ACCOUNT_ID, { name: 'Personal Calendar', isDefault: true })
-  const holidays = cal('cal_holidays', LOCAL_ACCOUNT_ID, { isReadOnly: true, holidayType: 'vietnam' })
+  const holidays = cal('cal_holidays', LOCAL_ACCOUNT_ID, { isReadOnly: true, holidayType: 'international' })
   const feed = cal('cal_feed', LOCAL_ACCOUNT_ID, { isReadOnly: true, subscriptionUrl: 'https://example.com/team.ics' })
 
   it('is offered for the default calendar too, while another calendar can be written to', () => {

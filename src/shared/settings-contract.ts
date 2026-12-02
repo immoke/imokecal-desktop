@@ -6,7 +6,6 @@ import type { CalendarViewType } from './visible-range'
 
 export const APP_LANGUAGES = {
   en: 'English',
-  vi: 'Tiếng Việt',
   'zh-CN': '简体中文'
 } as const
 

@@ -1,11 +1,5 @@
 import { Lunar, Solar } from 'lunar-javascript'
 import type { LunarRecurrenceSpec } from './event-model'
-import { convertSolarToLunar, nextLunarOccurrences, resolveLunarOccurrence } from './lunar-vietnam'
-
-export function usesChineseLunar(locale: string): boolean {
-  return /^zh(?:-|$)/i.test(locale)
-}
-
 const chineseDates = new Map<string, ReturnType<ReturnType<typeof Solar.fromYmd>['getLunar']>>()
 
 function toChineseLunar(day: number, month: number, year: number) {
@@ -30,11 +24,7 @@ export function chineseLunarLabel(day: number, month: number, year: number, full
   }
 }
 
-export function lunarRuleForDate(day: number, month: number, year: number, chinese: boolean): LunarRecurrenceSpec {
-  if (!chinese) {
-    const lunar = convertSolarToLunar(day, month, year)
-    return { day: lunar.day, month: lunar.month, leap: lunar.leap }
-  }
+export function lunarRuleForDate(day: number, month: number, year: number): LunarRecurrenceSpec {
   const lunar = toChineseLunar(day, month, year)
   return { day: lunar.getDay(), month: Math.abs(lunar.getMonth()), leap: lunar.getMonth() < 0, calendar: 'chinese' }
 }
@@ -49,10 +39,85 @@ function chineseLunarToSolar(day: number, month: number, year: number, leap = fa
   }
 }
 
-export function resolveCalendarLunarOccurrence(spec: LunarRecurrenceSpec, year: number): string | null {
-  return resolveLunarOccurrence(spec, year, spec.calendar === 'chinese' ? chineseLunarToSolar : undefined)
+const lunarOccurrenceCache = new Map<string, string | null>()
+
+function toIsoDate(d: { day: number; month: number; year: number }): string {
+  const mm = String(d.month).padStart(2, '0')
+  const dd = String(d.day).padStart(2, '0')
+  return `${d.year}-${mm}-${dd}`
 }
 
-export function nextCalendarLunarOccurrences(spec: LunarRecurrenceSpec, fromIsoDate: string, count: number): string[] {
-  return nextLunarOccurrences(spec, fromIsoDate, count, spec.calendar === 'chinese' ? chineseLunarToSolar : undefined)
+/**
+ * Resolve a yearly lunar anniversary spec to its Gregorian date in `gregorianYear`.
+ * Returns an ISO date string (YYYY-MM-DD) or null when it cannot be placed in
+ * that year.
+ *
+ * Fallbacks:
+ * - a leap-month anniversary in a year that has no such leap month falls back to
+ *   the ordinary month;
+ * - a day-30 anniversary in a 29-day lunar month falls back to day 29.
+ *
+ * Note: anniversaries in lunar months 11-12 straddle the Gregorian new year and
+ * may occasionally land twice or skip a year across consecutive Gregorian years.
+ */
+export function resolveCalendarLunarOccurrence(
+  spec: LunarRecurrenceSpec,
+  gregorianYear: number
+): string | null {
+  const key = `${spec.day}-${spec.month}-${spec.leap ? 1 : 0}@${gregorianYear}`
+  const cached = lunarOccurrenceCache.get(key)
+  if (cached !== undefined) return cached
+
+  const candidates: Array<{ day: number; month: number; leap: boolean }> = [
+    { day: spec.day, month: spec.month, leap: spec.leap }
+  ]
+  if (spec.leap) {
+    candidates.push({ day: spec.day, month: spec.month, leap: false })
+  }
+  if (spec.day === 30) {
+    candidates.push({ day: 29, month: spec.month, leap: spec.leap })
+    if (spec.leap) candidates.push({ day: 29, month: spec.month, leap: false })
+  }
+
+  let result: string | null = null
+  outer: for (const lunarYear of [gregorianYear, gregorianYear - 1]) {
+    for (const c of candidates) {
+      const solar = chineseLunarToSolar(c.day, c.month, lunarYear, c.leap)
+      if (solar && solar.year === gregorianYear) {
+        result = toIsoDate(solar)
+        break outer
+      }
+    }
+  }
+
+  if (lunarOccurrenceCache.size >= 4096) lunarOccurrenceCache.clear()
+  lunarOccurrenceCache.set(key, result)
+  return result
+}
+
+/**
+ * The next `count` dates (YYYY-MM-DD) of a yearly lunar anniversary, from
+ * `fromIsoDate` on, that day included: what is still to come, not this year's
+ * date once it has gone by.
+ */
+export function nextCalendarLunarOccurrences(
+  spec: LunarRecurrenceSpec,
+  fromIsoDate: string,
+  count: number
+): string[] {
+  const out: string[] = []
+  const firstYear = Number(fromIsoDate.slice(0, 4))
+  // Each year has at most one date, and one that cannot place the date is
+  // skipped (see resolveLunarOccurrence), so a few years past `count` is enough.
+  for (let year = firstYear; out.length < count && year <= firstYear + count + 2; year++) {
+    const iso = resolveCalendarLunarOccurrence(spec, year)
+    if (iso && iso >= fromIsoDate) out.push(iso)
+  }
+  return out
+}
+
+/** A compact numeric date for the English UI and print layouts. */
+export function englishLunarLabel(day: number, month: number, year: number, full = false): string {
+  const lunar = lunarRuleForDate(day, month, year)
+  return full || lunar.day === 1 ? `${lunar.day}/${lunar.month}${lunar.leap ? '*' : ''}` : String(lunar.day)
 }

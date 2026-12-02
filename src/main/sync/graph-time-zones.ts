@@ -7,13 +7,13 @@ import { WINDOWS_ZONES, ianaZoneFor } from '@shared/windows-time-zones'
  * Graph documents `timeZone` as a Windows zone name ("SE Asia Standard Time")
  * or one of a fixed list of IANA names, and warns that create and update may not
  * take all of those. Events went out with whatever IANA zone they had -
- * Asia/Ho_Chi_Minh is not on the list. A Windows name is the form Graph is sure
+ * Asia/Bangkok is not on the list. A Windows name is the form Graph is sure
  * to take, and a series needs a real zone (not UTC) to keep its clock time when
  * summer time starts or ends.
  *
  * The names and their zones live in shared/windows-time-zones.ts. Any other
  * IANA zone is matched to the first one there that keeps the same
- * clock - the same UTC offset on every day of the coming year - so Asia/Ho_Chi_Minh
+ * clock - the same UTC offset on every day of the coming year - so Asia/Bangkok
  * goes out as SE Asia Standard Time (Asia/Bangkok's) and Europe/Amsterdam as
  * W. Europe Standard Time (Europe/Berlin's).
  */

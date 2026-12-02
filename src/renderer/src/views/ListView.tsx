@@ -216,7 +216,7 @@ export const ListView: React.FC<ListViewProps> = ({
                 >
                   {date.setLocale(i18n.language).toFormat(dateFormat)}
                 </span>
-                {/* Beside the date, not out at the row's far end: mùng 1 and rằm
+                {/* Beside the date, not out at the row's far end: lunar days 1 and 15
                     are read with the date they fall on. */}
                 {showLunar && (
                   <LunarLabel day={date.day} month={date.month} year={date.year} full className="shrink-0" />

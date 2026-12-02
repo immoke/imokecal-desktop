@@ -69,7 +69,7 @@ describe('reminder lists', () => {
 
 describe('when reminders ring', () => {
   it('counts all-day reminders back from local midnight on the date', () => {
-    const anchor = reminderAnchorMs('2026-09-24T00:00:00.000Z', true, 'Asia/Ho_Chi_Minh')
+    const anchor = reminderAnchorMs('2026-09-24T00:00:00.000Z', true, 'Asia/Bangkok')
     expect(new Date(anchor).toISOString()).toBe('2026-09-23T17:00:00.000Z')
     // 900 minutes before = the day before at 09:00 local.
     expect(new Date(anchor - 900 * MIN).toISOString()).toBe('2026-09-23T02:00:00.000Z')

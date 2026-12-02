@@ -46,7 +46,7 @@ function withZone<T>(zone: string, fn: () => T): T {
 }
 
 describe('layoutAllDayEvents', () => {
-  for (const zone of ['UTC', 'Australia/Sydney', 'Asia/Ho_Chi_Minh', 'America/Los_Angeles']) {
+  for (const zone of ['UTC', 'Australia/Sydney', 'Asia/Bangkok', 'America/Los_Angeles']) {
     describe(`in ${zone}`, () => {
       it('places a single-day bar on its own column, one day wide', () => {
         withZone(zone, () => {

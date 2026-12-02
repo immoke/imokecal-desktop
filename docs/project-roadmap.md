@@ -32,13 +32,13 @@ All 10 planned phases are **complete**. The codebase ships R1 + R2 + R3 + Stretc
 - ✅ Recurring event create + edit (this / this-and-future / all)
 - ✅ Drag-and-drop with Move / Copy / Cancel popover
 - ✅ Week numbers (ISO, toggle in settings)
-- ✅ Vietnamese lunar secondary labels (toggle)
+- ✅ Chinese lunar secondary labels (toggle)
 - ✅ Google Calendar OAuth + two-way sync
 - ✅ Offline: browse and mutate local cache; sync when online
 - ✅ OS notifications for reminders (Windows + Linux)
 - ✅ Show/hide calendars; color per calendar; optional color per event
 - ✅ Light / dark / system theme
-- ✅ UI language vi + en
+- ✅ UI language zh-CN and en
 
 ## R2 Features (Complete)
 
@@ -60,7 +60,7 @@ All 10 planned phases are **complete**. The codebase ships R1 + R2 + R3 + Stretc
 
 - ✅ Global keyboard shortcuts (T=today, 1–5=views, N/C=new, /=search, ?=help)
 - ✅ Adaptive sync polling (20s focused / 5m blurred)
-- ✅ Vietnamese and International holiday calendar subscriptions
+- ✅ Chinese and international holiday calendar subscriptions
 - ✅ Copy single recurring instance (separate from full-series copy)
 
 ## Added after 0.1.0 (2026-10)
@@ -81,7 +81,7 @@ All 10 planned phases are **complete**. The codebase ships R1 + R2 + R3 + Stretc
   even after it was closed to the tray; editing an event opened from the grid no longer deletes
   its guests; CalDAV pulls keep meeting links and colours.
 - ✅ **Search that works:** the full-text index never matched (it was built contentless) and slowed
-  every write; rebuilt, it now also finds words without their diacritics ("hop" finds "họp").
+  every write; rebuilt, it now also finds words without their diacritics ("cafe" finds "Café").
 - ✅ **Sync robustness:** CalDAV pulls download only the events whose etag changed; an edit here
   keeps what other CalDAV clients stored on the event; each account shows why its sync failed;
   a stalled response body can no longer stop sync until restart.
@@ -152,9 +152,9 @@ Built to make xrncal usable by someone who is not its developer:
 - ✅ **One CalDAV account per user** (2026-11): every account on an https server was stored under
   one id, so adding a second replaced the first one's password. Accounts already merged that way
   are separated the next time either is connected.
-- ✅ **Type the when into the title** (2026-11): "Họp 3h chiều thứ 6", "Lunch tomorrow at
-  12:30", "Giỗ ông 12/8 âm lịch" fill a new event's date, time and repeat (or lunar
-  anniversary), in Vietnamese and English, and the title is saved without them.
+- ✅ **Type the when into the title** (2026-11): "Lunch tomorrow at
+  12:30" fill a new event's date, time and repeat (or lunar
+  anniversary), in English, and the title is saved without them.
 - ✅ **Print or save as PDF** (2026-11): `Ctrl+P` prints the week or month on one A4 landscape
   page, with lunar dates, on paper colours whatever the theme.
 - ✅ **Deleting one week of a CalDAV series** (2026-11): the deleted week went up as a

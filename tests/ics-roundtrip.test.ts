@@ -127,7 +127,7 @@ describe('ICS Parse, Generate & Roundtrip', () => {
     expect(ny.dtEndUtc).toBe('2026-10-10T14:00:00.000Z')
     expect(ny.exdate).toBe('2026-10-17T13:00:00.000Z')
     expect(ny.tzid).toBe('America/New_York')
-    expect(parseIcsContent(ics('Asia/Ho_Chi_Minh'), 'cal-test').events[0].dtStartUtc).toBe('2026-10-10T02:00:00.000Z')
+    expect(parseIcsContent(ics('Asia/Bangkok'), 'cal-test').events[0].dtStartUtc).toBe('2026-10-10T02:00:00.000Z')
   })
 
   it('writes a meeting link as it is: a URL is not text, and readers do not unescape it', () => {

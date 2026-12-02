@@ -4,7 +4,7 @@
 -- matched through it and its update trigger scanned the whole index on every
 -- UPDATE without removing the old entry. This one reads its text from events by
 -- rowid, re-indexes only when title, notes or location change, and folds
--- diacritics ("gio" finds "Giỗ").
+-- diacritics ("cafe" finds "Café").
 DROP TRIGGER IF EXISTS trg_events_fts_insert;
 DROP TRIGGER IF EXISTS trg_events_fts_update;
 DROP TRIGGER IF EXISTS trg_events_fts_delete;

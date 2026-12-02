@@ -23,7 +23,7 @@ const event = (extra: Partial<CalendarEvent> = {}): CalendarEvent => ({
   title: 'Standup',
   dtStartUtc: '2026-03-02T02:00:00.000Z',
   dtEndUtc: '2026-03-02T02:30:00.000Z',
-  tzid: 'Asia/Ho_Chi_Minh',
+  tzid: 'Asia/Bangkok',
   allDay: false,
   dirty: false,
   isDeleted: false,
@@ -39,7 +39,7 @@ const occurrence = (extra: Partial<ExpandedOccurrence> = {}): ExpandedOccurrence
   title: 'Review',
   startUtc: '2026-03-03T02:00:00.000Z',
   endUtc: '2026-03-03T03:00:00.000Z',
-  tzid: 'Asia/Ho_Chi_Minh',
+  tzid: 'Asia/Bangkok',
   allDay: false,
   isRecurring: true,
   isException: false,
@@ -262,8 +262,8 @@ describe('what a save sends for the repeat rule', () => {
  */
 describe('keepDraftPreview', () => {
   const slot = (endHour = 10, color = '#4A90E2') => ({
-    start: DateTime.fromISO('2026-03-02T09:00:00', { zone: 'Asia/Ho_Chi_Minh' }),
-    end: DateTime.fromISO(`2026-03-02T${endHour}:00:00`, { zone: 'Asia/Ho_Chi_Minh' }),
+    start: DateTime.fromISO('2026-03-02T09:00:00', { zone: 'Asia/Bangkok' }),
+    end: DateTime.fromISO(`2026-03-02T${endHour}:00:00`, { zone: 'Asia/Bangkok' }),
     allDay: false,
     color
   })

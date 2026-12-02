@@ -34,7 +34,7 @@ export function subscribeHolidayCalendar(
 
   const years: number[] = []
   for (let y = currentYear - 1; y <= currentYear + YEARS_AHEAD; y++) years.push(y)
-  const eventsToCreate = generateHolidayEvents(holidayCal.id, type, years)
+  const eventsToCreate = generateHolidayEvents(holidayCal.id, years)
 
   db.transaction(() => {
     eventsRepo.deleteEventsByCalendar(holidayCal.id)

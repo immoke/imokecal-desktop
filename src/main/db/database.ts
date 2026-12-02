@@ -438,7 +438,7 @@ UPDATE sync_state SET sync_token = NULL;
  *
  * The new index reads its text from `events` by rowid (external content; VACUUM
  * and VACUUM INTO keep those), is touched only when a title, notes or location
- * actually changes, and folds diacritics, so "gio" finds "Giỗ".
+ * actually changes, and folds diacritics, so "cafe" finds "Café".
  */
 export const MIGRATION_019_SQL = `
 DROP TRIGGER IF EXISTS trg_events_fts_insert;
@@ -709,20 +709,8 @@ WHERE id = 'calendar-local-default'
   );
 `
 
-/**
- * The Vietnamese holidays, written again. The lunar-to-solar search stopped
- * 400 days into the year, so the end of a twelfth month that falls after
- * about 5 February was never found: no Giao Thừa in 2024, 2027 or 2032, and
- * no Ông Táo or Giao Thừa in 2026 or 2029. A subscription is generated once
- * and kept, so the fixed search would only reach years added later. Emptying
- * the calendar makes the start-up refresh (refreshHolidayCalendars) write it
- * again, under the same calendar, shown or hidden as it was. Its events are
- * generated and read-only: nothing of the user's is in them.
- */
-export const MIGRATION_031_SQL = `
-DELETE FROM events
-WHERE calendar_id IN (SELECT id FROM calendars WHERE holiday_type = 'vietnam');
-`
+/** Keep the historical migration slot for older profiles. */
+const MIGRATION_031_SQL = `SELECT 1;`
 
 /**
  * The default reminders become One Calendar's: 15 minutes before a timed

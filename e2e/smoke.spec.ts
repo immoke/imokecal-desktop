@@ -29,7 +29,7 @@ test('finds an event without its accents, edits it in its own zone, and recolour
   const id = await page.evaluate(async () => {
     const created = await window.xrncal.events.create({
       calendarId: 'calendar-local-default',
-      title: 'Họp phụ huynh New York',
+      title: 'New York parent meeting',
       dtStartUtc: '2026-01-15T13:00:00.000Z',
       dtEndUtc: '2026-01-15T14:00:00.000Z',
       tzid: 'America/New_York'
@@ -41,7 +41,7 @@ test('finds an event without its accents, edits it in its own zone, and recolour
   // after load, and clicking into it raced its slide-in and out.
   await page.keyboard.press('Control+k')
   await page.getByPlaceholder('Search (Ctrl+K)').fill('hop phu')
-  await page.getByText('Họp phụ huynh New York').first().click()
+  await page.getByText('New York parent meeting').first().click()
 
   const startRow = page.locator('div.group', { hasText: 'Start' }).first()
   await expect(startRow.getByRole('textbox')).toHaveValue('08:00')

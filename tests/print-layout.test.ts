@@ -16,7 +16,7 @@ import {
 // UTC+7 all year, as in the e2e suite.
 const zone = Settings.defaultZone
 beforeAll(() => {
-  Settings.defaultZone = 'Asia/Ho_Chi_Minh'
+  Settings.defaultZone = 'Asia/Bangkok'
 })
 afterAll(() => {
   Settings.defaultZone = zone
@@ -33,7 +33,7 @@ function occ(id: string, start: string, end: string, allDay = false, title = id)
     title,
     startUtc: allDay ? `${start}T00:00:00.000Z` : utc(start),
     endUtc: allDay ? `${end}T00:00:00.000Z` : utc(end),
-    tzid: 'Asia/Ho_Chi_Minh',
+    tzid: 'Asia/Bangkok',
     allDay,
     isRecurring: false,
     isException: false,

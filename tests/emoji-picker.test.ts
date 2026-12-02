@@ -89,10 +89,10 @@ describe('the emoji panel', () => {
     expect(emojiPanelRows(true, [2, ...sizes]).reduce((n, row) => n + row, 0)).toBe(TOTAL + 3)
   })
 
-  it('speaks Vietnamese too', () => {
-    const vi = resources.vi.translation.editor.emoji
-    expect(Object.keys(vi.groups).sort()).toEqual(EMOJI_GROUPS.map((group) => group.id).sort())
-    expect(vi.frequent).toBe('Hay dùng')
+  it('has Simplified Chinese labels', () => {
+    const chinese = resources['zh-CN'].translation.editor.emoji
+    expect(Object.keys(chinese.groups).sort()).toEqual(EMOJI_GROUPS.map((group) => group.id).sort())
+    expect(chinese.frequent).toBe('常用')
   })
 })
 
@@ -132,7 +132,7 @@ describe('the emoji button', () => {
       title: "🍴 Lunch at Pablo's",
       dtStartUtc: '2026-03-02T05:00:00.000Z',
       dtEndUtc: '2026-03-02T06:00:00.000Z',
-      tzid: 'Asia/Ho_Chi_Minh',
+      tzid: 'Asia/Bangkok',
       allDay: false,
       dirty: false,
       isDeleted: false,

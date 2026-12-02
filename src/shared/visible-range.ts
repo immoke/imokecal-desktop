@@ -20,7 +20,7 @@ export interface VisibleRange {
 export function getVisibleRange(
   anchorDate: DateTime,
   view: CalendarViewType,
-  locale: string = 'vi',
+  locale: string = 'en',
   /** AppSettings.firstDayOfWeek: 0 = Sunday, 1 = Monday, 6 = Saturday. */
   firstDayOfWeek: number = 1
 ): VisibleRange {
@@ -28,10 +28,9 @@ export function getVisibleRange(
   let end: DateTime = anchorDate
   let label: string = ''
 
-  const isVi = locale === 'vi'
   // Weekday and month names come out of Luxon in the DateTime's own locale, not
-  // the app's - so a label built from a bare anchorDate read "Thursday" with the
-  // whole UI in Vietnamese. Range maths stays on anchorDate: weekday, weekNumber
+  // the app's - so a label built from a bare anchorDate read "Thursday" with a
+  // different interface language. Range maths stays on anchorDate: weekday, weekNumber
   // and startOf() are ISO here and a locale must not be able to shift them.
   const labelDate = anchorDate.setLocale(locale)
 
@@ -41,29 +40,19 @@ export function getVisibleRange(
       start = startOfWeek(anchorDate.startOf('month'), firstDayOfWeek)
       // 42 days total (6 weeks x 7 days)
       end = start.plus({ days: 41 }).endOf('day')
-      label = isVi
-        ? `Tháng ${anchorDate.month}, ${anchorDate.year}`
-        : `${labelDate.toFormat('MMMM yyyy')}`
+      label = labelDate.toFormat('MMMM yyyy')
       break
     }
     case 'week': {
       start = startOfWeek(anchorDate, firstDayOfWeek)
       end = start.plus({ days: 6 }).endOf('day')
-      const startFmt = start.toFormat('dd/MM')
-      const endFmt = end.toFormat('dd/MM/yyyy')
-      label = isVi
-        ? `Tuần ${anchorDate.weekNumber} (${startFmt} – ${endFmt})`
-        : `Week ${anchorDate.weekNumber} (${start.setLocale(locale).toFormat('MMM d')} – ${end
-            .setLocale(locale)
-            .toFormat('MMM d, yyyy')})`
+      label = `Week ${anchorDate.weekNumber} (${start.setLocale(locale).toFormat('MMM d')} – ${end.setLocale(locale).toFormat('MMM d, yyyy')})`
       break
     }
     case 'day': {
       start = anchorDate.startOf('day')
       end = anchorDate.endOf('day')
-      label = isVi
-        ? `${labelDate.toFormat('cccc, dd/MM/yyyy')}`
-        : `${labelDate.toFormat('cccc, MMMM d, yyyy')}`
+      label = labelDate.toFormat('cccc, MMMM d, yyyy')
       break
     }
     case 'year': {
@@ -96,21 +85,16 @@ export function getVisibleRange(
  * months when it spans two ("Oct – Nov 2026", "Dec 2026 – Jan 2027"). The
  * columns already carry the day numbers; what they do not say is the month.
  */
-export function weekTitle(weekStart: DateTime, locale: string = 'vi'): string {
+export function weekTitle(weekStart: DateTime, locale: string = 'en'): string {
   const first = weekStart.setLocale(locale)
   const last = weekStart.plus({ days: 6 }).setLocale(locale)
-  const isVi = locale === 'vi'
   if (first.month === last.month) {
-    return isVi ? `Tháng ${first.month}, ${first.year}` : first.toFormat('MMMM yyyy')
+    return first.toFormat('MMMM yyyy')
   }
   if (first.year === last.year) {
-    return isVi
-      ? `Tháng ${first.month} – ${last.month}, ${first.year}`
-      : `${first.toFormat('MMM')} – ${last.toFormat('MMM yyyy')}`
+    return `${first.toFormat('MMM')} – ${last.toFormat('MMM yyyy')}`
   }
-  return isVi
-    ? `Tháng ${first.month}, ${first.year} – Tháng ${last.month}, ${last.year}`
-    : `${first.toFormat('MMM yyyy')} – ${last.toFormat('MMM yyyy')}`
+  return `${first.toFormat('MMM yyyy')} – ${last.toFormat('MMM yyyy')}`
 }
 
 /** The anchor date one page earlier (-1) or later (1) in `view`. List pages a

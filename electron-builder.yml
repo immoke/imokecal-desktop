@@ -1,5 +1,6 @@
-appId: app.xrncal.desktop
+appId: app.imoke.calendar
 productName: iMoke Calendar
+electronLanguages: [en-US, en-GB, zh-CN]
 directories:
   output: dist
   buildResources: build
@@ -62,6 +63,8 @@ win:
   icon: resources/icon.ico
 
 nsis:
+  # Keep the installed product’s upgrade identity across the taskbar ID change.
+  guid: efe939ca-b02c-5043-851f-dcad0c632d3e
   oneClick: false
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: always

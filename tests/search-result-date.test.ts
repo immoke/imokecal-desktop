@@ -19,7 +19,7 @@ describe('the date a search result shows', () => {
   const event = (allDay: boolean, dtStartUtc: string, dtEndUtc: string): CalendarEvent =>
     ({ id: 'e', calendarId: 'c', title: 'Birthday', allDay, dtStartUtc, dtEndUtc, tzid: 'UTC' }) as CalendarEvent
 
-  for (const zone of ['America/New_York', 'Asia/Ho_Chi_Minh', 'Pacific/Kiritimati', 'UTC']) {
+  for (const zone of ['America/New_York', 'Asia/Bangkok', 'Pacific/Kiritimati', 'UTC']) {
     it(`is an all-day event's own date in ${zone}`, () => {
       env.TZ = zone
       expect(resultWhen(event(true, '2026-09-14T00:00:00.000Z', '2026-09-14T23:59:59.999Z'), '24h', 'all day')).toBe(

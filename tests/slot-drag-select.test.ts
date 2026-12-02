@@ -22,14 +22,14 @@ describe('what a click or drag on the hour grid selects', () => {
   }
 
   it('gives a click the default length', () => {
-    env.TZ = 'Asia/Ho_Chi_Minh'
+    env.TZ = 'Asia/Bangkok'
     expect(range('2026-11-12', 9 * 60, 9 * 60, 60)).toEqual(['2026-11-12 09:00', '2026-11-12 10:00'])
     expect(range('2026-11-12', 9 * 60, 9 * 60, 30)).toEqual(['2026-11-12 09:00', '2026-11-12 09:30'])
     expect(range('2026-11-12', 9 * 60 + 15, 9 * 60 + 15, 90)).toEqual(['2026-11-12 09:15', '2026-11-12 10:45'])
   })
 
   it('keeps a dragged range whatever the default length is', () => {
-    env.TZ = 'Asia/Ho_Chi_Minh'
+    env.TZ = 'Asia/Bangkok'
     for (const length of [15, 30, 60, 120]) {
       expect(range('2026-11-12', 9 * 60, 9 * 60 + 15, length)).toEqual(['2026-11-12 09:00', '2026-11-12 09:15'])
       expect(range('2026-11-12', 13 * 60, 17 * 60 + 30, length)).toEqual(['2026-11-12 13:00', '2026-11-12 17:30'])
@@ -39,7 +39,7 @@ describe('what a click or drag on the hour grid selects', () => {
   })
 
   it('ends a late click on the next day, after its start', () => {
-    env.TZ = 'Asia/Ho_Chi_Minh'
+    env.TZ = 'Asia/Bangkok'
     expect(range('2026-11-12', 23 * 60 + 45, 23 * 60 + 45, 60)).toEqual(['2026-11-12 23:45', '2026-11-13 00:45'])
     expect(range('2026-11-12', 23 * 60, 23 * 60, 120)).toEqual(['2026-11-12 23:00', '2026-11-13 01:00'])
     expect(range('2026-11-12', 23 * 60 + 45, 23 * 60 + 45, 15)).toEqual(['2026-11-12 23:45', '2026-11-13 00:00'])

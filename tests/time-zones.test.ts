@@ -8,7 +8,7 @@ import {
 
 describe('time zone picker', () => {
   it('labels a zone with its name and the offset it has today', () => {
-    expect(zoneLabel('Asia/Ho_Chi_Minh')).toBe('Asia/Ho Chi Minh (GMT+7)')
+    expect(zoneLabel('Asia/Bangkok')).toBe('Asia/Bangkok (GMT+7)')
     expect(zoneLabel('Asia/Kolkata')).toBe('Asia/Kolkata (GMT+5:30)')
     expect(zoneLabel('Not/A_Zone')).toBe('Not/A Zone')
   })
@@ -31,9 +31,9 @@ describe('default time zone', () => {
   })
 
   it('lists one zone spelled two ways once, in the spelling the event holds', () => {
-    const { pinned, rest } = zonePickerOptions('Asia/Ho_Chi_Minh', 'Asia/Saigon', 'Asia/Saigon')
-    expect(pinned).toEqual([{ value: 'Asia/Saigon', label: zoneLabel('Asia/Saigon'), isLocal: true }])
-    expect(rest.some((o) => o.value === 'Asia/Saigon' || o.value === 'Asia/Ho_Chi_Minh')).toBe(false)
+    const { pinned, rest } = zonePickerOptions('Asia/Shanghai', 'Asia/Chongqing', 'Asia/Chongqing')
+    expect(pinned).toEqual([{ value: 'Asia/Chongqing', label: zoneLabel('Asia/Chongqing'), isLocal: true }])
+    expect(rest.some((o) => o.value === 'Asia/Shanghai' || o.value === 'Asia/Chongqing')).toBe(false)
   })
 })
 
@@ -42,7 +42,7 @@ describe('the zone an existing event is edited in', () => {
   const here = 'Australia/Sydney'
 
   it('keeps a zone the event was given', () => {
-    expect(zoneForEditing('Asia/Ho_Chi_Minh', false, here)).toBe('Asia/Ho_Chi_Minh')
+    expect(zoneForEditing('Asia/Bangkok', false, here)).toBe('Asia/Bangkok')
     expect(zoneForEditing('America/New_York', true, here)).toBe('America/New_York')
   })
 
@@ -51,7 +51,7 @@ describe('the zone an existing event is edited in', () => {
     expect(zoneForEditing('UTC', false, here)).toBe(here)
     expect(zoneForEditing('Etc/UTC', false, here)).toBe(here)
     expect(zoneForEditing('GMT', false, here)).toBe(here)
-    expect(zoneForEditing('UTC', false, 'Asia/Ho_Chi_Minh')).toBe('Asia/Ho_Chi_Minh')
+    expect(zoneForEditing('UTC', false, 'Asia/Bangkok')).toBe('Asia/Bangkok')
   })
 
   it('keeps UTC on a series, which repeats at that UTC time', () => {

@@ -122,7 +122,7 @@ describe('nudgedRange', () => {
     // A floating date parked at UTC midnight read in a zone east of GMT would
     // land on the previous day before anything had been asked of it.
     const previous = Settings.defaultZone
-    Settings.defaultZone = 'Asia/Ho_Chi_Minh'
+    Settings.defaultZone = 'Asia/Bangkok'
     try {
       const moved = nudgedRange(allDay, { days: 1 })!
       expect(moved.start.toUTC().toISODate()).toBe('2026-09-15')

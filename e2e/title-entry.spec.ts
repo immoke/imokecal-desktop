@@ -74,19 +74,3 @@ test('× keeps the title as typed and puts the time back', async () => {
     await running.close()
   }
 })
-
-test('a lunar date makes a yearly anniversary by the lunar calendar', async () => {
-  const running = await launchApp()
-  try {
-    const { page } = running
-    await page.getByRole('button', { name: 'Create' }).click()
-    await page.getByPlaceholder('Event title…').fill('Giỗ ông 12/8 âm lịch')
-    await expect(page.getByRole('status').filter({ hasText: 'Saved as' })).toContainText('Saved as “Giỗ ông”')
-
-    await page.keyboard.press('Control+Enter')
-    await expect.poll(async () => (await saved(page, 'Giỗ ông'))?.lunar).toEqual({ day: 12, month: 8, leap: false })
-    expect(running.errors).toEqual([])
-  } finally {
-    await running.close()
-  }
-})

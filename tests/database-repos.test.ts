@@ -90,7 +90,7 @@ describe('Database Repositories & Read-Only Protections', () => {
 
   it('should reject event creation, update, and delete in read-only calendar', () => {
     const readOnlyCal = calendarsRepo.createCalendar({
-      name: 'Vietnamese Holidays (Subscribed)',
+      name: 'A holiday feed (Subscribed)',
       color: '#f59e0b',
       isReadOnly: true
     })
@@ -134,7 +134,7 @@ describe('Database Repositories & Read-Only Protections', () => {
   })
 
   it('should seed holiday events into a read-only calendar via system subscribe', () => {
-    const first = subscribeHolidayCalendar(db, 'vietnam')
+    const first = subscribeHolidayCalendar(db, 'international')
     expect(first.count).toBeGreaterThan(15)
 
     const seeded = eventsRepo.queryEventsByCalendar(first.calendarId)
@@ -152,11 +152,11 @@ describe('Database Repositories & Read-Only Protections', () => {
       })
     ).toThrowError(ReadOnlyCalendarError)
 
-    const second = subscribeHolidayCalendar(db, 'vietnam')
+    const second = subscribeHolidayCalendar(db, 'international')
     expect(second.calendarId).toBe(first.calendarId)
     expect(eventsRepo.queryEventsByCalendar(second.calendarId).length).toBe(second.count)
 
-    expect(unsubscribeHolidayCalendar(db, 'vietnam')).toBe(true)
+    expect(unsubscribeHolidayCalendar(db, 'international')).toBe(true)
     expect(calendarsRepo.getCalendarById(first.calendarId)).toBeNull()
   })
 
@@ -166,7 +166,7 @@ describe('Database Repositories & Read-Only Protections', () => {
 
     const master = eventsRepo.createEvent({
       calendarId: calId,
-      title: 'Giỗ bà ngoại',
+      title: 'Family remembrance',
       dtStartUtc: '2024-04-18T00:00:00.000Z',
       dtEndUtc: '2024-04-18T23:59:59.999Z',
       allDay: true,

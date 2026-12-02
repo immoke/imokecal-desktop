@@ -238,7 +238,7 @@ rethrowing. Handlers that return a result object instead (`connectCalDav`, `impo
   (`defaultsForSystem()` in `src/shared/locale-defaults.ts`, applied in the main process by
   `setSystemDefaults()`); a setting the user has chosen wins. A profile already in use keeps the
   values it showed (`settleExistingProfile()` in `src/main/first-run.ts`).
-- Both `vi` and `en` namespaces must be kept in sync. `tests/i18n-parity.test.ts` checks that,
+- Both `zh-CN` and `en` namespaces must be kept in sync. `tests/i18n-parity.test.ts` checks that,
   and that every `t('literal.key')` in the renderer names a key that exists - a missing one renders
   as the raw key.
 

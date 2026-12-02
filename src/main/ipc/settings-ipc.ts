@@ -1,7 +1,7 @@
 import { IANAZone } from 'luxon'
 import { ipcMain } from 'electron'
 import { IPC_CHANNELS } from '@shared/ipc-contract'
-import { isAppSettingKey, type AppSettings } from '@shared/settings-contract'
+import { isAppLocale, isAppSettingKey, type AppSettings } from '@shared/settings-contract'
 import { isCalendarView } from '@shared/visible-range'
 import { SettingsRepo } from '../db/repos/settings-repo'
 import { getDatabase } from '../db/database'
@@ -31,6 +31,7 @@ export function registerSettingsIpcHandlers(): void {
     if (value !== null && !['string', 'number', 'boolean'].includes(typeof value)) {
       throw new Error(`Invalid value for setting ${key}`)
     }
+    if (key === 'locale' && !isAppLocale(value)) throw new Error('Invalid app language')
     if (key === 'defaultView' && !isCalendarView(value)) throw new Error('Invalid value for setting defaultView')
     if (key === 'showTasksOnCalendar' && typeof value !== 'boolean') throw new Error('Invalid value for setting showTasksOnCalendar')
     if (key === 'defaultTimeZone' && value !== '' && (typeof value !== 'string' || !IANAZone.isValidZone(value))) {

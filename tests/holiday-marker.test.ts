@@ -11,7 +11,7 @@ import {
 
 /**
  * The holiday subscriptions were found by name. Any calendar called
- * "International Holidays" or "Ngày lễ Việt Nam" - made here, renamed, or
+ * "International Holidays" - made here, renamed, or
  * synced from an account - was taken for one: each start-up found its last
  * event before the years ahead, deleted all its events and put generated
  * holidays in their place; Subscribe did the same and Unsubscribe deleted the
@@ -72,12 +72,12 @@ describe('holiday calendars are known by their type, not their name', () => {
   })
 
   it('still knows a holiday calendar the user renamed', () => {
-    const { calendarId } = subscribeHolidayCalendar(db, 'vietnam', 2026)
-    calendars.updateCalendar(calendarId, { name: 'Lễ' })
+    const { calendarId } = subscribeHolidayCalendar(db, 'international', 2026)
+    calendars.updateCalendar(calendarId, { name: 'Holidays' })
 
-    expect(subscribeHolidayCalendar(db, 'vietnam', 2026).calendarId).toBe(calendarId)
-    expect(calendars.listCalendars().filter((c) => c.holidayType === 'vietnam')).toHaveLength(1)
-    expect(unsubscribeHolidayCalendar(db, 'vietnam')).toBe(true)
+    expect(subscribeHolidayCalendar(db, 'international', 2026).calendarId).toBe(calendarId)
+    expect(calendars.listCalendars().filter((c) => c.holidayType === 'international')).toHaveLength(1)
+    expect(unsubscribeHolidayCalendar(db, 'international')).toBe(true)
     expect(calendars.getCalendarById(calendarId)).toBeNull()
   })
 
@@ -89,7 +89,7 @@ describe('holiday calendars are known by their type, not their name', () => {
       `INSERT INTO calendars (id, account_id, name, color, is_visible, is_read_only, is_default, created_at, updated_at)
        VALUES (?, ?, ?, '#529cca', 1, ?, 0, ?, ?)`
     )
-    insert.run('cal_old_holidays', 'account-local-primary', 'Ngày lễ Việt Nam', 1, now, now)
+    insert.run('cal_old_holidays', 'account-local-primary', 'International Holidays', 1, now, now)
     insert.run('cal_users_own', 'account-local-primary', 'International Holidays', 0, now, now)
     db.prepare(
       `INSERT INTO accounts (id, type, name, is_active, created_at, updated_at) VALUES ('acc_g', 'google', 'G', 1, ?, ?)`
@@ -103,10 +103,16 @@ describe('holiday calendars are known by their type, not their name', () => {
     }
 
     db.exec(MIGRATION_029_SQL)
-    expect(refreshHolidayCalendars(db, 2026)).toEqual(['vietnam'])
+    expect(refreshHolidayCalendars(db, 2026)).toEqual(['international'])
 
-    expect(calendars.getCalendarById('cal_old_holidays')?.holidayType).toBe('vietnam')
-    expect(eventsIn(db, 'cal_old_holidays').length).toBeGreaterThan(0)
+    expect(calendars.getCalendarById('cal_old_holidays')?.holidayType).toBe('international')
+    db.prepare('UPDATE calendars SET holiday_type = ? WHERE id = ?').run('retired', 'cal_old_holidays')
+    expect(calendars.getCalendarById('cal_old_holidays')).toBeNull()
+    expect(calendars.listCalendars().some((calendar) => calendar.id === 'cal_old_holidays')).toBe(false)
+    const cachedTitles = eventsIn(db, 'cal_old_holidays')
+    expect(cachedTitles.length).toBeGreaterThan(0)
+    expect(events.searchEvents(cachedTitles[0]).some((event) => event.calendarId === 'cal_old_holidays')).toBe(false)
+    expect(events.queryEventsByRange(['cal_old_holidays'], '2025-01-01T00:00:00Z', '2028-01-01T00:00:00Z')).toEqual([])
     for (const id of ['cal_users_own', 'cal_synced']) {
       expect(calendars.getCalendarById(id)?.holidayType).toBeUndefined()
       expect(eventsIn(db, id)).toEqual(['Team offsite'])

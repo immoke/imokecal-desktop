@@ -8,7 +8,7 @@
 
 ## Product Summary
 
-xrncal is a local-first desktop calendar for **Windows and Linux**, built from scratch with Electron, React, TypeScript, and Tailwind CSS. It targets the feature density of One Calendar (compact views, solid event pills, week numbers) while adding Vietnamese lunar date support and multi-provider sync.
+xrncal is a local-first desktop calendar for **Windows and Linux**, built from scratch with Electron, React, TypeScript, and Tailwind CSS. It targets the feature density of One Calendar (compact views, solid event pills, week numbers) while adding Chinese lunar date support and multi-provider sync.
 
 It is **not** a GNOME Calendar fork or patch. The previous GTK4/libadwaita/EDS plan was dropped and replaced by this greenfield Electron app.
 
@@ -16,7 +16,7 @@ It is **not** a GNOME Calendar fork or patch. The previous GTK4/libadwaita/EDS p
 
 ## Problem & Motivation
 
-People on Windows and Linux need one native window that unifies Google Calendar, Microsoft 365, and CalDAV (Nextcloud, Synology, iCloud). GNOME Calendar is GNOME-only. One Calendar has no Linux build and no Vietnamese lunar calendar. This app fills both gaps.
+People on Windows and Linux need one native window that unifies Google Calendar, Microsoft 365, and CalDAV (Nextcloud, Synology, iCloud). GNOME Calendar is GNOME-only. One Calendar has no Linux build and no Chinese lunar calendar. This app fills both gaps.
 
 ---
 
@@ -24,7 +24,7 @@ People on Windows and Linux need one native window that unifies Google Calendar,
 
 | User | Core Need |
 |------|-----------|
-| Individual (vi/en) | Personal + work calendars, offline-ready, lunar dates on Month/Week/List |
+| Individual (zh-CN/en) | Personal + work calendars, offline-ready, lunar dates on Month/Week/List |
 | Linux self-hoster | Nextcloud/Synology/generic CalDAV two-way sync |
 | Microsoft 365 user | Outlook.com / 365 via Graph API |
 
@@ -108,5 +108,5 @@ People on Windows and Linux need one native window that unifies Google Calendar,
 | Calendar UI | Custom views. No FullCalendar/Schedule-X as shell |
 | OS | Windows 10/11 and Linux. No macOS, iOS, Android |
 | Microsoft | Microsoft Graph only. No Exchange on-prem / EWS |
-| Languages | Vietnamese (`vi`) and English (`en`) via i18next |
+| Languages | Simplified Chinese (`zh-CN`) and English (`en`) via i18next |
 | Credentials | `safeStorage` only. Never plaintext in SQLite |

@@ -17,8 +17,8 @@ function firstDayOf(locale: Intl.Locale): number | undefined {
 
 /**
  * What a new install should start with on a computer set up for `language`
- * (the UI language, "vi-VN") and `region` (the regional format, which on
- * Windows can differ: English menus, Vietnamese dates). The app's language when
+ * (the UI language, "zh-CN") and `region` (the regional format, which on
+ * Windows can differ: English menus, Chinese dates). The app's language when
  * it has one, the region's clock, and the day its weeks start on.
  *
  * These are defaults, not choices: a setting the user has picked wins, and one

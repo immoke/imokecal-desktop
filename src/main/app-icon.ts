@@ -1,3 +1,4 @@
+import { app, type BrowserWindow } from 'electron'
 import appIconPng from '../../resources/icon.png?asset&asarUnpack'
 import appIconIco from '../../resources/icon.ico?asset&asarUnpack'
 
@@ -8,3 +9,19 @@ import appIconIco from '../../resources/icon.ico?asset&asarUnpack'
  */
 export const APP_ICON_PNG = appIconPng
 export const APP_ICON_ICO = appIconIco
+export const APP_NAME = 'iMoke Calendar'
+export const WINDOWS_APP_ID = 'app.imoke.calendar'
+export const WINDOW_ICON = process.platform === 'win32' ? APP_ICON_ICO : APP_ICON_PNG
+
+/** Portable builds have no installer shortcut supplying the taskbar properties. */
+export function setWindowsTaskbarIdentity(window: BrowserWindow): void {
+  if (process.platform !== 'win32' || !app.isPackaged) return
+  const exe = app.getPath('exe')
+  window.setAppDetails({
+    appId: WINDOWS_APP_ID,
+    appIconPath: exe,
+    appIconIndex: 0,
+    relaunchCommand: `"${exe}"`,
+    relaunchDisplayName: APP_NAME
+  })
+}

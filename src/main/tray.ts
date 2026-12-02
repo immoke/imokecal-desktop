@@ -1,5 +1,5 @@
 import { app, Tray, Menu, nativeImage } from 'electron'
-import { APP_ICON_ICO, APP_ICON_PNG } from './app-icon'
+import { APP_ICON_ICO, APP_ICON_PNG, APP_NAME } from './app-icon'
 import { toggleMiniWindow } from './mini-window'
 import { mt, loadMainLocaleFromDb } from './i18n-main'
 import { trayHostVisible } from './tray-host'
@@ -61,7 +61,7 @@ export function setupTray(showMainWindow: () => void): Tray {
 
   loadMainLocaleFromDb()
   trayInstance = new Tray(trayIcon())
-  trayInstance.setToolTip('iMoke Calendar')
+  trayInstance.setToolTip(APP_NAME)
   // setContextMenu, not a popUpContextMenu on right-click: Linux panels
   // (StatusNotifierItem) never send right-click and cannot pop a menu up on
   // request, so the menu - and Quit with it - was out of reach there.

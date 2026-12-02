@@ -1,6 +1,6 @@
 import { IANAZone } from 'luxon'
 import type { ISqliteDatabase } from '../sqlite-driver'
-import { DEFAULT_APP_SETTINGS, isAppSettingKey, type AppSettings } from '@shared/settings-contract'
+import { DEFAULT_APP_SETTINGS, isAppLocale, isAppSettingKey, type AppSettings } from '@shared/settings-contract'
 import type { SystemDefaults } from '@shared/locale-defaults'
 
 /**
@@ -56,6 +56,7 @@ export class SettingsRepo {
       }
     }
 
+    if (!isAppLocale(settings.locale)) settings.locale = 'en'
     return settings
   }
 
@@ -69,8 +70,11 @@ export class SettingsRepo {
       return defaults()[key]
     }
     try {
-      return JSON.parse(row.value) as AppSettings[K]
+      const value: unknown = JSON.parse(row.value)
+      if (key === 'locale' && !isAppLocale(value)) return 'en' as AppSettings[K]
+      return value as AppSettings[K]
     } catch {
+      if (key === 'locale') return (isAppLocale(row.value) ? row.value : 'en') as AppSettings[K]
       return row.value as unknown as AppSettings[K]
     }
   }

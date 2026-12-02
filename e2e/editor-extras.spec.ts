@@ -67,7 +67,7 @@ test('the Location field offers a place used before, and Escape closes only the 
     const title = page.getByPlaceholder('Event title…')
     await title.fill('Coffee')
     const location = page.getByRole('combobox', { name: 'Location' })
-    await location.fill('Cà phê Ánh Dương, 12 Lê Lợi')
+    await location.fill('Café West, 12 Park Lane')
     // Nothing to offer yet: this place has never been saved.
     await expect(page.getByRole('listbox', { name: 'Places used before' })).toHaveCount(0)
     await page.keyboard.press('Control+Enter')
@@ -76,21 +76,21 @@ test('the Location field offers a place used before, and Escape closes only the 
     await page.getByRole('button', { name: 'Create' }).click()
     await title.fill('Coffee again')
     // Without its accents, as it would be typed in a hurry.
-    await location.pressSequentially('ca phe')
+    await location.pressSequentially('cafe')
     const list = page.getByRole('listbox', { name: 'Places used before' })
-    await expect(list.getByRole('option')).toHaveText(['Cà phê Ánh Dương, 12 Lê Lợi'])
+    await expect(list.getByRole('option')).toHaveText(['Café West, 12 Park Lane'])
 
     await page.keyboard.press('Escape')
     await expect(list).toBeHidden()
     await expect(title).toBeVisible()
-    await expect(location).toHaveValue('ca phe')
+    await expect(location).toHaveValue('cafe')
 
     // Typing on brings it back; Down and Enter take it, and the event is not saved by that Enter.
     await location.pressSequentially(' a')
     await expect(list.getByRole('option')).toHaveCount(1)
     await page.keyboard.press('ArrowDown')
     await page.keyboard.press('Enter')
-    await expect(location).toHaveValue('Cà phê Ánh Dương, 12 Lê Lợi')
+    await expect(location).toHaveValue('Café West, 12 Park Lane')
     await expect(list).toBeHidden()
     await expect(title).toBeVisible()
     await expect(title).toHaveValue('Coffee again')

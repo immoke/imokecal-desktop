@@ -29,6 +29,7 @@ import { CALENDAR_MAX_OCCURRENCES, calendarExpansionBudget, type ExpansionBudget
 import { namedDays, occurrenceShift, ruleForMovedStart, ruleWithMovedEnd, seriesZone, wallTime } from '@shared/series-update'
 import { DateTime } from 'luxon'
 import { log } from '../../log'
+import { RETIRED_HOLIDAY_CALENDARS } from './calendars-repo'
 import { MISSING_CALDAV_CALENDARS } from './sync-state-repo'
 
 export class ReadOnlyCalendarError extends Error {
@@ -1384,7 +1385,7 @@ export class EventsRepo {
       SELECT * FROM events
       WHERE calendar_id IN (${placeholders})
         AND is_deleted = 0
-        AND calendar_id NOT IN (${MISSING_CALDAV_CALENDARS})
+        AND calendar_id NOT IN (${MISSING_CALDAV_CALENDARS} UNION ALL ${RETIRED_HOLIDAY_CALENDARS})
         AND (
           (rrule IS NULL AND lunar_rule IS NULL AND dtstart_utc <= ? AND dtend_utc >= ?)
           -- A recurrence cannot produce an occurrence before its own DTSTART, so
@@ -1995,8 +1996,8 @@ export class EventsRepo {
 
   /**
    * Events whose title, notes or location match, newest first. The full-text
-   * index finds words by how they start, with diacritics folded ("gio" finds
-   * "Giỗ"); LIKE adds matches inside a word ("ntist"), which the index cannot.
+   * index finds words by how they start, with diacritics folded ("cafe" finds
+   * "Café"); LIKE adds matches inside a word ("ntist"), which the index cannot.
    *
    * A series is dated by its date nearest to now (`occurrence`), which the
    * result shows and opens: by its first date, a weekly meeting begun in 2023
@@ -2025,7 +2026,7 @@ export class EventsRepo {
             .prepare(
               `SELECT * FROM events
                WHERE is_deleted = 0 AND ${kind}
-                 AND calendar_id NOT IN (${MISSING_CALDAV_CALENDARS})
+                 AND calendar_id NOT IN (${MISSING_CALDAV_CALENDARS} UNION ALL ${RETIRED_HOLIDAY_CALENDARS})
                  AND (rowid IN (SELECT rowid FROM events_fts WHERE events_fts MATCH ?)
                       OR title LIKE ? ESCAPE '\\' OR notes LIKE ? ESCAPE '\\' OR location LIKE ? ESCAPE '\\')
                ORDER BY dtstart_utc DESC LIMIT ?`
@@ -2039,7 +2040,7 @@ export class EventsRepo {
         .prepare(
           `SELECT * FROM events
            WHERE is_deleted = 0 AND ${kind}
-             AND calendar_id NOT IN (${MISSING_CALDAV_CALENDARS})
+             AND calendar_id NOT IN (${MISSING_CALDAV_CALENDARS} UNION ALL ${RETIRED_HOLIDAY_CALENDARS})
              AND (title LIKE ? ESCAPE '\\' OR notes LIKE ? ESCAPE '\\' OR location LIKE ? ESCAPE '\\')
            ORDER BY dtstart_utc DESC LIMIT ?`
         )

@@ -63,7 +63,7 @@ describe('a week of an all-day series moved to a time of day', () => {
   const weeks = [
     // Tuesday 8 September moved to Monday 10:00 in Sydney.
     moved('2026-09-08', '2026-09-07T00:00:00.000Z', '2026-09-07T01:00:00.000Z', 'Australia/Sydney'),
-    // Tuesday 3 February moved to 18:00 in Vietnam's zone.
+    // Tuesday 3 February moved to 18:00 in Bangkok.
     moved('2026-02-03', '2026-02-03T11:00:00.000Z', '2026-02-03T12:00:00.000Z', 'Asia/Bangkok')
   ]
 

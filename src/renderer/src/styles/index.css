@@ -3,7 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* MiSans Latin by Xiaomi, the official variable cut (weights 150-700), bundled
-   so no font is fetched: the font every xrn app uses, Vietnamese included. The
+   so no font is fetched: the app’s bundled Latin font. The
    variable cut rather than the static files, whose Bold draws "@" as "&". */
 @font-face {
   font-family: 'MiSans Latin VF';
@@ -47,7 +47,7 @@
   --color-text-muted: #787774;
   --color-today-mark: #eb5757;
   --color-accent-mark: #2383e2;
-  /* Lunar day markers (LunarLabel): mùng 1 (new moon) and rằm (full moon).
+  /* Lunar day markers (LunarLabel): the first and fifteenth lunar days.
      Teal and gold sit far from today's red and from each other, and each also
      has its own glyph, so no marker is told apart by hue alone. Darker here
      than in dark mode, to stay readable as small text on a pale chip. */
@@ -82,8 +82,8 @@
   --color-text-muted: #9aa0a6;
   --color-today-mark: #f0616d;  /* red, slightly softened for dark ground */
   --color-accent-mark: #5865f2; /* blurple: focus, drop targets, primary button */
-  --color-moon-new-mark: #4fd1c1;  /* mùng 1: teal */
-  --color-moon-full-mark: #f2c14e; /* rằm: gold */
+  --color-moon-new-mark: #4fd1c1;  /* Lunar day 1: teal */
+  --color-moon-full-mark: #f2c14e; /* Lunar day 15: gold */
   --color-hover-fill: #35373d;
   --gc-overlay-color: #2b2d31;
   /* Form & chrome radius tokens */

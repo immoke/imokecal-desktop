@@ -26,7 +26,7 @@ iMoke Calendar 由 immoke 维护，基于 Xernnn 的 xrncal，采用 MIT 许可�
 </p>
 
 <p align="center">
-  <strong>简体中文</strong> · <a href="README.en.md">English</a> · <a href="README.vi.md">Tiếng Việt</a>
+  <strong>简体中文</strong> · <a href="README.en.md">English</a>
 </p>
 
 <p align="center">
@@ -40,7 +40,7 @@ iMoke Calendar 由 immoke 维护，基于 Xernnn 的 xrncal，采用 MIT 许可�
 
 ### 农历和纪念日
 
-- 日、周、月、年和列表视图均显示农历。简体中文界面采用中国农历，越南语界面采用越南农历，标记初一、十五和春节等日期。
+- 日、周、月、年和列表视图均显示农历。两种界面语言均采用中国农历。
 - 可创建按农历年份重复的纪念日，例如「农历八月十二」。应用逐年换算公历日期，处理闰月和小月。
 - 纪念日可以生成为同步日历中的普通日程，手机和其他日历客户端也能看到。新建纪念日默认提前一天提醒，并随日程同步。
 
@@ -75,7 +75,7 @@ OAuth 令牌与 CalDAV 密码通过 Electron `safeStorage` 加密保存。Linux 
 
 ### 界面设计
 
-交互参考 One Calendar（Code Spark）。点击空白时间段可打开完整的日程编辑器。侧栏按账户列出日历，添加账户时按账户类型引导配置。应用也提供农历纪念日、Linux 版、英语和越南语自然语言日期输入、冲突处理及数据库备份。以上功能均免费提供。 [用户需求文档](docs/urd.md)
+交互参考 One Calendar（Code Spark）。点击空白时间段可打开完整的日程编辑器。侧栏按账户列出日历，添加账户时按账户类型引导配置。应用也提供农历纪念日、Linux 版、英语自然语言日期输入、冲突处理及数据库备份。以上功能均免费提供。 [用户需求文档](docs/urd.md)
 
 ---
 
@@ -98,14 +98,10 @@ OAuth 令牌与 CalDAV 密码通过 Electron `safeStorage` 加密保存。Linux 
 <p align="center"><sub>日程编辑器可设置日历、颜色、时区、提醒、地点、会议链接和参与者。</sub></p>
 </td>
 <td width="50%" valign="top">
-<img src="docs/assets/screenshots/lunar-entry.png" alt="从标题中的农历日期创建纪念日">
-<p align="center"><sub>标题中的农历日期可转换为纪念日，并显示后续日期及提醒。</sub></p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<img src="docs/assets/screenshots/list.png" alt="越南语界面下的日程列表">
-<p align="center"><sub>按日期分组的列表显示农历和每日的日程数量。</sub></p>
 </td>
 <td width="50%" valign="top">
 <img src="docs/assets/screenshots/search.png" alt="月视图上方的搜索面板">
@@ -210,7 +206,7 @@ MICROSOFT_CLIENT_SECRET=
 - 月视图与侧栏小日历可下拉选择年份、月份，或点击「回到今天」。简体中文界面按年月顺序显示日期。
 - 点击空白时间段、日程或「新建」可打开编辑器。支持右键操作、拖拽、调整时长和拖选时间范围。
 - 可配置时间对齐步长、编辑器时间列表的步长和默认日程时长。拖选新建时使用选中范围的时长。
-- 编辑器支持标题表情，可从英语和越南语标题读取日期、时间和重复规则。保留原文时可取消解析。
+- 编辑器支持标题表情，可从英语标题读取日期、时间和重复规则。保留原文时可取消解析。
 - 可修改本次、本次及以后或整个重复系列，也可移动部分重复日程。支持撤销移动、缩放、复制和删除。
 - 可在单张 A4 页面打印周历或月历、导出 PDF，并显示农历日期。
 
@@ -236,7 +232,7 @@ MICROSOFT_CLIENT_SECRET=
 - 支持浅色、深色和系统主题，可设置强调色、壁纸、模糊和暗度。
 - 搜索可忽略重音符号，标题和地点可从历史日程获得建议。
 - 每条日程可保留自己的时区和颜色，随 CalDAV 同步或 ICS 导出。支持导入、导出 ICS、备份及恢复 SQLite，也可断开账户并保留本地日程。
-- 界面支持简体中文、英语和越南语。初始语言、日期与时间格式及一周首日参考系统设置。
+- 界面支持简体中文、英语。初始语言、日期与时间格式及一周首日参考系统设置。
 
 ### 快捷键
 

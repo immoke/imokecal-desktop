@@ -107,7 +107,7 @@ export function rankLocationSuggestions(
   const limit = options.limit ?? DEFAULT_LIMIT
   const typed = options.query.trim()
 
-  // "Cà phê Sáng", "ca phe sang" and "Cà phê  Sáng" are one place.
+  // "Café West", "cafe west" and "Café  West" are one place.
   const ordered = [...samples].sort((a, b) => (a.startUtc < b.startUtc ? 1 : -1))
   const groups = new Map<string, Group>()
 

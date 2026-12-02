@@ -32,14 +32,14 @@ describe('right-click "New event here" on the hour grid', () => {
   })
 
   it('is the row under the pointer on an ordinary day, and never past 23:30', () => {
-    env.TZ = 'Asia/Ho_Chi_Minh'
+    env.TZ = 'Asia/Bangkok'
     expect(clock('2026-11-11', 9 * 60 + 29)).toEqual(['09:00', '10:00'])
     expect(clock('2026-11-11', 24 * 60)).toEqual(['23:30', '00:30'])
   })
 
   // The hour was written into the menu; it is the length chosen in Settings.
   it('makes the event as long as new events are set to be', () => {
-    env.TZ = 'Asia/Ho_Chi_Minh'
+    env.TZ = 'Asia/Bangkok'
     const slot = (minutes: number, length: number): string[] => {
       const { start, end } = halfHourAt(DateTime.fromISO('2026-11-11'), minutes, length)
       return [start.toFormat('MM-dd HH:mm'), end.toFormat('MM-dd HH:mm')]

@@ -107,14 +107,14 @@ xrncal/
 │   │       │                    #   use-calendar-context-menu, use-query-range, use-zone-following, use-ics-intake,
 │   │       │                    #   use-auto-hide-header, use-last-pointer) + use-theme, use-now, use-wheel-navigation, ...
 │   │       ├── lib/             # account-display, roving-index, wheel-navigation, reminder-labels, new-event, clock, time-zones
-│   │       ├── i18n/            # i18next setup, vi/en translation strings
+│   │       ├── i18n/            # i18next setup, zh-CN/en translation strings
 │   │       └── styles/          # index.css: design tokens, Tailwind layers
 │   └── shared/                  # Shared contracts (used by both main and renderer)
 │       ├── event-model.ts       # CalendarAccount, Calendar, CalendarEvent, ExpandedOccurrence, etc.
 │       ├── reminders.ts         # Reminder lists: defaults, due times, wording, per-provider merge
 │       ├── keyboard-nav.ts      # Keyboard cursor, nudge and resize maths
 │       ├── keyboard-commands.ts # Which command a key press is (commandForKey), and stepAnchor for paging
-│       ├── natural-entry.ts     # Dates, times and repeats typed into a new event's title (vi + en), and applying them
+│       ├── natural-entry.ts     # Dates, times and repeats typed into a new event's title (zh-CN and en), and applying them
 │       ├── oauth-client.ts      # An OAuth client typed into the app: checks on it, what the renderer may know, Microsoft's redirect
 │       ├── print-layout.ts      # A printed week or month: its days, bars, hour window, lines per cell, file name
 │       ├── all-day.ts           # Floating-date vs instant: inclusive/exclusive ends, day keys
@@ -122,11 +122,11 @@ xrncal/
 │       ├── title-suggestions.ts # Ranking for the event-title autocomplete
 │       ├── title-emoji.ts       # An emoji leading a title: finding, setting, removing it; the picker's set; the ones picked most
 │       ├── location-suggestions.ts # Ranking for the Location field's autocomplete (places used before)
-│       ├── text-fold.ts         # Accent- and case-insensitive text for matching ("ca phe" finds "Cà phê")
+│       ├── text-fold.ts         # Accent- and case-insensitive text for matching ("cafe" finds "Café")
 │       ├── event-length.ts      # How long a new event is when it was started without a range (defaultEventMinutes)
 │       ├── expand-occurrences.ts # RRULE + exception expansion
 │       ├── bounded-rrule.ts     # Limits on what expanding one rule may cost
-│       ├── lunar-vietnam.ts     # Vietnamese lunar calendar conversion
+│       ├── lunar-calendar.ts     # Chinese lunar calendar conversion
 │       ├── timed-event-segments.ts # Splits multi-day timed occurrences per day
 │       ├── holiday-calendars.ts # Built-in holiday subscription definitions
 │       ├── time-format.ts       # 12h/24h formatting helpers
@@ -217,7 +217,7 @@ one concern:
   a pure function from a key press and the app's state to a command (tested without a DOM);
   App's `runKeyCommand` carries it out.
 - `useCalendarContextMenu`, `useIcsIntake` (opened, picked and dropped `.ics` files),
-  `useZoneFollowing` (adds a time-zone move to Where you were), `useAutoHideHeader`,
+  `useAutoHideHeader`,
   `useLastPointer` (which side the editor opens on).
 
 What they do:
@@ -234,13 +234,12 @@ What they do:
   worked out once from what it was opened on (`initialForm()`), so a sync that replaces the
   calendar list mid-edit leaves what was typed alone.
 - A new event's title is read for when it is (`parseEntry()` in `src/shared/natural-entry.ts`):
-  "Họp 3h chiều thứ 6", "Lunch tomorrow at 12:30", "Giỗ ông 12/8 âm lịch" fill the date, time
+  "Lunch tomorrow at 12:30" fills the date, time
   and repeat fields as they are typed, and the words are left out of the title saved. A line under
   the title says what it read, with × to keep the title as typed. The form before the title changed
   it is kept and put back if the words are deleted; once a date or time is changed by hand, typing
   no longer overrides it. Only clear dates and times are taken: a bare number is never a time, a
-  period word stays in the title unless it is next to a time or a day ("Ăn tối 7h"), and "Mai" with a
-  capital is a name.
+  period word on its own stays in the title.
 - `Ctrl+P` (or the menu) prints the week or month on screen, or saves it as a PDF: one A4
   landscape page, on paper colours whatever the theme. `PrintDialog` draws the page twice, scaled
   down as a preview and full size in `.gc-print-host` at the end of `<body>`, which is all
@@ -372,7 +371,7 @@ listed in `tsconfig.web.json`'s `include`) are typechecked there; all others und
 | `luxon` | Date/time + timezone handling |
 | `rrule` | RFC 5545 recurrence expansion |
 | `ical.js` | ICS import/export |
-| `i18next` / `react-i18next` | vi/en internationalization |
+| `i18next` / `react-i18next` | zh-CN/en internationalization |
 | `lucide-react` | Icon set |
 | `electron-updater` | In-app updates from GitHub releases |
 | `electron-builder` | Windows NSIS / Linux AppImage packaging and release upload |

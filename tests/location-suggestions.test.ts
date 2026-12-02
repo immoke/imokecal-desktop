@@ -21,15 +21,15 @@ function rank(samples: LocationSample[], query: string, limit?: number): string[
 }
 
 describe('foldAccents / foldForMatch', () => {
-  it('takes the accents off Vietnamese, đ included', () => {
-    expect(foldAccents('Cà phê sữa đá')).toBe('Ca phe sua da')
-    expect(foldAccents('ĐƯỜNG Nguyễn Huệ')).toBe('DUONG Nguyen Hue')
+  it('takes the accents off Unicode text', () => {
+    expect(foldAccents('Café crème')).toBe('Cafe creme')
+    expect(foldAccents('CAFÉ Résumé')).toBe('CAFE Resume')
     // Typed as separate marks (NFD) or as one letter (NFC): the same.
-    expect(foldAccents('Phở'.normalize('NFD'))).toBe(foldAccents('Phở'.normalize('NFC')))
+    expect(foldAccents('Crème'.normalize('NFD'))).toBe(foldAccents('Crème'.normalize('NFC')))
   })
 
   it('leaves the words, lower-cased, with one space between them', () => {
-    expect(foldForMatch('  12 Lê Lợi,  Q.1 ')).toBe('12 le loi q 1')
+    expect(foldForMatch('  12 Park Lane,  Q.1 ')).toBe('12 park lane q 1')
     expect(foldForMatch('(Room 3) — HQ')).toBe('room 3 hq')
     expect(foldForMatch(' ,;- ')).toBe('')
   })
@@ -37,7 +37,7 @@ describe('foldAccents / foldForMatch', () => {
 
 describe('rankLocationSuggestions', () => {
   it('offers nothing for an empty field', () => {
-    const samples = [at('Cà phê Sáng'), at('Office')]
+    const samples = [at('Café West'), at('Office')]
     expect(rank(samples, '')).toEqual([])
     expect(rank(samples, '   ')).toEqual([])
     // Punctuation alone names no place either.
@@ -52,14 +52,14 @@ describe('rankLocationSuggestions', () => {
     expect(rank(samples, 'zzz')).toEqual([])
   })
 
-  it('ignores accents and capitals: "ca phe" finds "Cà phê"', () => {
-    const samples = [at('Cà phê Sáng, 12 Lê Lợi'), at('Đình làng'), at('Office')]
-    expect(rank(samples, 'ca phe')).toEqual(['Cà phê Sáng, 12 Lê Lợi'])
-    expect(rank(samples, 'CA PHE')).toEqual(['Cà phê Sáng, 12 Lê Lợi'])
-    expect(rank(samples, 'le loi')).toEqual(['Cà phê Sáng, 12 Lê Lợi'])
-    expect(rank(samples, 'dinh')).toEqual(['Đình làng'])
+  it('ignores accents and capitals: "cafe" finds "Café"', () => {
+    const samples = [at('Café West, 12 Park Lane'), at('Résumé Annex'), at('Office')]
+    expect(rank(samples, 'cafe')).toEqual(['Café West, 12 Park Lane'])
+    expect(rank(samples, 'CAFE')).toEqual(['Café West, 12 Park Lane'])
+    expect(rank(samples, 'park lane')).toEqual(['Café West, 12 Park Lane'])
+    expect(rank(samples, 'annex')).toEqual(['Résumé Annex'])
     // And the other way round: accents typed find a place stored without them.
-    expect(rank([at('Ca phe Sang')], 'cà phê')).toEqual(['Ca phe Sang'])
+    expect(rank([at('Cafe West')], 'café')).toEqual(['Cafe West'])
   })
 
   it('needs every word typed to be in the place', () => {
@@ -119,13 +119,13 @@ describe('rankLocationSuggestions', () => {
 
   it('offers one place once, however it was spelled, in the spelling used most', () => {
     const samples = [
-      at('ca phe sang', daysAgo(1)),
-      at('Cà phê Sáng', daysAgo(5)),
-      at('Cà phê  Sáng ', daysAgo(9)),
-      at('CÀ PHÊ SÁNG', daysAgo(12))
+      at('cafe west', daysAgo(1)),
+      at('Café West', daysAgo(5)),
+      at('Café  West ', daysAgo(9)),
+      at('CAFÉ WEST', daysAgo(12))
     ]
     const ranked = rankLocationSuggestions(samples, { query: 'ca', now: NOW })
-    expect(ranked.map((s) => s.location)).toEqual(['Cà phê Sáng'])
+    expect(ranked.map((s) => s.location)).toEqual(['Café West'])
     expect(ranked[0].uses).toBe(4)
     expect(ranked[0].lastUsedUtc).toBe(daysAgo(1))
   })

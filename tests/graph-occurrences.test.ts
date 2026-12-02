@@ -20,7 +20,7 @@ function master(overrides: Partial<CalendarEvent> = {}): CalendarEvent {
     calendarId: CAL,
     uid: 'series@outlook.com',
     title: 'Standup',
-    // Mondays 09:00 in Ho Chi Minh City (UTC+7).
+    // Mondays 09:00 in Bangkok (UTC+7).
     dtStartUtc: '2026-10-05T02:00:00.000Z',
     dtEndUtc: '2026-10-05T02:15:00.000Z',
     tzid: 'Asia/Bangkok',

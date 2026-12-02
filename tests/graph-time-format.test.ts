@@ -7,7 +7,7 @@ import type { CalendarEvent } from '../src/shared/event-model'
 /**
  * Graph documents `dateTime` as clock time with no offset and `timeZone` as a
  * Windows name or one of a fixed list of IANA names. Pushes sent the UTC instant
- * with a "Z" and the event's own IANA zone - Asia/Ho_Chi_Minh is not on the list.
+ * with a "Z" and the event's own IANA zone - Asia/Bangkok is not on the list.
  */
 
 const base: CalendarEvent = {
@@ -17,7 +17,7 @@ const base: CalendarEvent = {
   title: 'Standup',
   dtStartUtc: '2026-04-06T02:00:00.000Z',
   dtEndUtc: '2026-04-06T02:30:00.000Z',
-  tzid: 'Asia/Ho_Chi_Minh',
+  tzid: 'Asia/Bangkok',
   allDay: false,
   dirty: true,
   isDeleted: false,
@@ -27,8 +27,8 @@ const base: CalendarEvent = {
 
 describe('windowsZoneFor', () => {
   it('names the Windows zone that keeps the same clock', () => {
-    expect(windowsZoneFor('Asia/Ho_Chi_Minh')).toBe('SE Asia Standard Time')
-    expect(windowsZoneFor('Asia/Saigon')).toBe('SE Asia Standard Time')
+    expect(windowsZoneFor('Asia/Bangkok')).toBe('SE Asia Standard Time')
+    expect(windowsZoneFor('Asia/Bangkok')).toBe('SE Asia Standard Time')
     expect(windowsZoneFor('Europe/Amsterdam')).toBe('W. Europe Standard Time')
     expect(windowsZoneFor('America/Toronto')).toBe('Eastern Standard Time')
     expect(windowsZoneFor('Asia/Kolkata')).toBe('India Standard Time')
@@ -68,7 +68,7 @@ describe('Graph event times', () => {
   })
 
   it("starts a series on its local date, repeating on the start's own weekday", () => {
-    // 06:00 Monday in Hanoi is 23:00 Sunday in UTC.
+    // 06:00 Monday in Bangkok is 23:00 Sunday in UTC.
     const payload = mapDomainEventToGraph({
       ...base,
       dtStartUtc: '2026-04-05T23:00:00.000Z',

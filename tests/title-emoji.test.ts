@@ -57,7 +57,7 @@ describe('leadingEmoji', () => {
   it('finds the emoji a title starts with, and the title after it', () => {
     expect(leadingEmoji("🍴 Lunch at Pablo's")).toEqual({ emoji: '🍴', rest: "Lunch at Pablo's" })
     expect(leadingEmoji('🎂Birthday')).toEqual({ emoji: '🎂', rest: 'Birthday' })
-    expect(leadingEmoji('  ☕  Cà phê')).toEqual({ emoji: '☕', rest: 'Cà phê' })
+    expect(leadingEmoji('  ☕  Café')).toEqual({ emoji: '☕', rest: 'Café' })
     expect(leadingEmoji('🎂')).toEqual({ emoji: '🎂', rest: '' })
   })
 
@@ -76,7 +76,7 @@ describe('leadingEmoji', () => {
     expect(leadingEmoji('Lunch 🍴')).toBeNull()
     expect(leadingEmoji('Lunch')).toBeNull()
     expect(leadingEmoji('')).toBeNull()
-    expect(leadingEmoji('Họp nhóm')).toBeNull()
+    expect(leadingEmoji('Team meeting')).toBeNull()
   })
 
   it('does not take a digit, a sign or a text symbol for an emoji', () => {

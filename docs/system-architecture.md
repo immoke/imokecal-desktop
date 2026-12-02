@@ -234,7 +234,7 @@ so a list that was never fetched cannot erase a meeting's guests.
 The only place both main and renderer import. Zero Node.js and zero DOM
 dependencies. Key contracts: `event-model.ts` (domain types),
 `ipc-contract.ts`, `settings-contract.ts`, `reminders.ts`, `expand-occurrences.ts` (with
-`bounded-rrule.ts`, which caps what one recurrence rule may cost), `lunar-vietnam.ts`,
+`bounded-rrule.ts`, which caps what one recurrence rule may cost), `lunar-calendar.ts`,
 `keyboard-nav.ts`.
 
 ---

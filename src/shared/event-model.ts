@@ -121,7 +121,7 @@ export interface LunarRecurrenceSpec {
   day: number   // lunar day of month, 1-30
   month: number // lunar month, 1-12
   leap: boolean // true if the anniversary falls in a leap month
-  /** Older events use the Vietnamese calendar when this is absent. */
+  /** Older lunar rules may omit the calendar name. */
   calendar?: 'chinese'
 }
 
@@ -137,7 +137,7 @@ export interface CalendarEvent {
   location?: string
   dtStartUtc: string // ISO 8601 UTC string (e.g. 2026-08-18T10:00:00.000Z) or YYYY-MM-DD for allDay
   dtEndUtc: string   // ISO 8601 UTC string or YYYY-MM-DD for allDay
-  tzid: string       // e.g. "Asia/Ho_Chi_Minh", "UTC"
+  tzid: string       // e.g. "Asia/Shanghai", "UTC"
   allDay: boolean
   rrule?: string     // RFC 5545 RRULE string e.g. "FREQ=WEEKLY;BYDAY=MO,WE,FR"
   rdate?: string     // Comma-separated ISO strings

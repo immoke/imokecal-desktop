@@ -147,7 +147,7 @@ describe('CalDAV against Radicale', () => {
 
   beforeAll(async () => {
     await makeCalendar(WORK, 'Work', '#4dab9a')
-    await makeCalendar(FAMILY, 'Gia đình', '#e06f9f')
+    await makeCalendar(FAMILY, '家庭', '#e06f9f')
     registerAuthSyncIpcHandlers()
   })
 
@@ -172,24 +172,24 @@ describe('CalDAV against Radicale', () => {
       .prepare('SELECT id, name, color, is_read_only FROM calendars WHERE account_id = ? ORDER BY name')
       .all<{ id: string; name: string; color: string; is_read_only: number }>(accountId)
     expect(calendars).toEqual([
-      { id: FAMILY, name: 'Gia đình', color: '#e06f9f', is_read_only: 0 },
+      { id: FAMILY, name: '家庭', color: '#e06f9f', is_read_only: 0 },
       { id: WORK, name: 'Work', color: '#4dab9a', is_read_only: 0 }
     ])
   })
 
   let dentist = ''
   const notes =
-    'Mang theo phiếu khám và thẻ bảo hiểm. Nhớ hỏi bác sĩ về lịch tái khám tháng sau; đường Nguyễn Thị Minh Khai, quận 3.'
+    '请携带检查单和医保卡。记得询问医生下个月复诊时间，并确认晨光诊所的地址。'
 
   it('puts an event made here on the server, with its zone, reminder and text intact', async () => {
     dentist = laptop.events.createEvent({
       calendarId: WORK,
-      title: 'Khám răng — Dentist',
+      title: '牙科 — Dentist',
       notes,
-      location: 'Phòng khám Ánh Dương, 12 Lê Lợi',
+      location: '晨光诊所, 12 Park Lane',
       dtStartUtc: '2026-12-01T02:00:00.000Z',
       dtEndUtc: '2026-12-01T03:00:00.000Z',
-      tzid: 'Asia/Ho_Chi_Minh',
+      tzid: 'Asia/Bangkok',
       reminders: [{ minutesBefore: 30 }]
     }).id
 
@@ -201,23 +201,23 @@ describe('CalDAV against Radicale', () => {
 
     const { status, ics } = await onServer(row.provider_event_id!)
     expect(status).toBe(200)
-    expect(ics).toContain('SUMMARY:Khám răng — Dentist')
+    expect(ics).toContain('SUMMARY:牙科 — Dentist')
     expect(ics).toContain(`DESCRIPTION:${notes.replace(/[,;]/g, (c) => `\\${c}`)}`)
-    expect(ics).toContain('LOCATION:Phòng khám Ánh Dương\\, 12 Lê Lợi')
-    expect(ics).toContain('DTSTART;TZID=Asia/Ho_Chi_Minh:20261201T090000')
+    expect(ics).toContain('LOCATION:晨光诊所\\, 12 Park Lane')
+    expect(ics).toContain('DTSTART;TZID=Asia/Bangkok:20261201T090000')
     expect(ics).toContain('BEGIN:VTIMEZONE')
     expect(ics).toMatch(/TRIGGER:-PT30M/)
 
     // The pull that follows recognises it: one event, under the id it was made with.
     await laptop.sync()
-    expect(laptop.titles(WORK)).toEqual(['Khám răng — Dentist'])
+    expect(laptop.titles(WORK)).toEqual(['牙科 — Dentist'])
   })
 
   let trip = ''
   it('keeps an all-day span to its dates, whatever the zone', async () => {
     trip = laptop.events.createEvent({
       calendarId: WORK,
-      title: 'Nghỉ Giáng sinh',
+      title: '圣诞假期',
       dtStartUtc: '2026-12-24T00:00:00.000Z',
       // The app's all-day end is inclusive, the last instant of the last day, as the editor writes it.
       dtEndUtc: '2026-12-26T23:59:59.999Z',
@@ -232,14 +232,14 @@ describe('CalDAV against Radicale', () => {
 
   it('replaces it on the server when it is edited here', async () => {
     laptop.events.updateEvent(dentist, {
-      title: 'Khám răng (dời giờ)',
+      title: '牙科 (moved)',
       dtStartUtc: '2026-12-01T07:00:00.000Z',
       dtEndUtc: '2026-12-01T08:00:00.000Z'
     })
     expect((await laptop.sync()).pushedCount).toBe(1)
     const { ics } = await onServer(laptop.row(dentist)!.provider_event_id!)
-    expect(ics).toContain('SUMMARY:Khám răng (dời giờ)')
-    expect(ics).toContain('DTSTART;TZID=Asia/Ho_Chi_Minh:20261201T140000')
+    expect(ics).toContain('SUMMARY:牙科 (moved)')
+    expect(ics).toContain('DTSTART;TZID=Asia/Bangkok:20261201T140000')
     expect(ics).toMatch(/TRIGGER:-PT30M/)
     expect(await listing(WORK)).toHaveLength(2)
   })
@@ -247,13 +247,13 @@ describe('CalDAV against Radicale', () => {
   it('takes an edit another client made on the server', async () => {
     const href = laptop.row(dentist)!.provider_event_id!
     const { ics, etag } = await onServer(href)
-    const edited = ics.replace(/SUMMARY:[^\r\n]*/, 'SUMMARY:Khám răng (sửa trên điện thoại)')
+    const edited = ics.replace(/SUMMARY:[^\r\n]*/, 'SUMMARY:牙科 (edited on phone)')
     const put = await dav('PUT', href, edited, { 'Content-Type': 'text/calendar; charset=utf-8', 'If-Match': etag! })
     expect(put.status).toBeLessThan(300)
 
     await laptop.sync()
-    expect(laptop.row(dentist)).toMatchObject({ title: 'Khám răng (sửa trên điện thoại)', dirty: 0 })
-    expect(laptop.titles(WORK).filter((title) => title.startsWith('Khám răng'))).toHaveLength(1)
+    expect(laptop.row(dentist)).toMatchObject({ title: '牙科 (edited on phone)', dirty: 0 })
+    expect(laptop.titles(WORK).filter((title) => title.startsWith('牙科'))).toHaveLength(1)
   })
 
   it('takes an event another client created, under whatever name it gave it', async () => {
@@ -274,13 +274,13 @@ describe('CalDAV against Radicale', () => {
   let standup = ''
   let desktop: Device
   it('keeps a moved and a cancelled occurrence of a series, as another computer sees them', async () => {
-    // Weekly on Mondays at 09:00 in Ho Chi Minh City, four times from 7 December.
+    // Weekly on Mondays at 09:00 in Bangkok, four times from 7 December.
     standup = laptop.events.createEvent({
       calendarId: WORK,
       title: 'Standup',
       dtStartUtc: '2026-12-07T02:00:00.000Z',
       dtEndUtc: '2026-12-07T02:15:00.000Z',
-      tzid: 'Asia/Ho_Chi_Minh',
+      tzid: 'Asia/Bangkok',
       rrule: 'FREQ=WEEKLY;BYDAY=MO;COUNT=4'
     }).id
     await laptop.sync()
@@ -297,8 +297,8 @@ describe('CalDAV against Radicale', () => {
     // One resource holds the series: the rule, the cancelled week and the moved one.
     const { ics } = await onServer(laptop.row(standup)!.provider_event_id!)
     expect(ics).toContain('RRULE:FREQ=WEEKLY;BYDAY=MO;COUNT=4')
-    expect(ics).toMatch(/EXDATE;TZID=Asia\/Ho_Chi_Minh:20261221T090000/)
-    expect(ics).toMatch(/RECURRENCE-ID;TZID=Asia\/Ho_Chi_Minh:20261214T090000/)
+    expect(ics).toMatch(/EXDATE;TZID=Asia\/Bangkok:20261221T090000/)
+    expect(ics).toMatch(/RECURRENCE-ID;TZID=Asia\/Bangkok:20261214T090000/)
     expect(ics).toContain('SUMMARY:Standup (moved)')
 
     // Another computer signed in to the same account draws the same three weeks.
@@ -319,9 +319,9 @@ describe('CalDAV against Radicale', () => {
       ['2026-12-14T04:00', 'Standup (moved)'],
       ['2026-12-28T02:00', 'Standup']
     ])
-    expect(desktop.titles(WORK)).toEqual(['Họp phụ huynh', 'Khám răng (sửa trên điện thoại)', 'Nghỉ Giáng sinh', 'Standup'])
+    expect(desktop.titles(WORK)).toEqual(['Họp phụ huynh', '牙科 (edited on phone)', '圣诞假期', 'Standup'])
     const holiday = desktop.db
-      .prepare("SELECT dtstart_utc, dtend_utc, all_day FROM events WHERE title = 'Nghỉ Giáng sinh'")
+      .prepare("SELECT dtstart_utc, dtend_utc, all_day FROM events WHERE title = '圣诞假期'")
       .get<{ dtstart_utc: string; dtend_utc: string; all_day: number }>()!
     expect([holiday.dtstart_utc.slice(0, 10), holiday.dtend_utc.slice(0, 10), holiday.all_day]).toEqual(['2026-12-24', '2026-12-26', 1])
   })
@@ -343,7 +343,7 @@ describe('CalDAV against Radicale', () => {
     const res = await dav('DELETE', `${WORK}from-phone-7f3a.ics`)
     expect(res.status).toBeLessThan(300)
     await laptop.sync()
-    expect(laptop.titles(WORK)).toEqual(['Khám răng (sửa trên điện thoại)', 'Nghỉ Giáng sinh', 'Standup'])
+    expect(laptop.titles(WORK)).toEqual(['牙科 (edited on phone)', '圣诞假期', 'Standup'])
   })
 
   it('deletes on the server what is deleted here', async () => {

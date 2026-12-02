@@ -10,7 +10,7 @@ and released it under the [MIT License](LICENSE).
 
 <p align="center">
   <strong>A local-first desktop calendar and Synology task manager for Windows and Linux.</strong><br>
-  Google Calendar, Microsoft 365, and CalDAV in one window, with Chinese and Vietnamese lunar dates and lunar-year anniversaries.
+  Google Calendar, Microsoft 365, and CalDAV in one window, with Chinese lunar dates and lunar-year anniversaries.
 </p>
 
 <p align="center">
@@ -24,11 +24,11 @@ and released it under the [MIT License](LICENSE).
 </p>
 
 <p align="center">
-  <img src="docs/assets/screenshots/month-dark.png" alt="xrncal month view in the dark theme: lunar day numbers in every cell, ISO week numbers, a Vietnamese holiday, and calendars from this computer, a Google account and a Nextcloud server in the sidebar" width="880">
+  <img src="docs/assets/screenshots/month-dark.png" alt="xrncal month view in the dark theme: lunar day numbers in every cell, ISO week numbers, holidays, and calendars from this computer, a Google account and a Nextcloud server in the sidebar" width="880">
 </p>
 
 <p align="center">
-  <strong>English</strong> · <a href="README.md">简体中文</a> · <a href="README.vi.md">Tiếng Việt</a>
+  <strong>English</strong> · <a href="README.md">简体中文</a>
 </p>
 
 <p align="center">
@@ -50,8 +50,8 @@ Most calendar apps are **a client for one service**, or **a web tab in a wrapper
 
 This is the reason the app exists.
 
-- Lunar day labels appear in **every view** — month cells, week and day headers, list groups, the year grid. Mùng 1 and rằm are marked, each with its own colour and shape, and Tết is named.
-- **Giỗ / anniversaries that repeat by the lunar year** are a real event type. You declare *"the 12th day of the 8th lunar month"* and the app resolves the Gregorian date for **each year**, handling leap months and short 29-day months.
+- Lunar day labels appear in **every view** — month cells, week and day headers, list groups, the year grid. The labels include lunar months and Chinese solar terms.
+- **Anniversaries that repeat by the lunar year** are a real event type. You declare *"the 12th day of the 8th lunar month"* and the app resolves the Gregorian date for **each year**, handling leap months and short 29-day months.
 - Google Calendar, Outlook and Apple Calendar have no lunar recurrence rule at all. There, the only option is to look each year up and create it by hand — miss one and the whole series drifts.
 - Those anniversaries are **materialised** into an ordinary event in a synced calendar, so your phone and your colleagues still see them even though they don't run xrncal.
 - A new anniversary **reminds you the day before** - enough notice to buy the offerings - and the reminder syncs to your phone with it.
@@ -87,10 +87,10 @@ All five views are React components written for this app, with no third-party ca
 
 ### Modelled on One Calendar
 
-The way xrncal looks and behaves follows One Calendar (Code Spark), which has no Linux app and no Vietnamese lunar calendar. [`docs/urd.md`](docs/urd.md) holds the scope.
+The way xrncal looks and behaves follows One Calendar (Code Spark), which has no Linux app and no Chinese lunar calendar. [`docs/urd.md`](docs/urd.md) holds the scope.
 
 - **The same:** a click on an empty slot opens the full editor, not a title-only popover; a drop asks *Move*, *Copy* or *Cancel*; the sidebar lists each account with its calendars underneath; *Add account* walks from the account type to its calendars.
-- **Its own:** lunar dates and lunar-year anniversaries, a Linux build, dates typed into the title in Vietnamese or English, a conflict screen, Synology task lists, and a database file you can back up and restore yourself. Nothing is behind a paid tier.
+- **Its own:** lunar dates and lunar-year anniversaries, a Linux build, dates typed into the title in English, a conflict screen, Synology task lists, and a database file you can back up and restore yourself. Nothing is behind a paid tier.
 - **Left out on purpose:** macOS and phone apps, live tiles and lock-screen entries, desktop widgets, maps, Facebook events, and Exchange on-premises (Microsoft accounts go through Graph only).
 
 ---
@@ -114,18 +114,14 @@ The way xrncal looks and behaves follows One Calendar (Code Spark), which has no
 <p align="center"><sub><strong>Editor</strong> — docked beside the grid: calendar, colour, time zone, reminders, place, meeting link, guests</sub></p>
 </td>
 <td width="50%" valign="top">
-<img src="docs/assets/screenshots/lunar-entry.png" alt="A new event whose title names a lunar date, made into a yearly lunar anniversary">
-<p align="center"><sub><strong>Typed dates</strong> — "Giỗ bà ngoại 3/2 âm lịch" becomes a lunar-year anniversary with next dates and a reminder the day before</sub></p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<img src="docs/assets/screenshots/list.png" alt="List view with the interface in Vietnamese">
-<p align="center"><sub><strong>List</strong> — the interface in Vietnamese; each day with its lunar date and event count</sub></p>
 </td>
 <td width="50%" valign="top">
 <img src="docs/assets/screenshots/search.png" alt="Search palette over the month view">
-<p align="center"><sub><strong>Search</strong> — opens with <code>/</code> or <code>Ctrl+K</code>; accents optional, so "gio" finds "Giỗ"</sub></p>
+<p align="center"><sub><strong>Search</strong> — opens with <code>/</code> or <code>Ctrl+K</code>; accents optional, so "cafe" finds "Café"</sub></p>
 </td>
 </tr>
 <tr>
@@ -244,7 +240,7 @@ If something goes wrong, **Settings → Show log file** opens the folder with `x
 - Snap step of 15 / 30 / 60 minutes, and a separate step for the editor's time lists
 - A new event is as long as you set it to be (15 minutes to 2 hours) when you click a slot, right-click or press Create; a dragged range keeps its own length
 - An emoji in front of a title from a button in the editor ("🍴 Lunch"), with the ones you pick most kept at the top
-- Type the when into the title: "Lunch tomorrow at 12:30", "Họp 3h chiều thứ 6", "Standup every monday 9:15" fill the date, time and repeat, and the title is saved without them; × keeps the title as typed
+- Type the when into the title: "Lunch tomorrow at 12:30", "Standup every monday 9:15" fill the date, time and repeat, and the title is saved without them; × keeps the title as typed
 - Recurring edits: this one / this and future / all; one date of a series, or the rest of it, can move to another calendar
 - Deleting shows an Undo button instead of asking first, and `Ctrl+Z` undoes a move, resize, copy or delete
 - Print the week or month, or save it as a PDF: one A4 page, with the lunar dates
@@ -255,10 +251,10 @@ If something goes wrong, **Settings → Show log file** opens the folder with `x
 <td width="50%" valign="top">
 
 **Lunar dates, holidays, and languages**
-- Lunar dates in every view. Simplified Chinese uses the Chinese lunar calendar and Vietnamese uses the Vietnamese lunar calendar.
-- Anniversaries recurring by lunar year, leap months handled, with a reminder the day before - or just type "Giỗ ông 12/8 âm lịch"
-- Enable Vietnamese holidays, international holidays, or **China Calendar (online)** during setup or from **Add account → Public holidays**. [ChinaCalendar feed](https://yangh9.github.io/ChinaCalendar/calendar.ics)
-- The interface supports Simplified Chinese, English, and Vietnamese. Initial language, date and time formats, and first day of the week follow system preferences.
+- Lunar dates in every view. Both interface languages use the Chinese lunar calendar.
+- Anniversaries recurring by lunar year, leap months handled, with a reminder the day before
+- Enable international holidays or **China Calendar (online)** during setup or from **Add account → Public holidays**. [ChinaCalendar feed](https://yangh9.github.io/ChinaCalendar/calendar.ics)
+- The interface supports Simplified Chinese and English. Initial language, date and time formats, and first day of the week follow system preferences.
 
 </td>
 </tr>
@@ -288,7 +284,7 @@ If something goes wrong, **Settings → Show log file** opens the folder with `x
 - Always-on-top mini window from the tray
 - Reminders per event (all-day ones too), with snooze and a Join button; snoozes and the cards on screen survive a restart
 - Light / dark / system theme, an accent colour, and a wallpaper (four ship with the app, or your own picture) with blur and darkness
-- Search that ignores accents ("hop" finds "họp"), title suggestions from your own history
+- Search that ignores accents ("cafe" finds "Café"), title suggestions from your own history
 - The Location field offers the places you have used before as you type, accents optional ("ca phe" finds "Cà phê")
 - Each event can keep its own time zone and colour, kept when it syncs over CalDAV or is exported; events saved without one (as Google's export writes them) open in the zone you were in on their date
 - `.ics` import (Settings, drag a file onto the window, or *Open with xrncal*) and export per calendar; database backup and restore

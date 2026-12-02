@@ -185,16 +185,16 @@ describe('mergeServerCopy', () => {
 
   it('writes the zone the event was moved to here, with a definition of it', () => {
     const { event, exceptions } = pulled()
-    const out = merged({ ...event, tzid: 'Asia/Ho_Chi_Minh' }, exceptions)
+    const out = merged({ ...event, tzid: 'Asia/Bangkok' }, exceptions)
     const [master, override] = vevents(out)
 
-    expect(master.getFirstProperty('dtstart')!.toICALString()).toBe('DTSTART;TZID=Asia/Ho_Chi_Minh:20261005T140000')
-    expect(override.getFirstProperty('recurrence-id')!.getParameter('tzid')).toBe('Asia/Ho_Chi_Minh')
+    expect(master.getFirstProperty('dtstart')!.toICALString()).toBe('DTSTART;TZID=Asia/Bangkok:20261005T140000')
+    expect(override.getFirstProperty('recurrence-id')!.getParameter('tzid')).toBe('Asia/Bangkok')
     // Berlin is no longer named, so its definition goes.
     expect(out.match(/BEGIN:VTIMEZONE/g)).toHaveLength(1)
     expect(out).not.toContain('Europe/Berlin')
     const reread = parseIcsContent(out, CALENDAR.id)
-    expect(reread.events[0]).toMatchObject({ dtStartUtc: event.dtStartUtc, tzid: 'Asia/Ho_Chi_Minh' })
+    expect(reread.events[0]).toMatchObject({ dtStartUtc: event.dtStartUtc, tzid: 'Asia/Bangkok' })
     expect(reread.exceptions[0].originalStartUtc).toBe(exceptions[0].originalStartUtc)
   })
 

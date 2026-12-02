@@ -9,13 +9,13 @@ stack: Electron, React, Vite, TypeScript
 
 # xrncal — User Requirements Document
 
-Desktop calendar for Windows and Linux. Product target is One Calendar (Code Spark / onecalendar.nl) behavior and density, plus Vietnamese lunar dates. **New app.** Not a fork or patch of GNOME Calendar.
+Desktop calendar for Windows and Linux. Product target is One Calendar (Code Spark / onecalendar.nl) behavior and density, plus Chinese lunar dates. **New app.** Not a fork or patch of GNOME Calendar.
 
 This document supersedes the previous `docs/urd.md` (GTK4 / libadwaita / Evolution Data Server phases).
 
 ## 1. Problem
 
-People who live on Windows and Linux need one window for Google, Microsoft 365, and CalDAV (iCloud, Nextcloud, Synology, …). GNOME Calendar is tied to the GNOME stack. One Calendar is the UX reference but has no Linux app and no Vietnamese lunar calendar.
+People who live on Windows and Linux need one window for Google, Microsoft 365, and CalDAV (iCloud, Nextcloud, Synology, …). GNOME Calendar is tied to the GNOME stack. One Calendar is the UX reference but has no Linux app and no Chinese lunar calendar.
 
 xrncal is a from-scratch Electron desktop client: local-first store, provider adapters, custom calendar views.
 
@@ -23,7 +23,7 @@ xrncal is a from-scratch Electron desktop client: local-first store, provider ad
 
 | User | Need |
 |------|------|
-| Individual (vi/en) | Personal + work calendars in one UI, offline, lunar dates on month/week/list |
+| Individual (zh-CN/en) | Personal + work calendars in one UI, offline, lunar dates on month/week/list |
 | Linux self-hoster | Nextcloud/Synology/generic CalDAV after R1 |
 | Microsoft 365 user | Outlook.com / 365 via Graph in R2 |
 
@@ -48,7 +48,7 @@ Not in scope: mobile users, macOS users, on-prem Exchange admins.
 | Calendar UI | Custom views (not FullCalendar as the shell). Third-party libs OK for chrome, DnD, dates, DB |
 | OS | Windows 10/11 and Linux. No macOS, no iOS/Android |
 | Microsoft | Microsoft Graph only. No Exchange on-prem / EWS |
-| Languages | Vietnamese and English |
+| Languages | Simplified Chinese and English |
 | Credentials | OS secret store (Windows Credential Manager / libsecret). Not plaintext in SQLite |
 
 ## 5. Releases (MoSCoW)
@@ -68,14 +68,14 @@ Full product vision is One Calendar-class desktop. First installable build is **
 - Drag-and-drop with Move / Copy / Cancel on Day, Week (timed + all-day header), Month
 - Recurrence create + edit (this / this-and-future / all) on local + Google
 - Week numbers on all views, toggle
-- Vietnamese lunar secondary labels (month cells, week header, list day headers), toggle
+- Chinese lunar secondary labels (month cells, week header, list day headers), toggle
 - Calendars: local (app DB / ICS import-export) + **Google Calendar** (OAuth)
 - Offline: browse and mutate local cache; Google sync when online
 - OS notifications for reminders (Windows + Linux)
 - Show/hide calendars; color per calendar; optional color per event
 - Light / dark (follow OS + in-app override)
 - Basic theming: accent / calendar colors
-- UI language vi + en
+- UI language zh-CN and en
 - Search **not** required in R1 (R2)
 
 ### 5.2 R2 Should
@@ -162,13 +162,13 @@ IDs are stable for plans and tests.
 | UR-DND-04 | Copy creates a new event (new UID) with the new date/time. Recurring copy copies the **series** (predictable; not a single instance) in R1. | R1 |
 | UR-DND-05 | Same helper behavior on month cells, week timed grid, week all-day header, and day view. | R1 |
 
-### 7.4 Lunar calendar (Vietnam)
+### 7.4 Lunar calendar (China)
 
 | ID | Requirement | Release |
 |----|-------------|---------|
-| UR-LUNAR-01 | Solar → Vietnamese lunar conversion (Ho Ngoc Duc / astronomical, UTC+7), including leap month flag. | R1 |
+| UR-LUNAR-01 | Solar → Chinese lunar conversion (lunar-javascript), including leap month flag. | R1 |
 | UR-LUNAR-02 | Secondary lunar label on month cells, week day headers, list day headers. Convention: `dd/M` style; month emphasized on lunar day 1. | R1 |
-| UR-LUNAR-03 | User can hide lunar labels. Default: on when UI language is vi, off when en (user can override). | R1 |
+| UR-LUNAR-03 | User can hide lunar labels. Default: on in both languages (user can override). | R1 |
 
 ### 7.5 Accounts and sync
 
@@ -265,7 +265,7 @@ These are product constraints, not an implementation plan.
 - Connects Google, sees existing events, edits one, sees the change in Google Calendar web.
 - Turns off network, edits a local event, still sees it after restart.
 - Drags an event to another day, chooses Copy, both events exist; Move relocates one.
-- Vietnamese UI shows lunar labels; toggle hides them.
+- Chinese UI shows lunar labels; toggle hides them.
 - Reminder notification appears on both OS (manual check acceptable in R1).
 
 ### R2
@@ -294,7 +294,7 @@ These are product constraints, not an implementation plan.
 | One Calendar-ish CSS on libadwaita | Replaced by custom React UI + UR-VIEW-03, UR-THEME-* |
 | GOA onboarding | Replaced by UR-SYNC-07 |
 | Week numbers | UR-VIEW-08, R1 Must (was optional) |
-| Vietnamese lunar | UR-LUNAR-*, R1 Must (was optional) |
+| Chinese lunar | UR-LUNAR-*, R1 Must (was optional) |
 | Better list view | UR-VIEW-07, R1 Must (was optional) |
 | Out: Day/Year | **In** R1 (UR-VIEW-05, UR-VIEW-06) |
 | Out: widgets / sharing / theming / sync engines | Widgets R3 mini-window; share R2; theme R1+R3; sync engines are core |

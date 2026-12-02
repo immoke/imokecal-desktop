@@ -10,7 +10,7 @@ export const TIME_ZONE_NAMES: string[] = (() => {
   }
 })()
 
-/** "Asia/Ho Chi Minh (GMT+7)", with the offset it has today. */
+/** "Asia/Bangkok (GMT+7)", with the offset it has today. */
 export function zoneLabel(zone: string): string {
   const now = DateTime.now().setZone(zone)
   const name = zone.replace(/_/g, ' ')
@@ -48,7 +48,7 @@ function canonicalZone(zone: string): string {
  * the event's zone always in the first part, the list opens at its top instead
  * of somewhere among 400 entries.
  *
- * One zone spelled two ways (Asia/Ho_Chi_Minh, Asia/Saigon) is listed once, in
+ * One zone spelled two ways (Asia/Shanghai, Asia/Chongqing) is listed once, in
  * the event's spelling when it is the event's zone, so the picker still finds
  * the value it holds.
  */

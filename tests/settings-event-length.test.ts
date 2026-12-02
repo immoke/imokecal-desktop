@@ -62,7 +62,7 @@ describe('the "Length of a new event" setting', () => {
   // The labels are looked up by the length, so the parity test alone would
   // not notice a length added without its two labels.
   it('has a label for every length in both languages', () => {
-    for (const locale of ['en', 'vi'] as const) {
+    for (const locale of ['en', 'zh-CN'] as const) {
       const labels: Record<string, string> = resources[locale].translation.settings.eventLengthOption
       expect(Object.keys(labels).sort()).toEqual(EVENT_LENGTH_OPTIONS.map(String).sort())
     }

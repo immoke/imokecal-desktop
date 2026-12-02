@@ -166,10 +166,10 @@ describe('One Calendar’s reminders and colours, against Radicale', () => {
     const calendar = new CalendarsRepo(laptop.db).getCalendarById(PERSONAL)!
     laptop.events.createEvent({
       calendarId: PERSONAL,
-      title: 'Họp nhóm',
+      title: 'Team meeting',
       dtStartUtc: '2026-12-02T02:00:00.000Z',
       dtEndUtc: '2026-12-02T03:00:00.000Z',
-      tzid: 'Asia/Ho_Chi_Minh',
+      tzid: 'Asia/Bangkok',
       reminders: newEventReminders(false, calendar.defaultReminders, defaults)
     })
     laptop.events.createEvent({
@@ -183,15 +183,15 @@ describe('One Calendar’s reminders and colours, against Radicale', () => {
     expect((await laptop.sync()).pushedCount).toBe(2)
 
     // One Calendar's defaults: 15 minutes, and 12 hours before an all-day event.
-    expect(await alarmsOnServer(laptop.row('Họp nhóm').provider_event_id!)).toEqual(['DISPLAY -PT15M'])
+    expect(await alarmsOnServer(laptop.row('Team meeting').provider_event_id!)).toEqual(['DISPLAY -PT15M'])
     expect(await alarmsOnServer(laptop.row('Sinh nhật Minh').provider_event_id!)).toEqual(['DISPLAY -PT12H'])
 
     const other = await anotherDevice()
-    expect(JSON.parse(other.row('Họp nhóm').reminders!)).toEqual([{ minutesBefore: 15 }])
+    expect(JSON.parse(other.row('Team meeting').reminders!)).toEqual([{ minutesBefore: 15 }])
     expect(JSON.parse(other.row('Sinh nhật Minh').reminders!)).toEqual([{ minutesBefore: 720 }])
     const start = Date.parse('2026-12-02T02:00:00.000Z')
     expect(other.ringsAt(start - 16 * MIN)).toEqual([])
-    expect(other.ringsAt(start - 15 * MIN)).toEqual(['Họp nhóm'])
+    expect(other.ringsAt(start - 15 * MIN)).toEqual(['Team meeting'])
   })
 
   it('rings nothing for an event the server holds no alarm for, or a "none" alarm', async () => {
@@ -216,13 +216,13 @@ describe('One Calendar’s reminders and colours, against Radicale', () => {
         ].join('\r\n'),
         { 'Content-Type': 'text/calendar; charset=utf-8', 'If-None-Match': '*' }
       )
-    expect((await put('from-phone-1', 'phone-1@example.org', 'Đi chợ')).status).toBe(201)
+    expect((await put('from-phone-1', 'phone-1@example.org', '采购')).status).toBe(201)
     // Apple's marker for "no alarm", which other calendars write too.
     const none = ['BEGIN:VALARM', 'ACTION:NONE', 'TRIGGER;VALUE=DATE-TIME:19760401T005545Z', 'END:VALARM']
     expect((await put('from-phone-2', 'phone-2@example.org', 'Gọi mẹ', none)).status).toBe(201)
 
     await laptop.sync()
-    expect(laptop.row('Đi chợ').reminders).toBeNull()
+    expect(laptop.row('采购').reminders).toBeNull()
     expect(laptop.row('Gọi mẹ').reminders).toBe('[]')
     const start = Date.parse('2026-12-03T02:00:00.000Z')
     for (const minutesBefore of [900, 720, 60, 15, 10, 5, 0]) {
