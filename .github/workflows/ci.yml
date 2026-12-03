@@ -42,9 +42,8 @@ jobs:
         run: npm run build
 
   ui:
-    # Drives the built app through Playwright (e2e/). This one needs the real
-    # Electron binary, and a display: xvfb-run gives it a virtual one.
-    runs-on: ubuntu-latest
+    # Exercise Electron on the shipped platform, including Windows credential storage.
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
 
@@ -56,7 +55,7 @@ jobs:
       - run: npm ci
 
       - name: UI tests
-        run: xvfb-run -a npm run test:e2e
+        run: npm run test:e2e
 
   caldav:
     # A CalDAV round trip against a real Radicale (tests/integration/, started

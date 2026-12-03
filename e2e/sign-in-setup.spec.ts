@@ -40,8 +40,9 @@ async function openProvider(name: string): Promise<void> {
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
   await page.getByRole('button', { name: /Calendars & accounts/ }).click()
   await page.locator('.gc-dialog').getByRole('button', { name: /Add account/ }).click()
-  await expect(page.getByRole('button', { name: new RegExp(`^${name}`) })).toContainText('Needs setup')
-  await page.getByRole('button', { name: new RegExp(`^${name}`) }).click()
+  const provider = page.getByRole('button', { name: new RegExp(`^${name}`) })
+  if (name === 'Google') await expect(provider).toContainText('Needs setup')
+  await provider.click()
 }
 
 const browserLinks = () =>

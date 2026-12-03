@@ -707,6 +707,7 @@ test('reads an existing task and confirms complete and reopen through CalDAV', a
       await showCategories(page)
       await expect(page.getByRole('button', { name: 'Inbox test', exact: true })).toHaveAttribute('aria-pressed', 'true')
       await page.getByRole('button', { name: /^To do / }).click()
+      if (await page.locator('summary', { hasText: /^Other open tasks/ }).count()) await showOtherOpenTasks(page)
       expect(newTasks.size).toBe(1)
       expect(Array.from(newTasks.keys())[0]).toContain(list)
       const editedTask = Array.from(newTasks.values())[0].body
@@ -727,6 +728,7 @@ test('reads an existing task and confirms complete and reopen through CalDAV', a
       await showCategories(page)
       await expect(page.getByRole('button', { name: renamedCategory, exact: true })).toHaveAttribute('aria-pressed', 'true')
       await page.getByRole('button', { name: /^To do / }).click()
+      if (await page.locator('summary', { hasText: /^Other open tasks/ }).count()) await showOtherOpenTasks(page)
       expect(nativeTaskMoves).toBe(1)
       expect(newTasks.size).toBe(1)
       expect(Array.from(newTasks.keys())[0]).toContain(custom)

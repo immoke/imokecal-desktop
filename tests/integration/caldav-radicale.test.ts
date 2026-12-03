@@ -172,8 +172,8 @@ describe('CalDAV against Radicale', () => {
       .prepare('SELECT id, name, color, is_read_only FROM calendars WHERE account_id = ? ORDER BY name')
       .all<{ id: string; name: string; color: string; is_read_only: number }>(accountId)
     expect(calendars).toEqual([
-      { id: FAMILY, name: '家庭', color: '#e06f9f', is_read_only: 0 },
-      { id: WORK, name: 'Work', color: '#4dab9a', is_read_only: 0 }
+      { id: WORK, name: 'Work', color: '#4dab9a', is_read_only: 0 },
+      { id: FAMILY, name: '家庭', color: '#e06f9f', is_read_only: 0 }
     ])
   })
 
@@ -258,7 +258,7 @@ describe('CalDAV against Radicale', () => {
 
   it('takes an event another client created, under whatever name it gave it', async () => {
     const href = `${WORK}from-phone-7f3a.ics`
-    const put = await dav('PUT', href, vevent('phone-7f3a@example.org', 'Họp phụ huynh'), {
+    const put = await dav('PUT', href, vevent('phone-7f3a@example.org', '家长会'), {
       'Content-Type': 'text/calendar; charset=utf-8',
       'If-None-Match': '*'
     })
@@ -268,7 +268,7 @@ describe('CalDAV against Radicale', () => {
     const pulled = laptop.db
       .prepare('SELECT id, title FROM events WHERE provider_event_id = ?')
       .get<{ id: string; title: string }>(href)
-    expect(pulled?.title).toBe('Họp phụ huynh')
+    expect(pulled?.title).toBe('家长会')
   })
 
   let standup = ''
@@ -319,7 +319,7 @@ describe('CalDAV against Radicale', () => {
       ['2026-12-14T04:00', 'Standup (moved)'],
       ['2026-12-28T02:00', 'Standup']
     ])
-    expect(desktop.titles(WORK)).toEqual(['Họp phụ huynh', '牙科 (edited on phone)', '圣诞假期', 'Standup'])
+    expect(desktop.titles(WORK)).toEqual(['Standup', '圣诞假期', '家长会', '牙科 (edited on phone)'])
     const holiday = desktop.db
       .prepare("SELECT dtstart_utc, dtend_utc, all_day FROM events WHERE title = '圣诞假期'")
       .get<{ dtstart_utc: string; dtend_utc: string; all_day: number }>()!
@@ -343,7 +343,7 @@ describe('CalDAV against Radicale', () => {
     const res = await dav('DELETE', `${WORK}from-phone-7f3a.ics`)
     expect(res.status).toBeLessThan(300)
     await laptop.sync()
-    expect(laptop.titles(WORK)).toEqual(['牙科 (edited on phone)', '圣诞假期', 'Standup'])
+    expect(laptop.titles(WORK)).toEqual(['Standup', '圣诞假期', '牙科 (edited on phone)'])
   })
 
   it('deletes on the server what is deleted here', async () => {

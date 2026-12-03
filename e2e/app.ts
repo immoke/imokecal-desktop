@@ -29,7 +29,7 @@ export async function launchApp(
     // (no setuid helper, user namespaces restricted); the window sandboxes stay.
     args: [
       join(__dirname, '..', 'out', 'main', 'index.js'),
-      ...(process.env.CI ? ['--no-sandbox'] : []),
+      ...(process.env.CI && process.platform === 'linux' ? ['--no-sandbox'] : []),
       // Command-line arguments as the OS would pass them, e.g. a file to open.
       ...(options.args ?? [])
     ],
@@ -51,8 +51,14 @@ export async function launchApp(
   if (!options.welcome) {
     await page.waitForFunction(() => Boolean(window.imokecal?.settings))
     await page.evaluate(async () => {
-      await window.imokecal.settings.set('locale', 'en')
-      await window.imokecal.settings.set('welcomeDone', true)
+      const settings = window.imokecal.settings
+      await settings.set('locale', 'en')
+      if (!(await settings.get('welcomeDone'))) {
+        await settings.set('timeFormat', '24h')
+        await settings.set('dateFormat', 'dd/MM/yyyy')
+        await settings.set('firstDayOfWeek', 1)
+        await settings.set('welcomeDone', true)
+      }
     })
     if (!options.useDefaultView) {
       // Older scenarios exercise the week grid; startup-view tests opt out.

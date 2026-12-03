@@ -65,7 +65,11 @@ test('opens CalDAV-style monthly rules and offers a series edit when an all-day 
       rrule: 'FREQ=MONTHLY;BYMONTHDAY=10;UNTIL=20270610T000000Z'
     })
 
-    await page.locator('[data-day="2026-11-10"] [data-occurrence-id]', { hasText: 'Monthly all-day expiry' }).click()
+    const moved = page.locator('[data-day="2026-11-10"] [data-occurrence-id]', { hasText: 'Monthly all-day expiry' })
+    await expect(async () => {
+      await moved.click({ timeout: 1000 })
+      await expect(editor).toBeVisible({ timeout: 500 })
+    }).toPass({ timeout: 4000 })
     await editor.getByRole('button', { name: '2026/11/10', exact: true }).first().click()
     await page.keyboard.press('ArrowLeft')
     await page.keyboard.press('Enter')

@@ -105,7 +105,7 @@ refuses).
 4. `npm run test` — full Vitest suite
 5. `npm run build` — production bundle
 
-A second job, `ui`, installs Electron and runs `xvfb-run -a npm run test:e2e`. A third, `caldav`,
+A second job, `ui`, installs Electron on Windows and runs `npm run test:e2e`. A third, `caldav`,
 installs Radicale 3.9 in a virtualenv and runs `npm run test:caldav`.
 
 ---
