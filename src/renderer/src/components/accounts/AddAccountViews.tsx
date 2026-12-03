@@ -35,7 +35,7 @@ export const ProviderPickView: React.FC<AccountsPageProps> = (props) => {
   const [status, setStatus] = useState<ProviderStatus>({ google: true, microsoft: true })
   useEffect(() => {
     let alive = true
-    window.xrncal?.auth
+    window.imokecal?.auth
       ?.providerStatus?.()
       .then((next) => alive && setStatus(next))
       .catch(() => {})
@@ -102,7 +102,7 @@ export const ConnectView: React.FC<AccountsPageProps & { provider: 'google' | 'g
   useEffect(() => {
     if (!oauthProvider) return
     let current = true
-    window.xrncal?.auth
+    window.imokecal?.auth
       ?.oauthClient?.(oauthProvider)
       .then((next) => current && setClient(next))
       .catch(() => {})
@@ -139,7 +139,7 @@ export const ConnectView: React.FC<AccountsPageProps & { provider: 'google' | 'g
     }
   }
 
-  const auth = window.xrncal?.auth
+  const auth = window.imokecal?.auth
   const isOAuth = props.provider === 'google' || props.provider === 'graph'
 
   if (isOAuth) {
@@ -322,7 +322,7 @@ export const SubscriptionsView: React.FC<AccountsPageProps> = (props) => {
   // The feed whose Unsubscribe is waiting for a yes, asked in the row itself.
   const [unsubscribing, setUnsubscribing] = useState<string | null>(null)
   const subscribed = props.calendars.filter((c) => c.subscriptionUrl)
-  const api = window.xrncal?.subscriptions
+  const api = window.imokecal?.subscriptions
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -357,9 +357,9 @@ export const SubscriptionsView: React.FC<AccountsPageProps> = (props) => {
 
   const unsubscribe = async (cal: Calendar) => {
     setUnsubscribing(null)
-    if (!window.xrncal?.calendars) return
+    if (!window.imokecal?.calendars) return
     try {
-      await window.xrncal.calendars.delete(cal.id)
+      await window.imokecal.calendars.delete(cal.id)
       await props.refresh()
     } catch (err) {
       showFriendlyError(err, t('subscriptions.unsubscribeFailed'))

@@ -1,3 +1,4 @@
+import { LEGACY_SLUG } from '@shared/app-identity'
 import { DateTime, IANAZone } from 'luxon'
 import { exclusiveEndToInclusive, inclusiveEndToExclusiveDate } from '@shared/all-day'
 import { localStamp, writableZone } from '../ics/vtimezone'
@@ -166,10 +167,11 @@ const GOOGLE_COLOR_ID_BY_HEX: Record<string, string> = Object.fromEntries(
  * per-client escape hatch and round-trip losslessly, so the link survives a
  * push/pull cycle instead of being dropped on the way out.
  */
-const XRNCAL_MEETING_URL_PROP = 'xrncalMeetingUrl'
+const IMOKECAL_MEETING_URL_PROP = 'imokecalMeetingUrl'
 
 /** The same property under the app's former name. Events pushed before the
  *  rename still carry it, so pulls read it as a fallback; pushes never write it. */
+const PREVIOUS_MEETING_URL_PROP = LEGACY_SLUG + 'MeetingUrl'
 const LEGACY_MEETING_URL_PROP = 'goneMeetingUrl'
 
 /**
@@ -296,7 +298,8 @@ export function mapGoogleEventToDomain(
     if (videoEntry) meetingUrl = videoEntry.uri
   }
   // A link we pushed ourselves comes back here rather than as a real conference.
-  if (!meetingUrl) meetingUrl = gEvent.extendedProperties?.private?.[XRNCAL_MEETING_URL_PROP]
+  if (!meetingUrl) meetingUrl = gEvent.extendedProperties?.private?.[IMOKECAL_MEETING_URL_PROP]
+  if (!meetingUrl) meetingUrl = gEvent.extendedProperties?.private?.[PREVIOUS_MEETING_URL_PROP]
   if (!meetingUrl) meetingUrl = gEvent.extendedProperties?.private?.[LEGACY_MEETING_URL_PROP]
 
   const isCancelled = gEvent.status === 'cancelled'
@@ -449,12 +452,12 @@ export function mapDomainEventToGoogle(
   }
   if (event.meetingUrl) {
     gEvent.extendedProperties = {
-      private: { [XRNCAL_MEETING_URL_PROP]: event.meetingUrl }
+      private: { [IMOKECAL_MEETING_URL_PROP]: event.meetingUrl }
     }
   } else if (patch && event.meetingUrl !== undefined) {
-    // Removed here: the link is gone under either name the pull reads it by.
+    // Removed here: the link is gone under every name the pull reads it by.
     gEvent.extendedProperties = {
-      private: { [XRNCAL_MEETING_URL_PROP]: null, [LEGACY_MEETING_URL_PROP]: null }
+      private: { [IMOKECAL_MEETING_URL_PROP]: null, [PREVIOUS_MEETING_URL_PROP]: null, [LEGACY_MEETING_URL_PROP]: null }
     }
   }
 

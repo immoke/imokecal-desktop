@@ -1,3 +1,4 @@
+import { LEGACY_SLUG } from '@shared/app-identity'
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
@@ -27,11 +28,11 @@ interface SidebarCalendarsProps {
   onAddCalendar: () => void
 }
 
-const COLLAPSED_KEY = 'xrncal.sidebar.collapsedGroups'
+const COLLAPSED_KEY = 'imokecal.sidebar.collapsedGroups'
 
 function readCollapsed(): Set<string> {
   try {
-    return new Set(JSON.parse(localStorage.getItem(COLLAPSED_KEY) || '[]'))
+    return new Set(JSON.parse(localStorage.getItem(COLLAPSED_KEY) ?? localStorage.getItem(LEGACY_SLUG + '.sidebar.collapsedGroups') ?? '[]'))
   } catch {
     return new Set()
   }
@@ -175,7 +176,7 @@ export const SidebarCalendars: React.FC<SidebarCalendarsProps> = ({
                           icon={<RefreshCw className="h-3.5 w-3.5" />}
                           onClick={() => {
                             setMenuFor(null)
-                            window.xrncal?.subscriptions
+                            window.imokecal?.subscriptions
                               ?.refresh(cal.id)
                               .catch((err) => showFriendlyError(err, t('subscriptions.refreshFailed')))
                           }}
@@ -219,7 +220,7 @@ const MENU_WIDTH = 224
 /** Save a calendar as an .ics file, to move it into another app or keep a copy. */
 async function exportCalendar(calendarId: string, t: (key: string, vars?: Record<string, unknown>) => string): Promise<void> {
   try {
-    const result = await window.xrncal?.ics?.exportIcs(calendarId)
+    const result = await window.imokecal?.ics?.exportIcs(calendarId)
     if (result?.success) toast.success(t('ics.exported'), { description: result.filePath })
   } catch (err) {
     showFriendlyError(err, t('ics.exportFailed'))

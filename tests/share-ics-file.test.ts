@@ -23,7 +23,7 @@ describe('writeSharedIcs', () => {
   it('writes into a folder of its own, not the shared temp directory', () => {
     const path = writeSharedIcs('Design review', 'BEGIN:VCALENDAR')
     expect(dirname(dirname(path))).toBe(temp)
-    expect(basename(dirname(path))).toMatch(/^xrncal-share-/)
+    expect(basename(dirname(path))).toMatch(/^imokecal-share-/)
     expect(readFileSync(path, 'utf-8')).toBe('BEGIN:VCALENDAR')
     if (process.platform !== 'win32') {
       expect(statSync(dirname(path)).mode & 0o777).toBe(0o700)
@@ -36,6 +36,6 @@ describe('writeSharedIcs', () => {
     const second = writeSharedIcs('../../etc/passwd', 'x')
     expect(dirname(second)).toBe(dirname(first))
     expect(basename(second)).toBe('______etc_passwd.ics')
-    expect(basename(writeSharedIcs('', 'x'))).toBe('event.ics')
+    expect(basename(writeSharedIcs('', 'x'))).toBe('imokecal-desktop.ics')
   })
 })

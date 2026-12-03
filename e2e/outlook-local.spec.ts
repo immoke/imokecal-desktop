@@ -5,8 +5,8 @@ test('can choose a signed-in Outlook profile from Microsoft 365 without entering
   const running = await launchApp()
   try {
     await running.app.evaluate(({ ipcMain }) => {
-      const list = 'xrncal:subscriptions:list-outlook'
-      const add = 'xrncal:subscriptions:add-outlook'
+      const list = 'imokecal:subscriptions:list-outlook'
+      const add = 'imokecal:subscriptions:add-outlook'
       ipcMain.removeHandler(list)
       ipcMain.handle(list, () => [
         { id: 'AABB', email: 'first@example.test', name: 'First' },

@@ -115,7 +115,7 @@ export function registerIpcHandlers(): void {
     return (await shell.openPath(dir)) === ''
   })
 
-  // Closing the window only hides xrncal in the tray; this is the way out
+  // Closing the window only hides imokecal in the tray; this is the way out
   // from inside it (Ctrl+Q).
   ipcMain.handle(IPC_CHANNELS.APP.QUIT, () => {
     app.quit()

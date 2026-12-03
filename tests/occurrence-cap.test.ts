@@ -21,7 +21,7 @@ describe('a calendar with more repeating dates than one query takes', () => {
   let dir: string
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'xrncal-cap-'))
+    dir = mkdtempSync(join(tmpdir(), 'imokecal-cap-'))
     initLog(dir)
     db = createSqliteDriver(':memory:')
     runMigrations(db)

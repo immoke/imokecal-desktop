@@ -66,9 +66,9 @@ jobs:
       # these secrets it still builds; browser sign-in can use a configured OAuth client. See "OAuth for an official build" in docs/deployment-guide.md.
       - run: npm run build
         env:
-          XRNCAL_GOOGLE_CLIENT_ID: ${{ secrets.XRNCAL_GOOGLE_CLIENT_ID }}
-          XRNCAL_GOOGLE_CLIENT_SECRET: ${{ secrets.XRNCAL_GOOGLE_CLIENT_SECRET }}
-          XRNCAL_MICROSOFT_CLIENT_ID: ${{ secrets.XRNCAL_MICROSOFT_CLIENT_ID }}
+          IMOKECAL_GOOGLE_CLIENT_ID: ${{ secrets.IMOKECAL_GOOGLE_CLIENT_ID || secrets.XRNCAL_GOOGLE_CLIENT_ID }}
+          IMOKECAL_GOOGLE_CLIENT_SECRET: ${{ secrets.IMOKECAL_GOOGLE_CLIENT_SECRET || secrets.XRNCAL_GOOGLE_CLIENT_SECRET }}
+          IMOKECAL_MICROSOFT_CLIENT_ID: ${{ secrets.IMOKECAL_MICROSOFT_CLIENT_ID || secrets.XRNCAL_MICROSOFT_CLIENT_ID }}
 
       # Optional code signing applies to the EXE inside the ZIP.
       - name: Package
@@ -122,7 +122,7 @@ jobs:
       - name: Update the release after packaging passes
         run: |
           version="${RELEASE_TAG#v}"
-          asset="dist/iMoke-Calendar-$version-windows-x64-portable.zip"
+          asset="dist/imokecal-desktop-$version-windows-x64-portable.zip"
           test -s "$asset"
 
           notes=()

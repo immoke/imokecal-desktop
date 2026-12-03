@@ -29,8 +29,8 @@ test('selects year and month in either header and shows a Thursday series when o
     const { page } = running
     const rule = 'FREQ=WEEKLY;INTERVAL=1;BYDAY=TH'
     const event = await page.evaluate(async (rrule) => {
-      await window.xrncal.settings.set('locale', 'zh-CN')
-      return window.xrncal.events.create({
+      await window.imokecal.settings.set('locale', 'zh-CN')
+      return window.imokecal.events.create({
         calendarId: 'calendar-local-default',
         title: 'Thursday appointment',
         dtStartUtc: '2027-02-04T01:00:00.000Z',
@@ -81,7 +81,7 @@ test('selects year and month in either header and shows a Thursday series when o
     await editor.getByRole('button', { name: '保存更改' }).click()
 
     await expect.poll(() => page.evaluate(async (id) => {
-      const saved = await window.xrncal.events.getById(id)
+      const saved = await window.imokecal.events.getById(id)
       return { title: saved?.event.title, rrule: saved?.event.rrule }
     }, event.id)).toEqual({ title: 'Thursday appointment edited', rrule: rule })
     expect(running.errors).toEqual([])

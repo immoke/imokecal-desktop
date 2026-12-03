@@ -21,7 +21,7 @@ export const safeStorage = {
 export const app = {
   isPackaged: false,
   getPath: () => '/tmp',
-  getName: () => 'xrncal',
+  getName: () => 'imokecal',
   getVersion: () => '0.0.0-test',
   getLocale: () => 'en',
   on: () => app,

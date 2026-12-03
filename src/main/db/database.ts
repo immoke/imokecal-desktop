@@ -1,3 +1,4 @@
+import { DATABASE_FILE_NAME } from '@shared/app-identity'
 import { join } from 'node:path'
 import { createSqliteDriver, type ISqliteDatabase } from './sqlite-driver'
 import { ensureLocalAccount, ensureWritableCalendar, settleDefaultCalendar } from './repos/default-calendar'
@@ -480,7 +481,7 @@ INSERT INTO events_fts(events_fts) VALUES ('rebuild');
 /**
  * The server's copy of each CalDAV event, as it was last read or written.
  *
- * A push re-PUTs the whole resource from the fields xrncal models, so anything
+ * A push re-PUTs the whole resource from the fields imokecal models, so anything
  * else another client stored there (categories, attachments, private and
  * free/busy flags, alarms this app cannot express, X- properties) was erased by
  * any edit made here. mergeServerCopy() now carries it over from this copy. A
@@ -873,7 +874,7 @@ export function seedDefaultData(db: ISqliteDatabase): void {
 
 /** The database file initDatabase() opens for a profile folder (or a file path given as is). */
 export function databaseFilePath(dbDirOrPath: string): string {
-  return dbDirOrPath === ':memory:' ? ':memory:' : dbDirOrPath.endsWith('.sqlite') || dbDirOrPath.endsWith('.db') ? dbDirOrPath : join(dbDirOrPath, 'xrncal.sqlite')
+  return dbDirOrPath === ':memory:' ? ':memory:' : dbDirOrPath.endsWith('.sqlite') || dbDirOrPath.endsWith('.db') ? dbDirOrPath : join(dbDirOrPath, DATABASE_FILE_NAME)
 }
 
 /**

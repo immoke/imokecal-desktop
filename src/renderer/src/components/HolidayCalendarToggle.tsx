@@ -20,12 +20,12 @@ export default function HolidayCalendarToggle({ calendars, onCalendarsChanged }:
   const [failed, setFailed] = useState(false)
 
   async function handleToggle(type: HolidayCalendarOption, subscribed: boolean) {
-    if (!window.xrncal?.holidays || loadingType) return
+    if (!window.imokecal?.holidays || loadingType) return
     setLoadingType(type)
     setFailed(false)
     try {
-      if (subscribed) await window.xrncal.holidays.unsubscribe(type)
-      else await window.xrncal.holidays.subscribe(type)
+      if (subscribed) await window.imokecal.holidays.unsubscribe(type)
+      else await window.imokecal.holidays.subscribe(type)
       await onCalendarsChanged()
     } catch {
       setFailed(true)

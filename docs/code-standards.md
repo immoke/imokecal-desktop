@@ -1,4 +1,4 @@
-# xrncal — Code Standards
+# imokecal — Code Standards
 
 **Last updated:** 2026-10-27
 
@@ -21,7 +21,7 @@
 |-------|--------------------|
 | `src/main` | Node.js APIs, Electron main APIs, `src/shared` |
 | `src/preload` | Electron `contextBridge`, `ipcRenderer`, `src/shared` |
-| `src/renderer` | React, DOM APIs, `src/shared`, `window.xrncal` (IPC bridge) |
+| `src/renderer` | React, DOM APIs, `src/shared`, `window.imokecal` (IPC bridge) |
 | `src/shared` | Pure TypeScript only. No Node.js, no DOM, no Electron |
 
 **Never import main-process modules from the renderer.** IPC is the only bridge.
@@ -93,7 +93,7 @@ export function EventPill({ event, onClick }: EventPillProps) {
 ### Hooks
 
 - Custom hooks start with `use` and live in `src/renderer/src/hooks/`.
-- Hooks that call `window.xrncal.*` must handle errors gracefully and not throw to the render tree.
+- Hooks that call `window.imokecal.*` must handle errors gracefully and not throw to the render tree.
 - The renderer is linted with eslint-plugin-react-hooks' full `recommended-latest` set, the React
   Compiler rules included, as errors. What they ask for here:
   - State that follows a prop is adjusted during render - keep the prop it was computed from in
@@ -205,7 +205,7 @@ rethrowing. Handlers that return a result object instead (`connectCalDav`, `impo
     Linux notification bodies, which notification servers read as markup.
 11. **Packaged builds are locked**: Electron fuses (`electron-builder.yml`) disable run-as-Node,
     `NODE_OPTIONS` and `--inspect`; `src/main/index.ts` exits on `--remote-debugging-*`, and
-    ignores `ELECTRON_RENDERER_URL` and `XRNCAL_USER_DATA_DIR` (dev and test only). On Linux,
+    ignores `ELECTRON_RENDERER_URL` and `IMOKECAL_USER_DATA_DIR` (dev and test only). On Linux,
     `safeStorage`'s `basic_text` backend counts as no encryption.
 12. **Recurrence rules are input too**: they come from feeds and invitations, and `rrule` has no
     limit of its own - one 200-byte event could freeze the main process for minutes or forever.

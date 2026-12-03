@@ -5,7 +5,7 @@ import { readIcsFiles } from '../components/ImportIcsDialog'
 import { toast } from '../components/ui'
 
 /**
- * .ics files waiting to be imported: those the OS opened xrncal with (collected
+ * .ics files waiting to be imported: those the OS opened imokecal with (collected
  * now and whenever main says another is waiting), those dropped onto the
  * window, and those picked in Settings -> Import (`accept`).
  */
@@ -28,7 +28,7 @@ export function useIcsIntake(): {
   )
 
   useEffect(() => {
-    const api = window.xrncal?.ics
+    const api = window.imokecal?.ics
     if (!api?.takeOpenedFiles) return
     const collect = (): void => {
       api

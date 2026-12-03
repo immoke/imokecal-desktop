@@ -13,7 +13,7 @@ function pngFileName(suggested: unknown): string {
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 80)
-  return (clean || 'iMoke Calendar') + '.png'
+  return (clean || 'imokecal-desktop') + '.png'
 }
 
 function captureBounds(bounds: unknown, viewport: Rectangle, zoom: number): Rectangle {

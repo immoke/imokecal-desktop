@@ -1,3 +1,4 @@
+import { LEGACY_SLUG, PRODUCT_NAME } from '@shared/app-identity'
 import { mkdirSync, readdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import type { ISqliteDatabase } from './db/sqlite-driver'
@@ -10,7 +11,7 @@ import { describeError } from './sync/http'
 /**
  * A copy of the database once a week, kept in the profile's `backups` folder.
  *
- * The database is the only full copy of what xrncal holds: local calendars,
+ * The database is the only full copy of what imokecal holds: local calendars,
  * lunar anniversaries, and settings live nowhere else, and a
  * synced calendar is only as good as the last sync. Backups used to be made by
  * hand or not at all. The last AUTO_BACKUPS_KEPT copies are kept, so a mistake
@@ -26,22 +27,24 @@ const FIRST_CHECK_DELAY_MS = 2 * 60 * 1000
 /** The app runs in the tray for days, so the check repeats. */
 const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000
 
-const AUTO_PREFIX = 'xrncal-auto-'
+const AUTO_PREFIXES = [PRODUCT_NAME + '-auto-', LEGACY_SLUG + '-auto-']
 
 /** Where automatic backups go - and the copy taken before a restore. */
 export function backupsDirectory(profileDir: string): string {
   return join(profileDir, 'backups')
 }
 
-/** `xrncal-auto-2026-09-14T19-20-31.sqlite` */
+/** `imokecal-desktop-auto-2026-09-14T19-20-31.sqlite` */
 export function autoBackupFileName(now = new Date()): string {
-  return defaultBackupFileName(now).replace('xrncal-backup-', AUTO_PREFIX)
+  return defaultBackupFileName(now).replace('-backup-', '-auto-')
 }
 
 /** When an automatic backup was taken, read from its name: copying the folder
  *  elsewhere keeps names but not always modification times. */
 function takenAt(fileName: string): number | undefined {
-  const match = fileName.match(/^xrncal-auto-(\d{4}-\d{2}-\d{2})T(\d{2})-(\d{2})-(\d{2})\.sqlite$/)
+  const prefix = AUTO_PREFIXES.find((candidate) => fileName.startsWith(candidate))
+  if (!prefix) return undefined
+  const match = fileName.slice(prefix.length).match(/^(\d{4}-\d{2}-\d{2})T(\d{2})-(\d{2})-(\d{2})\.sqlite$/)
   if (!match) return undefined
   const ms = Date.parse(`${match[1]}T${match[2]}:${match[3]}:${match[4]}Z`)
   return Number.isNaN(ms) ? undefined : ms

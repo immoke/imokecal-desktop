@@ -21,13 +21,13 @@ pnpm-debug.log*
 *.tmp
 
 # Environment and credentials. .env.example is the template and stays tracked;
-# xrncal.env is the file the app itself reads OAuth client credentials from
+# imokecal.env is the file the app itself reads OAuth client credentials from
 # (see src/main/load-credentials.ts) - a copy next to the project must never
 # be committed.
 .env
 .env.*
 !.env.example
-xrncal.env
+imokecal.env
 
 # Local databases (the app keeps its own in the user profile, not here)
 *.sqlite

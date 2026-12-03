@@ -16,9 +16,9 @@ import { join } from 'node:path'
  * is on disk even if the process dies right after. Logging never throws.
  */
 
-const LOG_FILE = 'xrncal.log'
-const OLD_LOG_FILE = 'xrncal.old.log'
-/** Past this, the log moves to xrncal.old.log and a new one starts: at most
+const LOG_FILE = 'imokecal.log'
+const OLD_LOG_FILE = 'imokecal.old.log'
+/** Past this, the log moves to imokecal.old.log and a new one starts: at most
  *  two files of this size are kept. */
 export const MAX_LOG_BYTES = 1024 * 1024
 
@@ -26,7 +26,7 @@ export type LogLevel = 'info' | 'warn' | 'error'
 
 let logDir: string | null = null
 
-/** Start writing to `<dir>/xrncal.log`. Until this runs, log() does nothing. */
+/** Start writing to `<dir>/imokecal.log`. Until this runs, log() does nothing. */
 export function initLog(dir: string): void {
   try {
     mkdirSync(dir, { recursive: true, mode: 0o700 })

@@ -162,10 +162,10 @@ export function fitCell(events: ExpandedOccurrence[], lines: number): { shown: E
   return { shown, more: events.length - shown.length }
 }
 
-/** A file name for the sheet ("iMoke Calendar 2026-11.png", "iMoke Calendar 2026-W45.png"). */
+/** A file name for the sheet ("imokecal-desktop 2026-11.png", "imokecal-desktop 2026-W45.png"). */
 export function sheetFileName(period: SheetPeriod): string {
   // A week is named by the ISO week of its middle day, whichever day it starts on.
   return period.layout === 'week'
-    ? `iMoke Calendar ${period.anchor.plus({ days: 3 }).toFormat("kkkk-'W'WW")}.png`
-    : `iMoke Calendar ${period.anchor.toFormat('yyyy-MM')}.png`
+    ? `imokecal-desktop ${period.anchor.plus({ days: 3 }).toFormat("kkkk-'W'WW")}.png`
+    : `imokecal-desktop ${period.anchor.toFormat('yyyy-MM')}.png`
 }

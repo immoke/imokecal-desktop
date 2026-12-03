@@ -59,7 +59,7 @@ interface OAuthClientSetupProps {
 }
 
 /**
- * A place to enter the OAuth client for a copy of xrncal that has none, so
+ * A place to enter the OAuth client for a copy of imokecal that has none, so
  * nobody has to edit a file to sign in. The steps say what to press, since
  * making a client is the hard part for someone who has never seen these
  * consoles. The secret is write-only: it is never sent back to fill the field.
@@ -76,7 +76,7 @@ export const OAuthClientSetup: React.FC<OAuthClientSetupProps> = ({ provider, pr
   // Remove with accounts connected stops them syncing: asked first, in place.
   const [confirmingRemove, setConfirmingRemove] = useState(false)
 
-  const auth = window.xrncal?.auth
+  const auth = window.imokecal?.auth
   const usesSecret = provider === 'google'
   const keepsSecret = info.hasSecret && clientId.trim() === info.clientId
 

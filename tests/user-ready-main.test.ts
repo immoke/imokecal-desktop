@@ -98,11 +98,11 @@ describe('the first-run welcome', () => {
 describe('restoring a backup', () => {
   let dir: string
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'xrncal-restore-'))
+    dir = mkdtempSync(join(tmpdir(), 'imokecal-restore-'))
   })
   afterEach(() => rmSync(dir, { recursive: true, force: true }))
 
-  it('accepts an xrncal database from this or an older build', () => {
+  it('accepts an imokecal database from this or an older build', () => {
     const db = createSqliteDriver(join(dir, 'ok.sqlite'))
     runMigrations(db)
     expect(checkBackup(db, SCHEMA_VERSION)).toEqual({ ok: true, version: SCHEMA_VERSION })
@@ -117,10 +117,10 @@ describe('restoring a backup', () => {
     db.close()
   })
 
-  it('refuses a database that is not xrncal’s', () => {
+  it('refuses a database that is not imokecal’s', () => {
     const db = createSqliteDriver(join(dir, 'other.sqlite'))
     db.exec('CREATE TABLE notes (id INTEGER PRIMARY KEY)')
-    expect(checkBackup(db, SCHEMA_VERSION)).toEqual({ ok: false, problem: 'notXrncal' })
+    expect(checkBackup(db, SCHEMA_VERSION)).toEqual({ ok: false, problem: 'notImokecal' })
     db.close()
   })
 
@@ -132,20 +132,20 @@ describe('restoring a backup', () => {
 
   it('names what it set aside', () => {
     expect(beforeRestoreFileName(new Date('2026-10-19T08:05:09.123Z'))).toBe(
-      'xrncal-before-restore-2026-10-19T08-05-09.sqlite'
+      'imokecal-desktop-before-restore-2026-10-19T08-05-09.sqlite'
     )
   })
 })
 
-describe('.ics files the OS opens xrncal with', () => {
+describe('.ics files the OS opens imokecal with', () => {
   let dir: string
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'xrncal-open-'))
+    dir = mkdtempSync(join(tmpdir(), 'imokecal-open-'))
   })
   afterEach(() => rmSync(dir, { recursive: true, force: true }))
 
   it('picks the calendar files out of a command line', () => {
-    expect(icsPathsIn(['/usr/bin/xrncal', '--hidden', '/tmp/invite.ics', '/tmp/notes.txt', '/tmp/TRIP.ICS'])).toEqual([
+    expect(icsPathsIn(['/usr/bin/imokecal', '--hidden', '/tmp/invite.ics', '/tmp/notes.txt', '/tmp/TRIP.ICS'])).toEqual([
       '/tmp/invite.ics',
       '/tmp/TRIP.ICS'
     ])

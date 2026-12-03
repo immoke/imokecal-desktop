@@ -5,7 +5,7 @@ import markUrl from '../../assets/mark.svg'
 export const AppMark: React.FC<{ size: number; className?: string }> = ({ size, className }) => (
   <img
     src={markUrl}
-    alt="iMoke Calendar"
+    alt="imokecal-desktop"
     width={size}
     height={size}
     draggable={false}

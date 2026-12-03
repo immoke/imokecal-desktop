@@ -33,6 +33,16 @@ export interface ISqliteDatabase {
 /** Upper bound on cached prepared statements per connection. */
 const MAX_CACHED_STATEMENTS = 256
 
+function configureConnection(db: { exec(sql: string): void; close(): void }, dbPath: string): void {
+  try {
+    if (dbPath !== ':memory:') db.exec('PRAGMA journal_mode = WAL;')
+    db.exec('PRAGMA foreign_keys = ON;')
+  } catch (error) {
+    db.close()
+    throw error
+  }
+}
+
 export function createSqliteDriver(dbPath: string): ISqliteDatabase {
   if (dbPath !== ':memory:') {
     const dir = dirname(dbPath)
@@ -47,11 +57,7 @@ export function createSqliteDriver(dbPath: string): ISqliteDatabase {
     const { DatabaseSync } = require('node:sqlite')
     const rawDb = new DatabaseSync(dbPath)
 
-    // Configure WAL and foreign keys
-    if (dbPath !== ':memory:') {
-      rawDb.exec('PRAGMA journal_mode = WAL;')
-    }
-    rawDb.exec('PRAGMA foreign_keys = ON;')
+    configureConnection(rawDb, dbPath)
 
     let txnDepth = 0
     const statementCache = new Map<string, ISqliteStatement>()
@@ -137,10 +143,7 @@ export function createSqliteDriver(dbPath: string): ISqliteDatabase {
       const BetterSqlite3 = require('better-sqlite3')
       const rawDb = new BetterSqlite3(dbPath)
 
-      if (dbPath !== ':memory:') {
-        rawDb.pragma('journal_mode = WAL')
-      }
-      rawDb.pragma('foreign_keys = ON')
+      configureConnection(rawDb, dbPath)
 
       const driver: ISqliteDatabase = {
         exec(sql: string): void {

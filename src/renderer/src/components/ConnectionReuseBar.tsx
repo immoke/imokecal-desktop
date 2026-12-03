@@ -10,7 +10,7 @@ export default function ConnectionReuseBar({ target, refreshKey, onReuse, compac
   compact?: boolean
 }) {
   const { t } = useTranslation()
-  const api = window.xrncal?.connections
+  const api = window.imokecal?.connections
   const [sources, setSources] = useState<ReusableConnection[]>([])
   const [selectedId, setSelectedId] = useState('')
   const [busy, setBusy] = useState(false)

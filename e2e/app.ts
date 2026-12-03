@@ -37,7 +37,7 @@ export async function launchApp(
     // the week from the computer, and the tests read times as 24-hour.
     env: {
       ...process.env,
-      XRNCAL_USER_DATA_DIR: profile,
+      IMOKECAL_USER_DATA_DIR: profile,
       TZ: 'Asia/Bangkok',
       LANG: 'en_GB.UTF-8',
       LANGUAGE: 'en_GB',
@@ -49,14 +49,14 @@ export async function launchApp(
   page.on('pageerror', (err) => errors.push(err.message))
   await page.waitForLoadState('domcontentloaded')
   if (!options.welcome) {
-    await page.waitForFunction(() => Boolean(window.xrncal?.settings))
+    await page.waitForFunction(() => Boolean(window.imokecal?.settings))
     await page.evaluate(async () => {
-      await window.xrncal.settings.set('locale', 'en')
-      await window.xrncal.settings.set('welcomeDone', true)
+      await window.imokecal.settings.set('locale', 'en')
+      await window.imokecal.settings.set('welcomeDone', true)
     })
     if (!options.useDefaultView) {
       // Older scenarios exercise the week grid; startup-view tests opt out.
-      await page.evaluate(() => window.xrncal.settings.set('defaultView', 'week'))
+      await page.evaluate(() => window.imokecal.settings.set('defaultView', 'week'))
     }
     await page.reload()
     await page.waitForLoadState('domcontentloaded')
@@ -74,5 +74,5 @@ export async function launchApp(
 
 /** An empty profile directory, for a test that launches the app more than once. */
 export function newProfile(): string {
-  return mkdtempSync(join(tmpdir(), 'xrncal-e2e-'))
+  return mkdtempSync(join(tmpdir(), 'imokecal-e2e-'))
 }

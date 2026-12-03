@@ -1,5 +1,5 @@
 /**
- * The OAuth client a copy of xrncal signs in to Google or Microsoft with, when
+ * The OAuth client a copy of imokecal signs in to Google or Microsoft with, when
  * the person typed it into the app rather than the build carrying one.
  *
  * The form checks what was typed with these, and main checks it again: what

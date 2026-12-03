@@ -7,7 +7,7 @@ import { CalendarsRepo } from './db/repos/calendars-repo'
 import { mt } from './i18n-main'
 
 /**
- * Settings whose default changed when xrncal started following the computer
+ * Settings whose default changed when imokecal started following the computer
  * (language, clock, first day of the week) and looking like a regular calendar
  * (system theme, header always shown). A profile already in use keeps what it
  * has been showing for these: an Australian English desktop would otherwise
@@ -42,7 +42,7 @@ export function settleExistingProfile(db: ISqliteDatabase): void {
 }
 
 /**
- * Said once, the first time closing the window leaves xrncal running: a window
+ * Said once, the first time closing the window leaves imokecal running: a window
  * that closes without the app quitting is a surprise until it has been
  * explained.
  */

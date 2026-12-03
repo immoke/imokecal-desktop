@@ -188,7 +188,7 @@ function urlOf(vEvent: ICAL.Component): string | undefined {
 const TEXT_ESCAPE_IN_URI = /\\([\\,;])/g
 
 /**
- * A meeting link as it was before xrncal wrote it escaped as text. Until
+ * A meeting link as it was before imokecal wrote it escaped as text. Until
  * 2a60e6f a push sent "a,b" as "a\,b", which no reader unescapes in a URI, so
  * the next pull stored it so and the next push escaped it again ("a\\\,b").
  * A backslash is not a URI character at all, so none of these is ever meant:

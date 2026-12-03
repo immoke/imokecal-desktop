@@ -124,8 +124,8 @@ export const AppearanceSettings: React.FC = () => {
             type="button"
             className="gc-btn shrink-0"
             onClick={async () => {
-              if (!window.xrncal?.app?.pickBackgroundImage) return
-              const result = await window.xrncal.app.pickBackgroundImage()
+              if (!window.imokecal?.app?.pickBackgroundImage) return
+              const result = await window.imokecal.app.pickBackgroundImage()
               if (result && 'dataUrl' in result) setBackground(result.dataUrl)
               else if (result?.tooLarge) toast.error(t('theme.imageTooLarge'))
             }}

@@ -7,9 +7,9 @@ if ($version -notmatch '^(?:\d+\.){3}\d+$') { throw 'A four-part public version 
 
 $output = (Resolve-Path -LiteralPath $OutputDirectory).ProviderPath
 $portable = Join-Path $output 'win-unpacked'
-$executable = Join-Path $portable 'iMoke Calendar.exe'
+$executable = Join-Path $portable 'imokecal-desktop.exe'
 if (!(Test-Path -LiteralPath $executable -PathType Leaf)) { throw 'Build the Windows x64 directory first' }
-if (Test-Path -LiteralPath (Join-Path $portable 'xrncal.sqlite')) { throw 'The package must use a fresh build directory' }
+if (Get-ChildItem -LiteralPath $portable -File -Filter '*.sqlite') { throw 'The package must use a fresh build directory' }
 foreach ($notice in @('LICENSE','THIRD-PARTY-NOTICES.md','licenses/MiSans-LICENSE.pdf')) {
   $sourceHash = (Get-FileHash -LiteralPath (Join-Path $root $notice)).Hash
   $archiveHash = (Get-FileHash -LiteralPath (Join-Path (Join-Path $portable 'resources') $notice)).Hash
@@ -18,7 +18,7 @@ foreach ($notice in @('LICENSE','THIRD-PARTY-NOTICES.md','licenses/MiSans-LICENS
 
 $marker = Join-Path $portable 'portable.flag'
 New-Item -Path $marker -ItemType File -Force | Out-Null
-$name = "iMoke-Calendar-$version-windows-x64-portable.zip"
+$name = "imokecal-desktop-$version-windows-x64-portable.zip"
 $archive = Join-Path $output $name
 $staged = Join-Path $output ('.portable-' + [Guid]::NewGuid().ToString('N') + '.zip')
 Add-Type -AssemblyName System.IO.Compression.FileSystem

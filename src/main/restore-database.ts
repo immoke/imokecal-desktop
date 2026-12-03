@@ -1,3 +1,4 @@
+import { DATABASE_FILE_NAME, PRODUCT_NAME } from '@shared/app-identity'
 import { app, BrowserWindow, dialog } from 'electron'
 import { copyFileSync, mkdirSync, renameSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
@@ -29,13 +30,13 @@ export async function restoreDatabaseFromBackup(): Promise<RestoreResult> {
     properties: ['openFile'],
     // The automatic backups, when there are any: they are in the profile
     // folder, which is hidden and hard to browse to from a file dialog.
-    defaultPath: listAutoBackups(backups).length > 0 ? backups : app.getPath('documents'),
+    defaultPath: listAutoBackups(backups).length > 0 ? backups : join(app.getPath('documents'), PRODUCT_NAME + '.sqlite'),
     filters: [{ name: 'SQLite database', extensions: ['sqlite', 'db'] }]
   }
   const picked = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options)
   if (picked.canceled || picked.filePaths.length === 0) return { success: false, message: 'cancelled' }
 
-  const live = join(profile, 'xrncal.sqlite')
+  const live = join(profile, DATABASE_FILE_NAME)
   const staging = join(profile, 'restore-staging.sqlite')
 
   removeWithSidecars(staging)

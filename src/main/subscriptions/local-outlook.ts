@@ -42,7 +42,7 @@ try {
   $store = $session.GetStoreFromID($request.storeId)
   $calendar = $store.GetDefaultFolder(9) # olFolderCalendar
   if ($calendar.Items.Count -eq 0) {
-    $empty = @('BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//iMoke Calendar//Local Outlook//EN','END:VCALENDAR','') -join [Environment]::NewLine
+    $empty = @('BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//imokecal-desktop//Local Outlook//EN','END:VCALENDAR','') -join [Environment]::NewLine
     [IO.File]::WriteAllText($request.path, $empty, [Text.UTF8Encoding]::new($false))
   } else {
     $exporter = $calendar.GetCalendarExporter()

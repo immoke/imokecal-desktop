@@ -33,7 +33,7 @@ export const ReminderStack: React.FC<ReminderStackProps> = ({ calendars, onOpen 
   const [snoozing, setSnoozing] = useState<string | null>(null)
 
   useEffect(() => {
-    const api = window.xrncal?.reminders
+    const api = window.imokecal?.reminders
     if (!api) return
     let cancelled = false
     api
@@ -55,10 +55,10 @@ export const ReminderStack: React.FC<ReminderStackProps> = ({ calendars, onOpen 
   const colorFor = (occ: ExpandedOccurrence): string =>
     occ.color || calendars.find((c) => c.id === occ.calendarId)?.color || 'var(--color-accent-mark)'
 
-  const dismiss = (key: string) => void window.xrncal?.reminders?.dismiss(key)
+  const dismiss = (key: string) => void window.imokecal?.reminders?.dismiss(key)
   const snooze = (key: string, minutes: number) => {
     setSnoozing(null)
-    void window.xrncal?.reminders?.snooze(key, minutes)
+    void window.imokecal?.reminders?.snooze(key, minutes)
   }
 
   return (

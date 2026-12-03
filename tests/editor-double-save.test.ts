@@ -24,7 +24,7 @@ describe('a save already on its way is not sent again', () => {
       new Promise((resolve) => waiting.push(() => resolve({ id: 'e1' })))
     events.create.mockReset().mockImplementation(pending)
     events.getById.mockReset().mockResolvedValue(null)
-    ;(globalThis as { window?: unknown }).window = { xrncal: { events } }
+    ;(globalThis as { window?: unknown }).window = { imokecal: { events } }
 
     const Probe = (): null => {
       commands = useEventCommands({

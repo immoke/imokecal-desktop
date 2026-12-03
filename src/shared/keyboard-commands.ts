@@ -102,7 +102,7 @@ export function commandForKey(input: KeyInput, ctx: KeyContext): KeyCommand | nu
   if (input.ctrl && lower === 'k') {
     return ctx.overlayOpen && !ctx.searchOpen ? null : { type: 'toggleSearch' }
   }
-  // Closing the window leaves xrncal in the tray; Ctrl+Q is the way out.
+  // Closing the window leaves imokecal in the tray; Ctrl+Q is the way out.
   if (input.ctrl && !input.shift && lower === 'q') return { type: 'quit' }
   if (input.key === 'Escape') return ctx.overlayOwnsEscape ? null : { type: 'escape' }
 

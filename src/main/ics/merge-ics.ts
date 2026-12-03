@@ -5,7 +5,7 @@ import { normalizeReminders, type EventReminder } from '@shared/reminders'
 import { alarmAsReminder, hasIcsTimeZoneRules, resolveIcsWallTime } from './parse-ics'
 
 /**
- * Carrying what the server's copy of an event holds, and xrncal does not model,
+ * Carrying what the server's copy of an event holds, and imokecal does not model,
  * into an edit made here.
  *
  * A CalDAV push replaces the whole resource, and generateIcs() writes only the
@@ -14,7 +14,7 @@ import { alarmAsReminder, hasIcsTimeZoneRules, resolveIcsWallTime } from './pars
  * time or after the end, an email alarm, its own X- properties - was erased by
  * any edit here, and the series was re-anchored in UTC, so a weekly 09:00 in a
  * zone with summer time moved by an hour twice a year. The generated copy stays
- * the authority for what xrncal owns; the server's copy supplies the rest.
+ * the authority for what imokecal owns; the server's copy supplies the rest.
  * (generateIcs() now writes the event's own zone as well; reanchor() is for a
  * copy written in UTC - an event whose zone is UTC or unknown.)
  */

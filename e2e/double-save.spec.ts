@@ -10,7 +10,7 @@ import { launchApp } from './app'
 async function titled(page: Page, prefix: string): Promise<string[]> {
   return page.evaluate(
     async (prefix) =>
-      (await window.xrncal.events.search(prefix)).map((e) => e.title).filter((t) => t.startsWith(prefix)).sort(),
+      (await window.imokecal.events.search(prefix)).map((e) => e.title).filter((t) => t.startsWith(prefix)).sort(),
     prefix
   )
 }
@@ -47,8 +47,8 @@ test('a double click on "This and following events" splits the series once', asy
       const start = new Date()
       start.setDate(start.getDate() - 7)
       start.setHours(10, 0, 0, 0)
-      const calendarId = (await window.xrncal.calendars.list()).find((c) => !c.isReadOnly)!.id
-      await window.xrncal.events.create({
+      const calendarId = (await window.imokecal.calendars.list()).find((c) => !c.isReadOnly)!.id
+      await window.imokecal.events.create({
         calendarId,
         title: 'Weekly review',
         dtStartUtc: start.toISOString(),

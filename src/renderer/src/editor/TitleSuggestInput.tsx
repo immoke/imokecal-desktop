@@ -79,7 +79,7 @@ export const TitleSuggestInput: React.FC<TitleSuggestInputProps> = ({
     let cancelled = false
     const timer = setTimeout(async () => {
       try {
-        const res = await window.xrncal?.events?.suggestTitles?.({
+        const res = await window.imokecal?.events?.suggestTitles?.({
           query: value,
           targetStartUtc,
           targetAllDay,

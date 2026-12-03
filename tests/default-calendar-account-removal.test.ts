@@ -91,7 +91,7 @@ describe('removing an account', () => {
     db = start()
     expect(defaults(db)).toEqual([DAV_WORK])
 
-    // The accounts dialog's "Remove them from xrncal": detach, then delete each calendar.
+    // The accounts dialog's "Remove them from imokecal": detach, then delete each calendar.
     expect(call(IPC_CHANNELS.AUTH.DETACH_ACCOUNT, DAV_ACCOUNT)).toMatchObject({ success: true })
     for (const id of [DAV_WORK, DAV_FAMILY, DAV_SHARED]) call(IPC_CHANNELS.CALENDAR.DELETE, id)
 

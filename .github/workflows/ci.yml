@@ -78,7 +78,7 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/radicale"
           "$RUNNER_TEMP/radicale/bin/pip" install --quiet radicale==3.9.0
-          echo "XRNCAL_RADICALE=$RUNNER_TEMP/radicale/bin/radicale" >> "$GITHUB_ENV"
+          echo "IMOKECAL_RADICALE=$RUNNER_TEMP/radicale/bin/radicale" >> "$GITHUB_ENV"
 
       - run: npm ci
 

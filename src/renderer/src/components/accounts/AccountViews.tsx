@@ -141,10 +141,10 @@ const SyncFooter: React.FC<{
   const [busy, setBusy] = useState(false)
 
   const syncNow = async () => {
-    if (!window.xrncal?.sync) return
+    if (!window.imokecal?.sync) return
     setBusy(true)
     try {
-      const res = await window.xrncal.sync.triggerNow()
+      const res = await window.imokecal.sync.triggerNow()
       await refresh()
       if (!res.success && res.message) toast.error(t('accounts.syncFailed'), { description: res.message })
     } catch (err) {
@@ -204,7 +204,7 @@ export const AccountDetailView: React.FC<AccountsPageProps & { accountId: string
   const syncNow = async () => {
     setSyncing(true)
     try {
-      await window.xrncal?.sync?.triggerNow()
+      await window.imokecal?.sync?.triggerNow()
       await props.refresh()
     } catch (err) {
       showFriendlyError(err, t('accounts.syncFailed'))
@@ -222,7 +222,7 @@ export const AccountDetailView: React.FC<AccountsPageProps & { accountId: string
       return
     }
     try {
-      const count = (await window.xrncal?.calendars?.eventCount(cal.id)) ?? 0
+      const count = (await window.imokecal?.calendars?.eventCount(cal.id)) ?? 0
       if (count > 0) props.push({ name: 'removeCalendar', calendarId: cal.id, eventCount: count })
       else setDeleting(cal.id)
     } catch (err) {
@@ -232,7 +232,7 @@ export const AccountDetailView: React.FC<AccountsPageProps & { accountId: string
 
   const deleteCalendar = async (cal: Calendar) => {
     try {
-      await window.xrncal?.calendars?.delete(cal.id)
+      await window.imokecal?.calendars?.delete(cal.id)
       setDeleting(null)
       await props.refresh()
       toast.success(t('accounts.calendarDeleted'), { description: cal.name })
@@ -373,7 +373,7 @@ export const AccountDetailView: React.FC<AccountsPageProps & { accountId: string
 /**
  * One question instead of the old pair of unlabeled icons ("unlink" vs "trash",
  * which did different things nobody could tell apart): keep the events here, or
- * take them out of xrncal too. Neither touches anything on the provider.
+ * take them out of imokecal too. Neither touches anything on the provider.
  */
 export const RemoveAccountView: React.FC<AccountsPageProps & { accountId: string }> = (props) => {
   const { t } = useTranslation()
@@ -383,17 +383,17 @@ export const RemoveAccountView: React.FC<AccountsPageProps & { accountId: string
   if (!account) return null
 
   const remove = async () => {
-    if (!window.xrncal?.auth || !window.xrncal?.calendars) return
+    if (!window.imokecal?.auth || !window.imokecal?.calendars) return
     setBusy(true)
     // Remember the calendars before detaching moves them to this computer.
     const calendarIds = props.calendars.filter((c) => c.accountId === account.id).map((c) => c.id)
     try {
       // Detach first in both cases: with the account gone, no sync can bring
       // the calendars back while they are being deleted.
-      const result = await window.xrncal.auth.detachAccount(account.id)
+      const result = await window.imokecal.auth.detachAccount(account.id)
       if (!result.success) throw new Error(result.message || '')
       if (!keep) {
-        for (const id of calendarIds) await window.xrncal.calendars.delete(id)
+        for (const id of calendarIds) await window.imokecal.calendars.delete(id)
       }
       await props.refresh()
       toast.success(t('accounts.removed', { name: account.name }), {
@@ -467,11 +467,11 @@ export const RemoveCalendarView: React.FC<AccountsPageProps & { calendarId: stri
   const target = groups.flatMap((g) => g.calendars).find((c) => c.id === targetId)
 
   const remove = async () => {
-    if (!window.xrncal?.calendars) return
+    if (!window.imokecal?.calendars) return
     setBusy(true)
     try {
       const moveTo = keep ? target : undefined
-      await window.xrncal.calendars.delete(calendar.id, moveTo ? { moveEventsTo: moveTo.id } : undefined)
+      await window.imokecal.calendars.delete(calendar.id, moveTo ? { moveEventsTo: moveTo.id } : undefined)
       await props.refresh()
       toast.success(t('accounts.calendarDeleted'), {
         description: moveTo ? t('accounts.eventsMoved', { count: props.eventCount, name: moveTo.name }) : calendar.name
@@ -557,7 +557,7 @@ export const NewCalendarView: React.FC<AccountsPageProps & { chooseAccount: bool
   useEffect(() => {
     if (!props.chooseAccount) return
     let live = true
-    window.xrncal?.calendars.synologyAccounts().then((accounts) => {
+    window.imokecal?.calendars.synologyAccounts().then((accounts) => {
       if (live) setSynologyAccounts(accounts)
     }).catch((error: unknown) => {
       if (live) showFriendlyError(error, t('accounts.calendarCreateFailed'))
@@ -567,12 +567,12 @@ export const NewCalendarView: React.FC<AccountsPageProps & { chooseAccount: bool
 
   const create = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!name.trim() || busy || !window.xrncal?.calendars) return
+    if (!name.trim() || busy || !window.imokecal?.calendars) return
     setBusy(true)
     try {
       const details = { name: name.trim(), color }
-      if (accountId === LOCAL_ACCOUNT_ID) await window.xrncal.calendars.create(details)
-      else await window.xrncal.calendars.createSynology(accountId, details)
+      if (accountId === LOCAL_ACCOUNT_ID) await window.imokecal.calendars.create(details)
+      else await window.imokecal.calendars.createSynology(accountId, details)
       await props.refresh()
       toast.success(t('accounts.calendarCreated'), { description: name.trim() })
       if (props.chooseAccount) props.close()

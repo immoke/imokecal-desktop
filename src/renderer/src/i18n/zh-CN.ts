@@ -39,7 +39,7 @@ export const zhCN = {
     connecting: '正在连接…',
     failed: '无法复用此连接。请检查原连接，或在当前工作区手动添加。'
   },
-  appName: 'iMoke Calendar',
+  appName: 'imokecal-desktop',
   common: {
     cancel: '取消',
     copy: '复制',
@@ -148,7 +148,7 @@ export const zhCN = {
     hourBlockSizeLarge: '大',
     defaultTimeZone: '默认时区',
     systemTimeZone: '使用系统时区',
-    updateSource: 'GitHub Releases · immoke/xrncal-desktop',
+    updateSource: 'GitHub Releases · immoke/imokecal-desktop',
     backup: '备份数据库…',
     backupDone: '备份已保存',
     backupFailed: '备份失败',
@@ -166,13 +166,13 @@ export const zhCN = {
     closeToTray: '关闭窗口后继续运行',
     launchAtLogin: '登录时启动',
     restore: '从备份恢复…',
-    restoreConfirm: '确定用备份替换所有数据吗？iMoke Calendar 将重新启动。',
+    restoreConfirm: '确定用备份替换所有数据吗？imokecal-desktop 将重新启动。',
     restoreAction: '选择备份…',
     restoreFailed: '无法恢复备份',
     restoreProblem: {
       notDatabase: '该文件不是数据库。',
-      notXrncal: '该数据库不是 iMoke Calendar 的备份。',
-      newer: '此备份由较新版本创建，请先更新 iMoke Calendar。'
+      notImokecal: '该数据库不是 imokecal-desktop 的备份。',
+      newer: '此备份由较新版本创建，请先更新 imokecal-desktop。'
     }
   },
   undo: {
@@ -385,7 +385,7 @@ export const zhCN = {
       certificate: '证书不受信任',
       keyring: '密钥环已锁定或不可用',
       server: '服务器错误',
-      unknown: '同步失败，iMoke Calendar 将继续重试。'
+      unknown: '同步失败，imokecal-desktop 将继续重试。'
     },
     waiting_one: '{{count}} 项更改等待同步',
     waiting_other: '{{count}} 项更改等待同步',
@@ -396,11 +396,11 @@ export const zhCN = {
     removeTitle: '移除账户',
     removeQuestion: '如何处理 {{name}} 中的日历？',
     removeKeep: '保留在此电脑上',
-    removeAll: '从 iMoke Calendar 移除',
+    removeAll: '从 imokecal-desktop 移除',
     removeConfirm: '移除账户',
     removed: '已移除 {{name}}',
     removedKept: '已在此电脑上保留 {{calendars}} 个日历和 {{events}} 条日程',
-    removedAll: '相关日历已从 iMoke Calendar 移除',
+    removedAll: '相关日历已从 imokecal-desktop 移除',
     removeFailed: '无法移除账户',
     deleteCalendar: '删除日历',
     deleteCalendarConfirm: '删除“{{name}}”？',
@@ -494,7 +494,7 @@ export const zhCN = {
       server: '服务器地址',
       username: '用户名',
       password: '密码',
-      name: '在 iMoke Calendar 中显示的名称（可选）'
+      name: '在 imokecal-desktop 中显示的名称（可选）'
     },
     icloud: {
       hint: 'iCloud 需要 App 专用密码。在「登录与安全」→「App 专用密码」中创建。',
@@ -620,7 +620,7 @@ export const zhCN = {
     hintSave: 'Ctrl + Enter',
     hintDelete: 'Ctrl + Backspace',
     orKey: '或',
-    quit: '退出 iMoke Calendar'
+    quit: '退出 imokecal-desktop'
   },
   sync: {
     conflictsMenuItem: '同步冲突（{{count}}）',
@@ -657,7 +657,7 @@ export const zhCN = {
     exportFailed: '无法导出日历'
   },
   welcome: {
-    title: '欢迎使用 iMoke Calendar',
+    title: '欢迎使用 imokecal-desktop',
     heading: '欢迎',
     basicsTitle: '基本设置',
     connectTitle: '添加你的日历',

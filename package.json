@@ -1,19 +1,19 @@
 {
-  "name": "xrncal",
-  "productName": "iMoke Calendar",
+  "name": "imokecal-desktop",
+  "productName": "imokecal-desktop",
   "version": "1.2.6",
   "shortVersion": "1.2.0.6",
   "description": "Desktop Calendar for Windows with modern UX and multi-provider sync",
   "private": true,
   "license": "MIT",
   "author": "immoke",
-  "homepage": "https://github.com/immoke/xrncal-desktop#readme",
+  "homepage": "https://github.com/immoke/imokecal-desktop#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/immoke/xrncal-desktop.git"
+    "url": "git+https://github.com/immoke/imokecal-desktop.git"
   },
   "bugs": {
-    "url": "https://github.com/immoke/xrncal-desktop/issues"
+    "url": "https://github.com/immoke/imokecal-desktop/issues"
   },
   "main": "./out/main/index.js",
   "engines": {

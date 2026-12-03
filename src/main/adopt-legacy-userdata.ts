@@ -1,79 +1,55 @@
-import { copyFileSync, existsSync, mkdirSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, renameSync, rmSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
 import { dirname, join } from 'node:path'
-import { app } from 'electron'
+import { APP_SLUG, DATABASE_FILE_NAME, LEGACY_DATABASE_FILE_NAME, LEGACY_SLUG } from '@shared/app-identity'
 import { createSqliteDriver } from './db/sqlite-driver'
 import { backupDatabaseTo } from './db/backup'
 
-/**
- * The app used to be called "Gone Calendar", so Electron kept its profile in a
- * directory named after that: `~/.config/gone-calendar` on Linux, the same leaf
- * under AppData on Windows. Renaming the app moves `userData` to a fresh, empty
- * directory - which would look to the user like every event they ever made had
- * been deleted. On first run under the new name, adopt the old database instead.
- *
- * `VACUUM INTO` rather than a file copy, for the reason spelled out in
- * `db/backup.ts`: the database runs in WAL mode, so the `.sqlite` file alone is
- * only part of the story, and the previous build may well still be running when
- * this happens - somebody updates the app, launches the new one, and the old
- * window is open behind it. VACUUM INTO takes a read transaction, so the
- * snapshot is consistent even mid-write.
- *
- * Copy, never move: if anything goes wrong the previous build still opens its
- * own data, and the two profiles simply diverge from here.
- */
-const LEGACY_APP_DIRS = ['gone-calendar', 'Gone Calendar']
-const LEGACY_DB_NAME = 'gone-calendar.sqlite'
-const LEGACY_ENV_NAME = 'gone-calendar.env'
+/** Keep an existing installed profile together with its session and backups. */
+export function packagedProfileDirectory(appData: string): string {
+  const preferred = join(appData, APP_SLUG)
+  const previous = join(appData, LEGACY_SLUG)
+  const hasDatabase = (folder: string) =>
+    [DATABASE_FILE_NAME, LEGACY_DATABASE_FILE_NAME].some((file) => existsSync(join(folder, file)))
+  return hasDatabase(preferred) || !hasDatabase(previous) ? preferred : previous
+}
 
-export function adoptLegacyUserData(userDataDir: string, dbName = 'xrncal.sqlite'): boolean {
-  const destDb = join(userDataDir, dbName)
-  if (existsSync(destDb)) return false
+export function adoptLegacyUserData(profile: string, portable = false): boolean {
+  const dest = join(profile, DATABASE_FILE_NAME)
+  if (existsSync(dest)) return false
 
-  const parent = dirname(userDataDir)
-  const legacyDir = LEGACY_APP_DIRS.map((name) => join(parent, name)).find((dir) =>
-    existsSync(join(dir, LEGACY_DB_NAME))
-  )
-  if (!legacyDir) return false
+  const parent = dirname(profile)
+  const candidates = [
+    { db: join(profile, LEGACY_DATABASE_FILE_NAME) },
+    ...(portable ? [
+      { db: join(profile, 'data', DATABASE_FILE_NAME), env: join(profile, 'data', APP_SLUG + '.env') },
+      { db: join(profile, 'data', LEGACY_DATABASE_FILE_NAME), env: join(profile, 'data', LEGACY_SLUG + '.env') }
+    ] : ['gone-calendar', 'Gone Calendar'].map((dir) => ({
+      db: join(parent, dir, 'gone-calendar.sqlite'),
+      env: join(parent, dir, 'gone-calendar.env')
+    })))
+  ]
+  const previous = candidates.find(({ db }) => existsSync(db))
+  if (!previous) return false
 
-  let legacyDb: ReturnType<typeof createSqliteDriver> | null = null
+  mkdirSync(profile, { recursive: true })
+  const staging = join(profile, '.migrating-' + randomUUID() + '.sqlite')
+  const currentEnv = join(profile, APP_SLUG + '.env')
+  const oldEnv = join(profile, LEGACY_SLUG + '.env')
+  const database = createSqliteDriver(previous.db)
   try {
-    mkdirSync(userDataDir, { recursive: true })
-    legacyDb = createSqliteDriver(join(legacyDir, LEGACY_DB_NAME))
-    legacyDb.exec(`VACUUM INTO '${destDb.replace(/'/g, "''")}'`)
-
-    const legacyEnv = join(legacyDir, LEGACY_ENV_NAME)
-    if (existsSync(legacyEnv)) copyFileSync(legacyEnv, join(userDataDir, 'xrncal.env'))
-
+    if (previous.env && !existsSync(currentEnv) && !existsSync(oldEnv) && existsSync(previous.env)) {
+      copyFileSync(previous.env, currentEnv)
+    }
+    // A snapshot includes committed WAL contents and leaves the original intact.
+    backupDatabaseTo(database, staging)
+    renameSync(staging, dest)
     return true
-  } catch {
-    return false
   } finally {
     try {
-      legacyDb?.close()
-    } catch {
-      /* the snapshot is already written; a failed close changes nothing */
+      database.close()
+    } finally {
+      rmSync(staging, { force: true })
     }
-  }
-}
-
-export function adoptLegacyUserDataForApp(): boolean {
-  return adoptLegacyUserData(app.getPath('userData'))
-}
-
-/** Earlier portable builds stored the profile under data/ next to the launcher. */
-export function adoptPreviousPortableUserData(folder: string): void {
-  const oldFolder = join(folder, 'data')
-  const oldDb = join(oldFolder, 'xrncal.sqlite')
-  const newDb = join(folder, 'xrncal.sqlite')
-  if (existsSync(newDb) || !existsSync(oldDb)) return
-
-  const oldEnv = join(oldFolder, 'xrncal.env')
-  const newEnv = join(folder, 'xrncal.env')
-  if (existsSync(oldEnv) && !existsSync(newEnv)) copyFileSync(oldEnv, newEnv)
-  const database = createSqliteDriver(oldDb)
-  try {
-    backupDatabaseTo(database, newDb)
-  } finally {
-    database.close()
   }
 }

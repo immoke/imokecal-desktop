@@ -23,14 +23,14 @@ const categoryFlags = [
 ]
 const auth = `Basic ${Buffer.from('task-test:fixture-only').toString('base64')}`
 const initial = [
-  'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//xrncal//Local fixture//EN',
+  'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//imokecal//Local fixture//EN',
   'BEGIN:VTODO', 'UID:test-task', 'DTSTAMP:20220901T100000Z', 'DUE;VALUE=DATE:20220901',
   'SUMMARY:Existing NAS task', 'DESCRIPTION:Keep other fields', 'X-NAS-TEST:value',
   'STATUS:NEEDS-ACTION', 'PERCENT-COMPLETE:0', 'PERCENT_COMPLETE:0',
   'END:VTODO', 'END:VCALENDAR', ''
 ].join('\r\n')
 const recurring = [
-  'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//xrncal//Local fixture//EN',
+  'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//imokecal//Local fixture//EN',
   'BEGIN:VTODO', 'UID:weekly-task', 'DTSTAMP:20261129T000000Z',
   'SUMMARY:Weekly task', 'DTSTART;VALUE=DATE:20270113', 'DUE;VALUE=DATE:20270114',
   'RRULE:FREQ=WEEKLY', 'STATUS:NEEDS-ACTION', 'X-NAS-TEST:value',
@@ -161,7 +161,7 @@ test('unifies task categories and a sortable seven-day agenda and creates local 
     const running = await launchApp({ useDefaultView: true })
     try {
       const { page } = running
-      const connected = await page.evaluate((url) => window.xrncal.auth.connectCalDav({
+      const connected = await page.evaluate((url) => window.imokecal.auth.connectCalDav({
         provider: 'generic', serverUrl: url, username: 'task-test', password: 'fixture-only', name: 'Synology calendar'
       }), server.url)
       expect(connected.success, connected.message).toBe(true)
@@ -225,7 +225,7 @@ test('reuses saved Synology connections in either workspace on confirmation', as
     const running = await launchApp()
     const { page } = running
     try {
-      const calendar = await page.evaluate(async (url) => window.xrncal.auth.connectCalDav({
+      const calendar = await page.evaluate(async (url) => window.imokecal.auth.connectCalDav({
         provider: 'generic', serverUrl: url, username: 'task-test', password: 'fixture-only', name: 'Calendar first'
       }), calendarServer.url)
       expect(calendar.success, calendar.message).toBe(true)
@@ -236,7 +236,7 @@ test('reuses saved Synology connections in either workspace on confirmation', as
       const fromCalendar = page.getByRole('region', { name: 'Reuse a saved Synology calendar connection' })
       await expect(fromCalendar.getByText(/Calendar first · task-test@/)).toBeVisible()
       expect(calendarServer.requests.tasks).toBe(0)
-      const candidates = await page.evaluate(() => window.xrncal.connections.listReusable('tasks'))
+      const candidates = await page.evaluate(() => window.imokecal.connections.listReusable('tasks'))
       expect(candidates).toHaveLength(1)
       expect(Object.keys(candidates[0]).sort()).toEqual(['host', 'id', 'name', 'username'])
       await fromCalendar.getByRole('button', { name: 'Use for Tasks' }).click()
@@ -244,9 +244,9 @@ test('reuses saved Synology connections in either workspace on confirmation', as
       await expect(page.getByRole('checkbox', { name: 'Calendar source task' })).toBeVisible()
       await expect(fromCalendar).toHaveCount(0)
       expect(calendarServer.requests.tasks).toBeGreaterThan(0)
-      expect(await page.evaluate(() => window.xrncal.tasks.servers())).toHaveLength(1)
-      const converted = await page.evaluate((sourceId) => window.xrncal.connections.reuse('tasks', sourceId), candidates[0].id)
-      expect((await page.evaluate(() => window.xrncal.tasks.servers())).map((server) => server.id)).toEqual([converted])
+      expect(await page.evaluate(() => window.imokecal.tasks.servers())).toHaveLength(1)
+      const converted = await page.evaluate((sourceId) => window.imokecal.connections.reuse('tasks', sourceId), candidates[0].id)
+      expect((await page.evaluate(() => window.imokecal.tasks.servers())).map((server) => server.id)).toEqual([converted])
 
       await page.getByRole('button', { name: 'Task servers', exact: true }).click()
       await addTaskServer(page, 'Tasks first', taskServer.url)
@@ -509,7 +509,7 @@ test('reads an existing task and confirms complete and reopen through CalDAV', a
     const running = await launchApp()
     try {
       const { page } = running
-      const connected = await page.evaluate(async (url) => window.xrncal?.auth.connectCalDav({
+      const connected = await page.evaluate(async (url) => window.imokecal?.auth.connectCalDav({
         provider: 'generic', serverUrl: url, username: 'task-test', password: 'fixture-only', name: 'Calendar test server'
       }), origin + calendarHome)
       expect(connected?.success, connected?.message).toBe(true)
@@ -531,7 +531,7 @@ test('reads an existing task and confirms complete and reopen through CalDAV', a
       await page.screenshot({ path: testInfo.outputPath('task-view.png') })
 
       const recurringChanges = await page.evaluate(async () => {
-        const service = window.xrncal.tasks
+        const service = window.imokecal.tasks
         const [server] = await service.servers()
         const weekly = (await service.list(server.id)).flatMap((collection) => collection.tasks)
           .find((task) => task.title === 'Weekly task')!

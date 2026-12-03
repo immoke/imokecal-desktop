@@ -105,10 +105,10 @@ export const SearchPaletteModal: React.FC<SearchPaletteModalProps> = ({
     // newer one.
     let stale = false
     const timer = setTimeout(async () => {
-      if (!window.xrncal?.events?.search) return
+      if (!window.imokecal?.events?.search) return
       setIsLoading(true)
       try {
-        const res = await window.xrncal.events.search(trimmed, 30)
+        const res = await window.imokecal.events.search(trimmed, 30)
         if (stale) return
         setResults(res)
         setSelectedIndex(0)

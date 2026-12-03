@@ -51,7 +51,7 @@ test('an emoji picked for the title leads it, is replaced by the next one, and c
     await expect(title).toBeHidden()
     // Saved with its emoji, and still found by its words.
     await expect
-      .poll(() => page.evaluate(async () => (await window.xrncal.events.search('dinner')).map((e) => e.title)))
+      .poll(() => page.evaluate(async () => (await window.imokecal.events.search('dinner')).map((e) => e.title)))
       .toEqual(['🍴 Dinner'])
     expect(running.errors).toEqual([])
   } finally {
@@ -112,7 +112,7 @@ test('a new event is as long as Settings says', async () => {
     await page.keyboard.press('Escape')
     await expect(page.getByPlaceholder('Event title…')).toBeHidden()
 
-    await page.evaluate(() => window.xrncal.settings.set('defaultEventMinutes', 30))
+    await page.evaluate(() => window.imokecal.settings.set('defaultEventMinutes', 30))
     await page.reload()
     await page.waitForLoadState('domcontentloaded')
     await page.getByRole('button', { name: 'Create' }).click()

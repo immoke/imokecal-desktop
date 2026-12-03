@@ -11,8 +11,8 @@ import { join } from 'node:path'
  * The tests get its address from `inject('radicaleUrl')`.
  *
  * Radicale is a Python program: `pip install radicale`, or point
- * XRNCAL_RADICALE at the `radicale` executable (a virtualenv's, say).
- * XRNCAL_RADICALE_LOG=info (or debug) shows what the server makes of each
+ * IMOKECAL_RADICALE at the `radicale` executable (a virtualenv's, say).
+ * IMOKECAL_RADICALE_LOG=info (or debug) shows what the server makes of each
  * request, which is how to find out why it refused one.
  */
 
@@ -60,7 +60,7 @@ async function waitUntilUp(url: string, child: ChildProcess, log: () => string):
 }
 
 export default async function setup({ provide }: { provide: (key: 'radicaleUrl', value: string) => void }) {
-  const dir = mkdtempSync(join(tmpdir(), 'xrncal-radicale-'))
+  const dir = mkdtempSync(join(tmpdir(), 'imokecal-radicale-'))
   const port = await freePort()
   writeFileSync(join(dir, 'users'), `${RADICALE_USER}:${RADICALE_PASSWORD}\n${RADICALE_USER_2}:${RADICALE_PASSWORD_2}\n${RADICALE_USER_3}:${RADICALE_PASSWORD_3}\n`)
   writeFileSync(
@@ -77,24 +77,24 @@ export default async function setup({ provide }: { provide: (key: 'radicaleUrl',
       '[storage]',
       `filesystem_folder = ${join(dir, 'collections')}`,
       '[logging]',
-      `level = ${process.env.XRNCAL_RADICALE_LOG || 'warning'}`,
+      `level = ${process.env.IMOKECAL_RADICALE_LOG || 'warning'}`,
       'mask_passwords = True',
-      // With XRNCAL_RADICALE_LOG set, a refused PUT is logged with what was sent.
-      `bad_put_request_content = ${process.env.XRNCAL_RADICALE_LOG ? 'True' : 'False'}`,
+      // With IMOKECAL_RADICALE_LOG set, a refused PUT is logged with what was sent.
+      `bad_put_request_content = ${process.env.IMOKECAL_RADICALE_LOG ? 'True' : 'False'}`,
       ''
     ].join('\n')
   )
 
-  const bin = process.env.XRNCAL_RADICALE || 'radicale'
+  const bin = process.env.IMOKECAL_RADICALE || 'radicale'
   let output = ''
   const child = spawn(bin, ['--config', join(dir, 'config')], { stdio: ['ignore', 'pipe', 'pipe'] })
   child.stdout?.on('data', (chunk) => (output += chunk))
   child.stderr?.on('data', (chunk) => (output += chunk))
-  if (process.env.XRNCAL_RADICALE_LOG) child.stderr?.pipe(process.stderr)
+  if (process.env.IMOKECAL_RADICALE_LOG) child.stderr?.pipe(process.stderr)
   const spawned = new Promise<void>((resolve, reject) => {
     child.once('spawn', resolve)
     child.once('error', (err) =>
-      reject(new Error(`Could not start ${bin} (${err.message}). Install it with "pip install radicale", or set XRNCAL_RADICALE.`))
+      reject(new Error(`Could not start ${bin} (${err.message}). Install it with "pip install radicale", or set IMOKECAL_RADICALE.`))
     )
   })
   await spawned

@@ -83,7 +83,7 @@ export const ScreenshotDialog: React.FC<ScreenshotDialogProps> = ({ calendars, v
   )
 
   const saveScreenshot = async (): Promise<void> => {
-    const api = window.xrncal?.screenshot
+    const api = window.imokecal?.screenshot
     if (!api || !ready || !sheetRef.current || busy) return
     setBusy(true)
     try {

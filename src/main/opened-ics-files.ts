@@ -5,7 +5,7 @@ import type { OpenedIcsFile } from '@shared/ipc-contract'
 import { MAX_ICS_SIZE_BYTES } from './ics/parse-ics'
 
 /**
- * .ics files the OS has asked xrncal to open - "Open with xrncal", a
+ * .ics files the OS has asked imokecal to open - "Open with imokecal", a
  * double-click once the installer has registered the type - held until the
  * renderer collects them. Held rather than pushed: on a first launch the
  * file arrives before the window has loaded anything to receive it.

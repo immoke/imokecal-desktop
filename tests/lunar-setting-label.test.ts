@@ -4,7 +4,7 @@ import { resources } from '../src/renderer/src/i18n'
 /**
  * The setting that turns the lunar dates under the solar ones on and off was
  * called "Lunar & solar terms" in Settings and on the
- * welcome's first page. iMoke Calendar shows lunar dates, so the
+ * welcome's first page. imokecal-desktop shows lunar dates, so the
  * name promised something the switch does not do. It is named for what it
  * shows, and no string in any language mentions solar terms.
  */

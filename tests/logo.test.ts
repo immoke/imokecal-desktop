@@ -29,7 +29,7 @@ describe('the logo', () => {
       const mark = readFileSync(projectFile(path), 'utf8')
 
       expect(withoutRootTag(mark)).toBe(withoutRootTag(source))
-      expect(mark).toContain('aria-label="iMoke Calendar"')
+      expect(mark).toContain('aria-label="imokecal-desktop"')
     }
   )
 

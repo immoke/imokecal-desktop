@@ -2,7 +2,8 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync, existsSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { adoptLegacyUserData } from '../src/main/adopt-legacy-userdata'
+import { LEGACY_DATABASE_FILE_NAME, LEGACY_SLUG } from '../src/shared/app-identity'
+import { adoptLegacyUserData, packagedProfileDirectory } from '../src/main/adopt-legacy-userdata'
 import { createSqliteDriver } from '../src/main/db/sqlite-driver'
 
 /**
@@ -16,9 +17,9 @@ describe('adoptLegacyUserData', () => {
   let newDir: string
 
   beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), 'xrncal-adopt-'))
+    root = mkdtempSync(join(tmpdir(), 'imokecal-adopt-'))
     legacyDir = join(root, 'gone-calendar')
-    newDir = join(root, 'xrncal')
+    newDir = join(root, 'imokecal')
     mkdirSync(legacyDir, { recursive: true })
   })
 
@@ -48,7 +49,7 @@ describe('adoptLegacyUserData', () => {
     const legacy = seedLegacy()
     try {
       expect(adoptLegacyUserData(newDir)).toBe(true)
-      expect(titlesIn(join(newDir, 'xrncal.sqlite'))).toEqual(['Family remembrance'])
+      expect(titlesIn(join(newDir, 'imokecal.sqlite'))).toEqual(['Family remembrance'])
     } finally {
       legacy.close()
     }
@@ -58,7 +59,7 @@ describe('adoptLegacyUserData', () => {
     const legacy = seedLegacy()
     try {
       adoptLegacyUserData(newDir)
-      expect(readFileSync(join(newDir, 'xrncal.env'), 'utf8')).toBe('GOOGLE_OAUTH_CLIENT_ID=abc')
+      expect(readFileSync(join(newDir, 'imokecal.env'), 'utf8')).toBe('GOOGLE_OAUTH_CLIENT_ID=abc')
     } finally {
       legacy.close()
     }
@@ -78,20 +79,45 @@ describe('adoptLegacyUserData', () => {
     const legacy = seedLegacy()
     try {
       mkdirSync(newDir, { recursive: true })
-      const current = createSqliteDriver(join(newDir, 'xrncal.sqlite'))
+      const current = createSqliteDriver(join(newDir, 'imokecal.sqlite'))
       current.exec('CREATE TABLE events (id TEXT PRIMARY KEY, title TEXT NOT NULL)')
       current.prepare('INSERT INTO events (id, title) VALUES (?, ?)').run('ev-2', 'Sprint planning')
       current.close()
 
       expect(adoptLegacyUserData(newDir)).toBe(false)
-      expect(titlesIn(join(newDir, 'xrncal.sqlite'))).toEqual(['Sprint planning'])
+      expect(titlesIn(join(newDir, 'imokecal.sqlite'))).toEqual(['Sprint planning'])
     } finally {
       legacy.close()
     }
   })
 
+  it('migrates the previous portable filename without closing the source or losing its WAL', () => {
+    mkdirSync(newDir)
+    const oldFile = join(newDir, LEGACY_DATABASE_FILE_NAME)
+    const previous = createSqliteDriver(oldFile)
+    try {
+      previous.exec("CREATE TABLE events (title TEXT); INSERT INTO events VALUES ('Portable appointment')")
+      expect(adoptLegacyUserData(newDir, true)).toBe(true)
+      expect(titlesIn(join(newDir, 'imokecal.sqlite'))).toEqual(['Portable appointment'])
+      expect(existsSync(oldFile)).toBe(true)
+      expect(adoptLegacyUserData(newDir, true)).toBe(false)
+    } finally {
+      previous.close()
+    }
+  })
+
+  it('finds the existing installed profile even after the database has the new filename', () => {
+    const previous = join(root, LEGACY_SLUG)
+    mkdirSync(previous)
+    writeFileSync(join(previous, 'imokecal.sqlite'), '')
+    expect(packagedProfileDirectory(root)).toBe(previous)
+    mkdirSync(newDir)
+    writeFileSync(join(newDir, 'imokecal.sqlite'), '')
+    expect(packagedProfileDirectory(root)).toBe(newDir)
+  })
+
   it('does nothing when there is no previous install', () => {
     expect(adoptLegacyUserData(newDir)).toBe(false)
-    expect(existsSync(join(newDir, 'xrncal.sqlite'))).toBe(false)
+    expect(existsSync(join(newDir, 'imokecal.sqlite'))).toBe(false)
   })
 })

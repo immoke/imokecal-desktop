@@ -17,13 +17,13 @@ interface ImportIcsDialogProps {
 
 /**
  * Import .ics files - picked in Settings, dropped on the window, or opened
- * with xrncal from the file manager - into a calendar the user chooses. The
+ * with imokecal from the file manager - into a calendar the user chooses. The
  * events are copies: a guest list is not brought along (see the import handler).
  */
 export const ImportIcsDialog: React.FC<ImportIcsDialogProps> = ({ files, calendars, onClose, onImported }) => {
   const { t } = useTranslation()
   // The calendar picked here, else the default one - which may only be known
-  // once the calendars have loaded, when xrncal was opened with the file.
+  // once the calendars have loaded, when imokecal was opened with the file.
   const [picked, setPicked] = useState('')
   const calendarId = picked || defaultCalendarFor(calendars)?.id || ''
   // The files being imported; a new batch is never busy.
@@ -47,13 +47,13 @@ export const ImportIcsDialog: React.FC<ImportIcsDialogProps> = ({ files, calenda
   const writable = calendars.filter((c) => !c.isReadOnly)
 
   const runImport = async (): Promise<void> => {
-    if (!files || !calendarId || !window.xrncal?.ics) return
+    if (!files || !calendarId || !window.imokecal?.ics) return
     setImporting(files)
     let imported = 0
     let failed = 0
     try {
       for (const file of files) {
-        const result = await window.xrncal.ics.importIcs(calendarId, file.content)
+        const result = await window.imokecal.ics.importIcs(calendarId, file.content)
         if (!result.success) throw new Error(result.message || file.name)
         imported += result.importedCount
         failed += result.errorCount

@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '@shared/app-identity'
 import { ipcMain, app, shell, dialog, BrowserWindow } from 'electron'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -457,10 +458,9 @@ export function registerCalendarIpcHandlers(): void {
     }
     const content = generateIcs(cal, masterEvents, exceptions)
 
-    const safeName = cal.name.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'calendar'
     const win = BrowserWindow.getFocusedWindow()
     const options: Electron.SaveDialogOptions = {
-      defaultPath: join(app.getPath('documents'), `${safeName}.ics`),
+      defaultPath: join(app.getPath('documents'), `${PRODUCT_NAME}.ics`),
       filters: [{ name: 'iCalendar', extensions: ['ics'] }]
     }
     const result = win ? await dialog.showSaveDialog(win, options) : await dialog.showSaveDialog(options)

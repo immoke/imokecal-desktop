@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '@shared/app-identity'
 import { closeSync, existsSync, openSync, rmSync, statSync, unlinkSync } from 'node:fs'
 import type { ISqliteDatabase } from './sqlite-driver'
 
@@ -12,7 +13,7 @@ import type { ISqliteDatabase } from './sqlite-driver'
  * together.
  *
  * The result is an ordinary SQLite database: restoring is copying it back over
- * `xrncal.sqlite` with the app closed.
+ * `imokecal.sqlite` with the app closed.
  *
  * The snapshot is readable by this user only. The live database sits in the
  * profile folder, which only its owner can open; a backup goes wherever the
@@ -41,20 +42,20 @@ export function backupDatabaseTo(db: ISqliteDatabase, destPath: string): number 
   return statSync(destPath).size
 }
 
-/** `xrncal-backup-2026-09-14T19-20-31.sqlite` */
+/** `imokecal-desktop-backup-2026-09-14T19-20-31.sqlite` */
 export function defaultBackupFileName(now = new Date()): string {
   const stamp = now.toISOString().replace(/\.\d+Z$/, '').replace(/:/g, '-')
-  return `xrncal-backup-${stamp}.sqlite`
+  return `${PRODUCT_NAME}-backup-${stamp}.sqlite`
 }
 
-/** Why a file cannot be restored: not readable as SQLite, not an xrncal
- *  database, or made by a newer xrncal whose schema this build cannot read. */
-export type BackupProblem = 'notDatabase' | 'notXrncal' | 'newer'
+/** Why a file cannot be restored: not readable as SQLite, not an imokecal
+ *  database, or made by a newer imokecal whose schema this build cannot read. */
+export type BackupProblem = 'notDatabase' | 'notImokecal' | 'newer'
 
 /**
  * Whether `candidate` - a working copy of the file the user picked, never the
  * file itself - can replace the database: it passes SQLite's quick check, has
- * xrncal's tables, and was not written by a newer build. An older one is fine;
+ * imokecal's tables, and was not written by a newer build. An older one is fine;
  * the next start migrates it like any other old profile.
  */
 export function checkBackup(
@@ -72,15 +73,15 @@ export function checkBackup(
       .prepare("SELECT 1 AS present FROM sqlite_master WHERE type = 'table' AND name = 'events'")
       .get()
     const row = candidate.prepare('SELECT MAX(version) AS version FROM schema_migrations').get<{ version: number | null }>()
-    if (!hasEvents || !row?.version) return { ok: false, problem: 'notXrncal' }
+    if (!hasEvents || !row?.version) return { ok: false, problem: 'notImokecal' }
     if (row.version > schemaVersion) return { ok: false, problem: 'newer' }
     return { ok: true, version: row.version }
   } catch {
-    return { ok: false, problem: 'notXrncal' }
+    return { ok: false, problem: 'notImokecal' }
   }
 }
 
-/** `xrncal-before-restore-2026-09-14T19-20-31.sqlite`: what was there before a restore. */
+/** `imokecal-desktop-before-restore-2026-09-14T19-20-31.sqlite`: what was there before a restore. */
 export function beforeRestoreFileName(now = new Date()): string {
-  return defaultBackupFileName(now).replace('xrncal-backup-', 'xrncal-before-restore-')
+  return defaultBackupFileName(now).replace('-backup-', '-before-restore-')
 }

@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url'
 import { isSafeExternalUrl } from './safe-external-url'
 
 /**
- * What only xrncal's own pages may do. Both windows carry the preload bridge,
+ * What only imokecal's own pages may do. Both windows carry the preload bridge,
  * which can read and change every calendar, so a page that is not the app's
  * own must never be shown in them or be listened to.
  */

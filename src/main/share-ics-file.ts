@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '@shared/app-identity'
 import { existsSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { app } from 'electron'
@@ -14,8 +15,8 @@ let folder: string | null = null
 /** Write `content` as `<title>.ics` and return its path. */
 export function writeSharedIcs(title: string, content: string): string {
   // Made again if something (systemd-tmpfiles, a cleaner) removed it meanwhile.
-  if (!folder || !existsSync(folder)) folder = mkdtempSync(join(app.getPath('temp'), 'xrncal-share-'))
-  const name = title.replace(/[^a-zA-Z0-9_\-\s]/g, '_').trim().slice(0, 40) || 'event'
+  if (!folder || !existsSync(folder)) folder = mkdtempSync(join(app.getPath('temp'), 'imokecal-share-'))
+  const name = title.replace(/[^a-zA-Z0-9_\-\s]/g, '_').trim().slice(0, 40) || PRODUCT_NAME
   const filePath = join(folder, `${name}.ics`)
   writeFileSync(filePath, content, { encoding: 'utf-8', mode: 0o600 })
   return filePath

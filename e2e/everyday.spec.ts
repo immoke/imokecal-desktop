@@ -19,7 +19,7 @@ test('the default view starts at Month and survives a restart after changing it'
     await page.getByRole('button', { name: 'Calendar view', exact: true }).click()
     await expect(page.getByRole('button', { name: 'Month view', exact: true })).toHaveAttribute('aria-pressed', 'true')
     await page.getByRole('button', { name: 'Year view', exact: true }).click()
-    await expect.poll(() => page.evaluate(() => window.xrncal.settings.get('defaultView'))).toBe('year')
+    await expect.poll(() => page.evaluate(() => window.imokecal.settings.get('defaultView'))).toBe('year')
     await running.close()
     running = undefined
 
@@ -36,14 +36,14 @@ test('a fresh profile opens on the welcome, which can be finished without an acc
   try {
     const { page } = running
     await page.getByRole('button', { name: 'English', exact: true }).click()
-    const welcome = page.getByRole('dialog', { name: 'Welcome to iMoke Calendar' })
+    const welcome = page.getByRole('dialog', { name: 'Welcome to imokecal-desktop' })
     await expect(welcome).toBeVisible()
     await welcome.getByRole('button', { name: 'Next', exact: true }).click()
     await expect(welcome.getByText('A few basics')).toBeVisible()
     await welcome.getByRole('button', { name: 'Next', exact: true }).click()
     await welcome.getByRole('button', { name: 'Not now' }).click()
     await expect(welcome).toBeHidden()
-    expect(await page.evaluate(() => window.xrncal.settings.get('welcomeDone'))).toBe(true)
+    expect(await page.evaluate(() => window.imokecal.settings.get('welcomeDone'))).toBe(true)
     expect(running.errors).toEqual([])
   } finally {
     await running.close()
@@ -57,21 +57,21 @@ test('China Calendar can be enabled during setup and managed under Public holida
     await app.evaluate((_electron, url) => {
       const realFetch = globalThis.fetch
       globalThis.fetch = (input, init) => input === url ? Promise.resolve(new Response([
-        'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//xrncal//Holiday test//EN',
+        'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//imokecal//Holiday test//EN',
         'BEGIN:VEVENT', 'UID:china-feed-test', 'DTSTAMP:20261001T000000Z',
         'DTSTART;VALUE=DATE:20261001', 'SUMMARY:China Calendar fixture', 'END:VEVENT', 'END:VCALENDAR', ''
       ].join('\r\n'), { headers: { 'Content-Type': 'text/calendar' } })) : realFetch(input, init)
     }, CHINA_CALENDAR_URL)
     await page.getByRole('button', { name: 'English', exact: true }).click()
-    const welcome = page.getByRole('dialog', { name: 'Welcome to iMoke Calendar' })
+    const welcome = page.getByRole('dialog', { name: 'Welcome to imokecal-desktop' })
     await expect(welcome).toBeVisible()
     await welcome.getByRole('button', { name: 'Next', exact: true }).click()
     const setupOption = welcome.getByRole('button', { name: 'China Calendar (online)', exact: true })
     await setupOption.click()
     await expect(setupOption).toHaveAttribute('aria-pressed', 'true')
     expect(await page.evaluate(async (url) => {
-      await Promise.all([window.xrncal.holidays.subscribe('china'), window.xrncal.holidays.subscribe('china')])
-      return (await window.xrncal.calendars.list()).filter((calendar) => calendar.subscriptionUrl === url).length
+      await Promise.all([window.imokecal.holidays.subscribe('china'), window.imokecal.holidays.subscribe('china')])
+      return (await window.imokecal.calendars.list()).filter((calendar) => calendar.subscriptionUrl === url).length
     }, CHINA_CALENDAR_URL)).toBe(1)
     await welcome.getByRole('button', { name: 'Next', exact: true }).click()
     await welcome.getByRole('button', { name: 'Not now' }).click()
@@ -93,7 +93,7 @@ test('China Calendar can be enabled during setup and managed under Public holida
     await expect(manageOption).toHaveAttribute('aria-pressed', 'false')
     await manageOption.click()
     await expect(manageOption).toHaveAttribute('aria-pressed', 'true')
-    expect(await page.evaluate(async () => (await window.xrncal.events.search('China Calendar fixture')).length)).toBe(1)
+    expect(await page.evaluate(async () => (await window.imokecal.events.search('China Calendar fixture')).length)).toBe(1)
     expect(running.errors).toEqual([])
   } finally {
     await running.close()
@@ -109,8 +109,8 @@ test('a click on the grid or an event opens the editor; right-click duplicates',
     })
     // The editor's time list has its own step, apart from the drag step.
     await page.evaluate(async () => {
-      await window.xrncal.settings.set('dragSnapMinutes', 15)
-      await window.xrncal.settings.set('timePickerStepMinutes', 30)
+      await window.imokecal.settings.set('dragSnapMinutes', 15)
+      await window.imokecal.settings.set('timePickerStepMinutes', 30)
     })
     await page.reload()
 
@@ -154,16 +154,16 @@ test('a click on the grid or an event opens the editor; right-click duplicates',
     await menu.getByRole('menuitem', { name: 'Duplicate' }).click()
     await expect(page.getByPlaceholder('Event title…')).toHaveValue('Pick up the cake')
     await expect(page.getByRole('dialog', { name: 'New event' })).toBeVisible()
-    await expect.poll(() => page.evaluate(async () => (await window.xrncal.events.search('cake')).length)).toBe(1)
+    await expect.poll(() => page.evaluate(async () => (await window.imokecal.events.search('cake')).length)).toBe(1)
     await page.keyboard.press('Escape')
     await expect(title).toBeHidden()
-    await expect.poll(() => page.evaluate(async () => (await window.xrncal.events.search('cake')).length)).toBe(1)
+    await expect.poll(() => page.evaluate(async () => (await window.imokecal.events.search('cake')).length)).toBe(1)
     await pill.click({ button: 'right' })
     await menu.getByRole('menuitem', { name: 'Duplicate' }).click()
     await expect(title).toHaveValue('Pick up the cake')
     await page.keyboard.press('Control+Enter')
     await expect
-      .poll(() => page.evaluate(async () => (await window.xrncal.events.search('cake')).length))
+      .poll(() => page.evaluate(async () => (await window.imokecal.events.search('cake')).length))
       .toBe(2)
     expect(running.errors).toEqual([])
   } finally {
@@ -171,7 +171,7 @@ test('a click on the grid or an event opens the editor; right-click duplicates',
   }
 })
 
-test('closing the window leaves xrncal running in the tray', async () => {
+test('closing the window leaves imokecal running in the tray', async () => {
   const running = await launchApp()
   try {
     const { app } = running
@@ -201,7 +201,7 @@ test('List view opens on today, however many events the previous view had loaded
     await page.evaluate(async () => {
       const today = new Date()
       const start = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 2, 1, 2, 15))
-      await window.xrncal.events.create({
+      await window.imokecal.events.create({
         calendarId: 'calendar-local-default',
         title: 'Standup',
         dtStartUtc: start.toISOString(),
@@ -224,8 +224,8 @@ test('List view opens on today, however many events the previous view had loaded
   }
 })
 
-test('an .ics file opened with xrncal is imported after the welcome', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'xrncal-ics-'))
+test('an .ics file opened with imokecal is imported after the welcome', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'imokecal-ics-'))
   const file = join(dir, 'invite.ics')
   writeFileSync(
     file,
@@ -236,7 +236,7 @@ test('an .ics file opened with xrncal is imported after the welcome', async () =
   try {
     const { page } = running
     await page.getByRole('button', { name: 'English', exact: true }).click()
-    const welcome = page.getByRole('dialog', { name: 'Welcome to iMoke Calendar' })
+    const welcome = page.getByRole('dialog', { name: 'Welcome to imokecal-desktop' })
     await expect(welcome).toBeVisible()
     // Not both at once: the import waits for the welcome.
     await expect(page.getByText('invite.ics')).toBeHidden()
@@ -247,7 +247,7 @@ test('an .ics file opened with xrncal is imported after the welcome', async () =
     await expect(page.getByText('invite.ics')).toBeVisible()
     await page.getByRole('button', { name: 'Import', exact: true }).click()
     await expect
-      .poll(() => page.evaluate(async () => (await window.xrncal.events.search('From a file')).length))
+      .poll(() => page.evaluate(async () => (await window.imokecal.events.search('From a file')).length))
       .toBe(1)
   } finally {
     await running.close()
@@ -262,12 +262,12 @@ test('the default time zone applies to a new event and to an event without a zon
     // Google's export writes one-off events as bare UTC times; these read back
     // with the zone 'UTC'.
     await page.evaluate(async () => {
-      await window.xrncal.settings.set('defaultTimeZone', 'Australia/Sydney')
+      await window.imokecal.settings.set('defaultTimeZone', 'Australia/Sydney')
       for (const [title, start] of [
         ['December appointment', '2024-12-15T06:30:00.000Z'],
         ['July appointment', '2026-07-07T00:00:00.000Z']
       ]) {
-        await window.xrncal.events.create({
+        await window.imokecal.events.create({
           calendarId: 'calendar-local-default',
           title,
           dtStartUtc: start,
@@ -285,7 +285,7 @@ test('the default time zone applies to a new event and to an event without a zon
     await settings.getByRole('button', { name: 'General', exact: true }).click()
     await expect(settings.getByText('Default time zone', { exact: true })).toBeVisible()
     await expect(settings.getByText('Where you were', { exact: true })).toHaveCount(0)
-    await expect(settings.getByText('GitHub Releases · immoke/xrncal-desktop')).toBeVisible()
+    await expect(settings.getByText('GitHub Releases · immoke/imokecal-desktop')).toBeVisible()
     const sidebarToggle = settings.getByRole('button', { name: 'Show sidebar' })
     await sidebarToggle.click()
     await expect(page.getByRole('complementary')).toHaveCount(0)

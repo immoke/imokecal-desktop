@@ -32,7 +32,7 @@ function fakeUi(): StartupFailureUi & { boxes: { title: string; content: string 
 }
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'xrncal-startup-'))
+  dir = mkdtempSync(join(tmpdir(), 'imokecal-startup-'))
   initLog(join(dir, 'logs'))
 })
 
@@ -43,13 +43,13 @@ afterEach(() => {
 
 describe('opening the database at startup', () => {
   it('shows what failed and where the log is, then exits, when the file is not a database', () => {
-    writeFileSync(join(dir, 'xrncal.sqlite'), 'this is not an SQLite file, it only has its name'.repeat(100))
+    writeFileSync(join(dir, 'imokecal.sqlite'), 'this is not an SQLite file, it only has its name'.repeat(100))
     const ui = fakeUi()
 
     expect(openDatabaseOrQuit(dir, ui)).toBeNull()
 
     expect(ui.boxes).toHaveLength(1)
-    expect(ui.boxes[0].content).toContain(join(dir, 'xrncal.sqlite'))
+    expect(ui.boxes[0].content).toContain(join(dir, 'imokecal.sqlite'))
     expect(ui.boxes[0].content).toContain(logFilePath()!)
     expect(ui.exits).toEqual([1])
     expect(readFileSync(logFilePath()!, 'utf8')).toMatch(/ERROR .*database could not be opened/)
@@ -67,10 +67,10 @@ describe('opening the database at startup', () => {
   })
 })
 
-describe('a database a newer xrncal has used', () => {
+describe('a database a newer imokecal has used', () => {
   /** A profile whose database a build one migration ahead has opened. */
   function newerProfile(): string {
-    const path = join(dir, 'xrncal.sqlite')
+    const path = join(dir, 'imokecal.sqlite')
     const db = createSqliteDriver(path)
     runMigrations(db)
     db.prepare("INSERT INTO accounts (id, type, name, created_at, updated_at) VALUES ('acc_mine', 'local', 'Mine', '', '')").run()
@@ -95,7 +95,7 @@ describe('a database a newer xrncal has used', () => {
     expect(openDatabaseOrQuit(dir, ui)).toBeNull()
 
     expect(ui.boxes).toHaveLength(1)
-    expect(ui.boxes[0].content).toContain('newer version of iMoke Calendar')
+    expect(ui.boxes[0].content).toContain('newer version of imokecal-desktop')
     expect(ui.boxes[0].content).toContain(`data version ${SCHEMA_VERSION + 1}`)
     expect(ui.boxes[0].content).toContain(logFilePath()!)
     expect(ui.exits).toEqual([1])

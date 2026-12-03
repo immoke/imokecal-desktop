@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="docs/assets/mark.svg" width="72" height="72" alt="iMoke Calendar">
+  <img src="docs/assets/mark.svg" width="72" height="72" alt="imokecal-desktop">
 </p>
 
-<h1 align="center">iMoke Calendar</h1>
+<h1 align="center">imokecal-desktop</h1>
 
-iMoke Calendar 由 immoke 维护，基于 Xernnn 的 xrncal，采用 MIT 许可证。[原项目](https://github.com/Xernnn/xrncal-desktop) · [许可证](LICENSE)
+imokecal-desktop 由 immoke 维护，基于 Xernnn 创建的原项目，采用 MIT 许可证。[原项目](https://github.com/Xernnn/xrncal-desktop) · [许可证](LICENSE)
 
 <p align="center">
   <strong>面向 Windows 的本地优先桌面日历与群晖任务管理工具。</strong><br>
@@ -57,13 +57,13 @@ Google 日历、Microsoft 365、Outlook.com 和 CalDAV 可以并行同步。CalD
 
 ### 加密保存账户信息
 
-OAuth 令牌与 CalDAV 密码通过 Electron `safeStorage` 加密保存。同步直接连接所配置的服务，使用者可自行管理本地数据，无需注册 xrncal 账户。应用不收集遥测。
+OAuth 令牌与 CalDAV 密码通过 Electron `safeStorage` 加密保存。同步直接连接所配置的服务，使用者可自行管理本地数据，无需注册 imokecal 账户。应用不收集遥测。
 
 ### 自建日历视图
 
 五种日历视图由 React 实现，支持拖拽、拉伸边缘和拖选时间段。可设置 15、30 或 60 分钟的对齐步长。拖动到其他日历时，可选择移动或复制。
 
-| 能力 | iMoke Calendar |
+| 能力 | imokecal-desktop |
 | --- | --- |
 | 农历 | 各视图显示农历日期，支持按农历年份重复 |
 | 数据 | 保存到本机 SQLite |
@@ -121,19 +121,19 @@ OAuth 令牌与 CalDAV 密码通过 Electron `safeStorage` 加密保存。同步
 
 ## 安装
 
-当前发行流程只提供 Windows x64 绿色版。 [下载与发行说明](https://github.com/immoke/xrncal-desktop/releases)
+当前发行流程只提供 Windows x64 绿色版。 [下载与发行说明](https://github.com/immoke/imokecal-desktop/releases)
 
-- **Windows 绿色版**。将 `iMoke-Calendar-<version>-windows-x64-portable.zip` 完整解压到可写目录，运行 `iMoke Calendar.exe`。将 `portable.flag` 和其他文件保留在原目录。首次启动会在同目录创建 `xrncal.sqlite`。
+- **Windows 绿色版**。将 `imokecal-desktop-<version>-windows-x64-portable.zip` 完整解压到可写目录，运行 `imokecal-desktop.exe`。将 `portable.flag` 和其他文件保留在原目录。首次启动会在同目录创建 `imokecal.sqlite`。
 
-首次启动可选择语言、农历、节假日、开机启动及需要接入的日历。在「设置 → 常规 → 检查更新」管理 [GitHub Releases](https://github.com/immoke/xrncal-desktop/releases) 更新检查。绿色版发现更新后会提示下载。绿色版升级时先退出程序，再完整解压新包并保留原目录中的 `xrncal.sqlite`。
+首次启动可选择语言、农历、节假日、开机启动及需要接入的日历。在「设置 → 常规 → 检查更新」管理 [GitHub Releases](https://github.com/immoke/imokecal-desktop/releases) 更新检查。绿色版发现更新后会提示下载。绿色版升级时先退出程序，再完整解压新包并保留原数据库。首次启动会将旧文件名的数据库复制为 `imokecal.sqlite`。
 
 ### 从源码构建
 
 需要 Git 和 Node.js 23.4 或更新版本，推荐使用 Node.js 24。测试使用内置的 `node:sqlite`。
 
 ```bash
-git clone https://github.com/immoke/xrncal-desktop.git
-cd xrncal-desktop
+git clone https://github.com/immoke/imokecal-desktop.git
+cd imokecal-desktop
 npm install
 ```
 
@@ -153,7 +153,7 @@ Google 和 Microsoft 通过浏览器进行 OAuth 登录。预置 OAuth 客户端
 
 Microsoft 365 账户也可通过「添加账户 → Microsoft 365 / Outlook → 读取本机日历」复用已登录并打开的经典版 Outlook。日历以只读方式添加，刷新时从 Outlook 读取最新内容。需要双向同步时，可用同一页面的 Microsoft Graph 连接。
 
-开发环境可将 `.env.example` 复制为 `.env` 并设置以下参数。自行打包时，也可将同样的配置写到数据目录下的 `xrncal.env`。 [环境变量模板](.env.example) · [部署指南](docs/deployment-guide.md)
+开发环境可将 `.env.example` 复制为 `.env` 并设置以下参数。自行打包时，也可将同样的配置写到数据目录下的 `imokecal.env`。 [环境变量模板](.env.example) · [部署指南](docs/deployment-guide.md)
 
 ```ini
 GOOGLE_OAUTH_CLIENT_ID=
@@ -170,11 +170,11 @@ MICROSOFT_CLIENT_SECRET=
 
 | 环境 | 数据库路径 |
 | --- | --- |
-| Windows 绿色版 | `iMoke Calendar.exe` 同目录下的 `xrncal.sqlite` |
+| Windows 绿色版 | `imokecal-desktop.exe` 同目录下的 `imokecal.sqlite` |
 
 - 可在「设置 → 常规」启用自动备份。应用每周备份到同目录的 `backups`，保留最近四份。
 - 在设置中可手动导出 SQLite 文件或从备份恢复。恢复前会保存当前数据。备份文件仅供本机用户读取，新版数据库应使用支持该数据库结构的客户端打开。
-- 「设置 → 查看日志」打开 `xrncal.log` 所在目录。日志记录启动、同步、备份和更新情况，日程正文与密码保存在各自的数据和凭据存储中。
+- 「设置 → 查看日志」打开 `imokecal.log` 所在目录。日志记录启动、同步、备份和更新情况，日程正文与密码保存在各自的数据和凭据存储中。
 - 从旧版 Gone Calendar 升级时，首次启动会自动复制旧数据，并保留旧配置目录。
 
 ---
@@ -228,7 +228,7 @@ MICROSOFT_CLIENT_SECRET=
 | `Alt+↑` `Alt+↓` · `Ctrl+Z` | 调整日程结束时间，或撤销上一步操作 |
 | `Ctrl+K` 或 `/` | 搜索 |
 | `,` · `?` 或 `F1` | 设置、快捷键说明 |
-| `Esc` · `Ctrl+Q` | 关闭对话框或清除选择，退出 xrncal |
+| `Esc` · `Ctrl+Q` | 关闭对话框或清除选择，退出 imokecal |
 
 在日程编辑器中，`Tab` 切换字段，方向键和 `Enter` 用于选取日期、时间等项目。日期选择器用 `PgUp` 和 `PgDn` 换月，配合 `Shift` 换年。标题栏按 `Enter` 可保存，表单中任意位置可用 `Ctrl+Enter` 保存。使用 `Esc` 可关闭当前选择器或编辑器。
 
@@ -242,7 +242,7 @@ flowchart LR
     UI[日历视图 · 任务 · 编辑与拖拽]
   end
   subgraph preload [预加载层]
-    Bridge["window.xrncal"]
+    Bridge["window.imokecal"]
   end
   subgraph main [主进程]
     DB[(SQLite · WAL)]
@@ -258,7 +258,7 @@ flowchart LR
 | 层 | 目录 | 职责 |
 | --- | --- | --- |
 | 渲染进程 | `src/renderer` | React 视图、编辑器、国际化、主题和迷你窗口 |
-| 预加载层 | `src/preload` | 在沙盒中提供类型化的 `window.xrncal` 接口 |
+| 预加载层 | `src/preload` | 在沙盒中提供类型化的 `window.imokecal` 接口 |
 | 主进程 | `src/main` | SQLite 迁移、OAuth、同步、托盘、通知、备份和更新 |
 | 共享层 | `src/shared` | IPC 定义、事件模型、农历、节假日、重复规则及标题解析 |
 
@@ -280,8 +280,8 @@ npm run build
 
 - `dev` 启用热重载，`typecheck` 检查主进程和渲染进程，`lint` 运行 ESLint，`build` 将生产构建输出到 `out/`。
 - 单元测试使用 Vitest。可用 `npx vitest run tests/expand-occurrences.test.ts` 运行单个文件，或用 `-t "<名称>"` 筛选测试。
-- 桌面端到端测试使用 Playwright，需要可用的显示环境。CalDAV 集成测试使用独立的 Radicale，可通过 `XRNCAL_RADICALE` 指定其可执行文件。
-- 发行需要更新 `package.json` 中的 `version` 与 `shortVersion`，并使用 `v<shortVersion>` 标签触发 GitHub Actions 打包。项目主页和隐私政策位于 `site/`。 [发行工作流](.github/workflows/release.yml) · [项目站点](https://immoke.github.io/xrncal-desktop/)
+- 桌面端到端测试使用 Playwright，需要可用的显示环境。CalDAV 集成测试使用独立的 Radicale，可通过 `IMOKECAL_RADICALE` 指定其可执行文件。
+- 发行需要更新 `package.json` 中的 `version` 与 `shortVersion`，并使用 `v<shortVersion>` 标签触发 GitHub Actions 打包。项目主页和隐私政策位于 `site/`。 [发行工作流](.github/workflows/release.yml) · [项目站点](https://immoke.github.io/imokecal-desktop/)
 
 | 文档 | 内容 |
 | --- | --- |

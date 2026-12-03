@@ -47,7 +47,7 @@ describe('log file', () => {
   let dir: string
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'xrncal-log-'))
+    dir = mkdtempSync(join(tmpdir(), 'imokecal-log-'))
     initLog(join(dir, 'logs'))
   })
 
@@ -55,12 +55,12 @@ describe('log file', () => {
     rmSync(dir, { recursive: true, force: true })
   })
 
-  it('appends to xrncal.log in the folder it was given', () => {
+  it('appends to imokecal.log in the folder it was given', () => {
     log('info', 'one')
     log('error', 'two')
 
     const text = readFileSync(logFilePath()!, 'utf8')
-    expect(logFilePath()).toBe(join(dir, 'logs', 'xrncal.log'))
+    expect(logFilePath()).toBe(join(dir, 'logs', 'imokecal.log'))
     expect(text.trim().split('\n')).toHaveLength(2)
     expect(text).toMatch(/INFO {2}one\n.*ERROR two\n$/)
   })
@@ -75,7 +75,7 @@ describe('log file', () => {
     log('info', 'after rotation')
 
     expect(readFileSync(logFilePath()!, 'utf8')).toMatch(/INFO {2}after rotation\n$/)
-    expect(statSync(join(dir, 'logs', 'xrncal.old.log')).size).toBe(MAX_LOG_BYTES + 1)
+    expect(statSync(join(dir, 'logs', 'imokecal.old.log')).size).toBe(MAX_LOG_BYTES + 1)
   })
 
   it('never throws, even when the folder is gone', () => {

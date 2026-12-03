@@ -122,7 +122,7 @@ describe('CalDAV account ids', () => {
   })
 
   it('does not count a calendar the local account holds', () => {
-    // Removed from xrncal but kept: the calendars are local now.
+    // Removed from imokecal but kept: the calendars are local now.
     const now = new Date().toISOString()
     db.prepare(
       `INSERT INTO calendars (id, account_id, name, color, is_visible, is_read_only, is_default, created_at, updated_at)

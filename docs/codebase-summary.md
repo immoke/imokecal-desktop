@@ -1,4 +1,4 @@
-# xrncal — Codebase Summary
+# imokecal — Codebase Summary
 
 **Last updated:** 2026-11-21  
 **Version:** 0.2.0  
@@ -9,7 +9,7 @@
 ## Directory Map
 
 ```
-xrncal/
+imokecal/
 ├── src/
 │   ├── main/                    # Electron main process
 │   │   ├── index.ts             # App lifecycle, window creation, single-instance lock
@@ -50,18 +50,18 @@ xrncal/
 │   │   │   └── reminder-scheduler.ts # Rings reminders; keeps the active list snooze/join act on
 │   │   ├── tray.ts              # System tray icon and context menu
 │   │   ├── auto-backup.ts       # Weekly snapshot into <userData>/backups, newest four kept
-│   │   ├── log.ts               # <userData>/logs/xrncal.log: rotated, 0600, secrets redacted
+│   │   ├── log.ts               # <userData>/logs/imokecal.log: rotated, 0600, secrets redacted
 │   │   ├── app-icon.ts          # The app icon's path (unpacked from asar) for the tray and window
 │   │   ├── first-run.ts         # Welcome / existing-profile settling; the one-time "still running" notice
 │   │   ├── launch-at-login.ts   # Start at sign-in with a Windows login item
 │   │   ├── setting-effects.ts   # Settings the main process acts on (theme source, launch at login)
 │   │   ├── window-background.ts # A new window's canvas colour, in the theme about to be drawn
-│   │   ├── opened-ics-files.ts  # .ics files the OS opened xrncal with, held for the renderer
+│   │   ├── opened-ics-files.ts  # .ics files the OS opened imokecal with, held for the renderer
 │   │   ├── restore-database.ts  # Restore from a backup: check, set the current data aside, swap, restart
 │   │   ├── updater.ts           # electron-updater against GitHub releases (packaged builds only)
 │   │   └── secure-store.ts      # safeStorage wrapper for OAuth tokens, CalDAV credentials and OAuth clients typed into the app
 │   ├── preload/
-│   │   ├── index.ts             # contextBridge: exposes window.xrncal API (XrncalAPI typed)
+│   │   ├── index.ts             # contextBridge: exposes window.imokecal API (ImokecalAPI typed)
 │   │   └── index.d.ts           # TypeScript declarations for preload
 │   ├── renderer/
 │   │   └── src/
@@ -134,7 +134,7 @@ xrncal/
 │       ├── week-start.ts        # First day of the week (Mon/Sun/Sat): week starts, header order, ISO row numbers
 │       ├── locale-defaults.ts   # A new profile's language, clock and week start from the computer's locale
 │       ├── zone-history.ts      # Where the user was, from when: the zone of an event saved without one; moves added as the computer's zone changes
-│       └── ipc-contract.ts      # IPC_CHANNELS constants and XrncalAPI interface
+│       └── ipc-contract.ts      # IPC_CHANNELS constants and ImokecalAPI interface
 ├── tests/                       # Vitest unit tests (1,341 tests / 140 files); e2e/ drives the built app
 │   ├── integration/             # CalDAV sync against a real Radicale (`npm run test:caldav`, not in `npm run test`)
 │   └── stubs/electron.ts        # `electron` module stub for main-process tests
@@ -170,14 +170,14 @@ xrncal/
 | `secure-store.ts` | `safeStorage` wrapper; fail-closed on Linux if keyring unavailable |
 | `tray.ts` | Windows system tray icon. Click to open the main window. |
 | `first-run.ts`, `launch-at-login.ts`, `setting-effects.ts` | First run and existing profiles; start at sign-in; settings main acts on |
-| `opened-ics-files.ts`, `restore-database.ts` | .ics files opened with xrncal; restore from backup |
+| `opened-ics-files.ts`, `restore-database.ts` | .ics files opened with imokecal; restore from backup |
 | `notifications/reminder-scheduler.ts` | Rings each occurrence's own reminders (or the Google calendar default it follows; the default reminders only fill in new events); keeps rung reminders for snooze / join until dismissed |
 
 ### `src/preload`
 
-`index.ts` exposes `window.xrncal` via `contextBridge`. Sandbox + contextIsolation enabled. Renderer has no direct Node.js access.
+`index.ts` exposes `window.imokecal` via `contextBridge`. Sandbox + contextIsolation enabled. Renderer has no direct Node.js access.
 
-**`window.xrncal` API namespaces:**
+**`window.imokecal` API namespaces:**
 
 | Namespace | Methods |
 |-----------|---------|
@@ -274,7 +274,7 @@ for display in `timed-event-segments.ts`.
 
 TypeScript contracts shared between main and renderer via `@shared/*` path alias. Contains no runtime DOM or Node.js dependencies.
 
-Key types: `CalendarEvent`, `ExpandedOccurrence`, `Calendar`, `CalendarAccount`, `EventReminder`, `Attendee`, `ActiveReminder`, `XrncalAPI`, `IPC_CHANNELS`.
+Key types: `CalendarEvent`, `ExpandedOccurrence`, `Calendar`, `CalendarAccount`, `EventReminder`, `Attendee`, `ActiveReminder`, `ImokecalAPI`, `IPC_CHANNELS`.
 
 ---
 

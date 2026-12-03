@@ -1,3 +1,4 @@
+import { APP_SLUG, LEGACY_SLUG } from '@shared/app-identity'
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { app } from 'electron'
@@ -6,7 +7,7 @@ import { app } from 'electron'
  * Where the OAuth client credentials come from, first match wins:
  *
  * 1. the environment;
- * 2. a plain `KEY=VALUE` file - `xrncal.env` in the data directory or next to
+ * 2. a plain `KEY=VALUE` file - `imokecal.env` in the data directory or next to
  *    the executable, or (only when run from source) the project's `.env`;
  * 3. the ids an official build carries, baked in by electron.vite.config.ts
  *    from the release workflow's secrets.
@@ -35,17 +36,18 @@ function isCredentialKey(key: string): key is CredentialKey {
  *  step to define them) from tripping over the undeclared names. */
 function bakedCredentials(): Partial<Record<CredentialKey, string>> {
   return {
-    GOOGLE_OAUTH_CLIENT_ID: typeof __XRNCAL_GOOGLE_CLIENT_ID__ === 'string' ? __XRNCAL_GOOGLE_CLIENT_ID__ : '',
+    GOOGLE_OAUTH_CLIENT_ID: typeof __IMOKECAL_GOOGLE_CLIENT_ID__ === 'string' ? __IMOKECAL_GOOGLE_CLIENT_ID__ : '',
     GOOGLE_OAUTH_CLIENT_SECRET:
-      typeof __XRNCAL_GOOGLE_CLIENT_SECRET__ === 'string' ? __XRNCAL_GOOGLE_CLIENT_SECRET__ : '',
-    MICROSOFT_CLIENT_ID: typeof __XRNCAL_MICROSOFT_CLIENT_ID__ === 'string' ? __XRNCAL_MICROSOFT_CLIENT_ID__ : ''
+      typeof __IMOKECAL_GOOGLE_CLIENT_SECRET__ === 'string' ? __IMOKECAL_GOOGLE_CLIENT_SECRET__ : '',
+    MICROSOFT_CLIENT_ID: typeof __IMOKECAL_MICROSOFT_CLIENT_ID__ === 'string' ? __IMOKECAL_MICROSOFT_CLIENT_ID__ : ''
   }
 }
 
 export function loadCredentialsFile(): void {
   const candidates = [
-    join(app.getPath('userData'), 'xrncal.env'),
-    join(dirname(app.getPath('exe')), 'xrncal.env'),
+    ...[app.getPath('userData'), dirname(app.getPath('exe'))].flatMap((folder) =>
+      [APP_SLUG, LEGACY_SLUG].map((prefix) => join(folder, prefix + '.env'))
+    ),
     // The working directory is wherever the app happened to be started from;
     // an installed build has no business reading a .env out of it.
     ...(app.isPackaged ? [] : [join(process.cwd(), '.env')])

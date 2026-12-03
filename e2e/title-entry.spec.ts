@@ -15,7 +15,7 @@ test('a new event keeps date and time words in its title', async () => {
     await title.press('Control+Enter')
     await expect(title).toBeHidden()
     await expect.poll(() => page.evaluate(async () =>
-      (await window.xrncal.events.search('Lunch tomorrow at 12:30')).some((event) => event.title === 'Lunch tomorrow at 12:30')
+      (await window.imokecal.events.search('Lunch tomorrow at 12:30')).some((event) => event.title === 'Lunch tomorrow at 12:30')
     )).toBe(true)
     expect(running.errors).toEqual([])
   } finally {

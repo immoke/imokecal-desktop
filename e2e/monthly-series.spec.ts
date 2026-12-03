@@ -6,7 +6,7 @@ test('opens CalDAV-style monthly rules and offers a series edit when an all-day 
   try {
     const { page } = running
     const allDay = await page.evaluate(async () => {
-      const { settings, events } = window.xrncal
+      const { settings, events } = window.imokecal
       await settings.set('locale', 'zh-CN')
       await settings.set('dateFormat', 'yyyy/MM/dd')
       await events.create({
@@ -57,7 +57,7 @@ test('opens CalDAV-style monthly rules and offers a series edit when an all-day 
     await scope.getByRole('button', { name: '重复系列中的所有日程' }).click()
 
     await expect.poll(() => page.evaluate(async (id) => {
-      const saved = (await window.xrncal.events.getById(id))?.event
+      const saved = (await window.imokecal.events.getById(id))?.event
       return { start: saved?.dtStartUtc, end: saved?.dtEndUtc, rrule: saved?.rrule }
     }, allDay.id)).toEqual({
       start: '2026-06-10T00:00:00.000Z',
@@ -74,7 +74,7 @@ test('opens CalDAV-style monthly rules and offers a series edit when an all-day 
     await expect(editor).toBeHidden()
     await expect(scope).toBeHidden()
     await expect.poll(() => page.evaluate(async (id) => {
-      const snapshot = await window.xrncal.events.getById(id)
+      const snapshot = await window.imokecal.events.getById(id)
       return { rule: snapshot?.event.rrule, end: snapshot?.exceptions[0]?.dtEndUtc }
     }, allDay.id)).toEqual({ end: '2026-11-09T23:59:59.999Z', rule: 'FREQ=MONTHLY;BYMONTHDAY=10;UNTIL=20270610T000000Z' })
     expect(running.errors).toEqual([])

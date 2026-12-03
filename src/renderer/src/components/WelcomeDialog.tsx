@@ -26,7 +26,7 @@ interface WelcomeDialogProps {
 const CONNECTABLE: Exclude<WelcomeNext, null>[] = ['google', 'graph', 'icloud', 'caldav', 'subscription']
 
 /**
- * Three short steps the first time xrncal opens: the language, a few basics
+ * Three short steps the first time imokecal opens: the language, a few basics
  * (lunar dates, holidays, starting with the computer), and the calendars to
  * bring in. Every step can be changed later in Settings; "Not now" on the last
  * one leaves a working calendar on this computer.
@@ -50,7 +50,7 @@ export const WelcomeDialog: React.FC<WelcomeDialogProps> = ({
 
   useEffect(() => {
     if (!isOpen) return
-    window.xrncal?.auth
+    window.imokecal?.auth
       ?.providerStatus?.()
       .then(setStatus)
       .catch(() => {})

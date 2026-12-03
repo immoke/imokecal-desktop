@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '@shared/app-identity'
 import { app, type BrowserWindow } from 'electron'
 import appIconPng from '../../resources/icon.png?asset&asarUnpack'
 import appIconIco from '../../resources/icon.ico?asset&asarUnpack'
@@ -9,7 +10,7 @@ import appIconIco from '../../resources/icon.ico?asset&asarUnpack'
  */
 export const APP_ICON_PNG = appIconPng
 export const APP_ICON_ICO = appIconIco
-export const APP_NAME = 'iMoke Calendar'
+export const APP_NAME = PRODUCT_NAME
 export const WINDOWS_APP_ID = 'app.imoke.calendar'
 export const WINDOW_ICON = process.platform === 'win32' ? APP_ICON_ICO : APP_ICON_PNG
 

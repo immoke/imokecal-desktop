@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="docs/assets/mark.svg" width="72" height="72" alt="iMoke Calendar">
+  <img src="docs/assets/mark.svg" width="72" height="72" alt="imokecal-desktop">
 </p>
 
-<h1 align="center">iMoke Calendar</h1>
+<h1 align="center">imokecal-desktop</h1>
 
-This fork is maintained by [immoke](https://github.com/immoke/xrncal-desktop).
-Xernnn created the [original xrncal project](https://github.com/Xernnn/xrncal-desktop)
+This fork is maintained by [immoke](https://github.com/immoke/imokecal-desktop).
+Xernnn created the [original project](https://github.com/Xernnn/xrncal-desktop)
 and released it under the [MIT License](LICENSE).
 
 <p align="center">
@@ -23,7 +23,7 @@ and released it under the [MIT License](LICENSE).
 </p>
 
 <p align="center">
-  <img src="docs/assets/screenshots/month-dark.png" alt="xrncal month view in the dark theme: lunar day numbers in every cell, ISO week numbers, holidays, and calendars from this computer, a Google account and a Nextcloud server in the sidebar" width="880">
+  <img src="docs/assets/screenshots/month-dark.png" alt="imokecal month view in the dark theme: lunar day numbers in every cell, ISO week numbers, holidays, and calendars from this computer, a Google account and a Nextcloud server in the sidebar" width="880">
 </p>
 
 <p align="center">
@@ -43,7 +43,7 @@ and released it under the [MIT License](LICENSE).
 
 ## Why not just use your existing calendar
 
-Most calendar apps are **a client for one service**, or **a web tab in a wrapper**. xrncal works the other way round: your data lives in SQLite on your machine, and providers are just somewhere to push it to and pull it from.
+Most calendar apps are **a client for one service**, or **a web tab in a wrapper**. imokecal works the other way round: your data lives in SQLite on your machine, and providers are just somewhere to push it to and pull it from.
 
 ### 1. The lunar calendar is a first-class citizen, not a plugin
 
@@ -52,7 +52,7 @@ This is the reason the app exists.
 - Lunar day labels appear in **every view** — month cells, week and day headers, list groups, the year grid. The labels include lunar months and Chinese solar terms.
 - **Anniversaries that repeat by the lunar year** are a real event type. You declare *"the 12th day of the 8th lunar month"* and the app resolves the Gregorian date for **each year**, handling leap months and short 29-day months.
 - Google Calendar, Outlook and Apple Calendar have no lunar recurrence rule at all. There, the only option is to look each year up and create it by hand — miss one and the whole series drifts.
-- Those anniversaries are **materialised** into an ordinary event in a synced calendar, so your phone and your colleagues still see them even though they don't run xrncal.
+- Those anniversaries are **materialised** into an ordinary event in a synced calendar, so your phone and your colleagues still see them even though they don't run imokecal.
 - A new anniversary **reminds you the day before** - enough notice to buy the offerings - and the reminder syncs to your phone with it.
 
 ### 2. Offline is the default, not a degraded mode
@@ -69,13 +69,13 @@ Every update and delete carries an `If-Match` precondition. A `412` means the se
 
 ### 5. Tokens live in the OS secret store, and fail closed
 
-OAuth tokens and CalDAV passwords are encrypted with Electron `safeStorage`. No telemetry, no xrncal account, no server in the middle.
+OAuth tokens and CalDAV passwords are encrypted with Electron `safeStorage`. No telemetry, no imokecal account, no server in the middle.
 
 ### 6. Hand-built views with real direct manipulation
 
 All five views are React components written for this app, with no third-party calendar library: drag and drop, edge resize, drag-select a time range, and a snap step (15 / 30 / 60 minutes) you set in Settings. Dropping onto another calendar asks *move or copy* — and only asks when the drop is genuinely ambiguous.
 
-|  | A typical calendar app | iMoke Calendar |
+|  | A typical calendar app | imokecal-desktop |
 | --- | --- | --- |
 | Lunar dates | Absent, or a secondary label | In every view, plus lunar-year recurrence |
 | Your data | On the provider's servers | SQLite on your machine |
@@ -86,7 +86,7 @@ All five views are React components written for this app, with no third-party ca
 
 ### Modelled on One Calendar
 
-The way xrncal looks and behaves follows One Calendar (Code Spark), which has no Chinese lunar calendar. [`docs/urd.md`](docs/urd.md) holds the scope.
+The way imokecal looks and behaves follows One Calendar (Code Spark), which has no Chinese lunar calendar. [`docs/urd.md`](docs/urd.md) holds the scope.
 
 - **The same:** a click on an empty slot opens the full editor, not a title-only popover; a drop asks *Move*, *Copy* or *Cancel*; the sidebar lists each account with its calendars underneath; *Add account* walks from the account type to its calendars.
 - **Its own:** lunar dates and lunar-year anniversaries, calendar screenshots, a conflict screen, Synology task lists, and a database file you can back up and restore yourself. Nothing is behind a paid tier.
@@ -137,19 +137,19 @@ The way xrncal looks and behaves follows One Calendar (Code Spark), which has no
 
 ## Install
 
-The current release workflow builds a Windows x64 portable ZIP. [Downloads and release notes](https://github.com/immoke/xrncal-desktop/releases)
+The current release workflow builds a Windows x64 portable ZIP. [Downloads and release notes](https://github.com/immoke/imokecal-desktop/releases)
 
-- **Windows portable:** Extract the entire `iMoke-Calendar-<version>-windows-x64-portable.zip` to a writable folder and run `iMoke Calendar.exe` directly. Keep `portable.flag` and the other files beside it. The first launch creates `xrncal.sqlite` in the same folder.
+- **Windows portable:** Extract the entire `imokecal-desktop-<version>-windows-x64-portable.zip` to a writable folder and run `imokecal-desktop.exe` directly. Keep `portable.flag` and the other files beside it. The first launch creates `imokecal.sqlite` in the same folder.
 
-The first launch lets you choose a language, lunar dates, holidays, startup behaviour, and calendars. Manage update checks in *Settings → General → Check for updates*. To upgrade the portable build, quit xrncal, extract the complete ZIP, and keep the existing `xrncal.sqlite`.
+The first launch lets you choose a language, lunar dates, holidays, startup behaviour, and calendars. Manage update checks in *Settings → General → Check for updates*. To upgrade the portable build, quit imokecal, extract the complete ZIP, and keep the existing database. The first launch copies a database with the previous filename to `imokecal.sqlite`.
 
 ### Build it yourself
 
 You need **Node.js 23.4+** (24 recommended - the tests use its built-in `node:sqlite`) and Git.
 
 ```bash
-git clone https://github.com/immoke/xrncal-desktop.git
-cd xrncal-desktop
+git clone https://github.com/immoke/imokecal-desktop.git
+cd imokecal-desktop
 npm install
 ```
 
@@ -159,7 +159,7 @@ npm install
 npm run pack:win       # -> dist/ (Windows x64 portable ZIP)
 ```
 
-Extract the portable ZIP in `dist/` and run `iMoke Calendar.exe`.
+Extract the portable ZIP in `dist/` and run `imokecal-desktop.exe`.
 
 #### Run it straight from source
 
@@ -184,7 +184,7 @@ MICROSOFT_CLIENT_ID=
 MICROSOFT_CLIENT_SECRET=
 ```
 
-For a packaged build of your own, put the same lines in `xrncal.env` inside the data directory (below). Everything else - local calendars, CalDAV, iCloud, subscriptions - works without them. Registering OAuth clients, and the secrets the release workflow builds with: [`docs/deployment-guide.md`](docs/deployment-guide.md).
+For a packaged build of your own, put the same lines in `imokecal.env` inside the data directory (below). Everything else - local calendars, CalDAV, iCloud, subscriptions - works without them. Registering OAuth clients, and the secrets the release workflow builds with: [`docs/deployment-guide.md`](docs/deployment-guide.md).
 
 For Synology tasks, switch to **Tasks** and choose **Add task server**. Enter the Synology Calendar CalDAV URL and sign-in. Saved task servers are managed separately from calendar accounts.
 
@@ -193,11 +193,11 @@ For Synology tasks, switch to **Tasks** and choose **Add task server**. Enter th
 | OS | Path |
 | --- | --- |
 
-xrncal also copies it once a week into a `backups` folder next to it, keeping the last four (**Settings → General → Back up automatically**). Back it up yourself at any time from **Settings → Back up database**, which writes a plain `.sqlite` file any SQLite tool can open, and bring one back with **Settings → Restore from backup**, which opens in the automatic backups (what is there now is saved there first). Backups are readable by your user only. A database that a newer xrncal has used is not opened by an older one, and a database that will not open is explained before the app quits.
+imokecal also copies it once a week into a `backups` folder next to it, keeping the last four (**Settings → General → Back up automatically**). Back it up yourself at any time from **Settings → Back up database**, which writes a plain `.sqlite` file any SQLite tool can open, and bring one back with **Settings → Restore from backup**, which opens in the automatic backups (what is there now is saved there first). Backups are readable by your user only. A database that a newer imokecal has used is not opened by an older one, and a database that will not open is explained before the app quits.
 
-If something goes wrong, **Settings → Show log file** opens the folder with `xrncal.log`: startup, sync failures and recoveries, backups and update errors. It never holds event text or passwords.
+If something goes wrong, **Settings → Show log file** opens the folder with `imokecal.log`: startup, sync failures and recoveries, backups and update errors. It never holds event text or passwords.
 
-> Upgrading from the old **Gone Calendar** build: the first launch of xrncal copies your data across automatically. The old profile is left exactly where it was.
+> Upgrading from the old **Gone Calendar** build: the first launch of imokecal copies your data across automatically. The old profile is left exactly where it was.
 
 ---
 
@@ -261,7 +261,7 @@ If something goes wrong, **Settings → Show log file** opens the folder with `x
 - Search that ignores accents ("cafe" finds "Café"), title suggestions from your own history
 - The Location field offers the places you have used before as you type, accents optional ("ca phe" finds "Cà phê")
 - Each event can keep its own time zone and colour, kept when it syncs over CalDAV or is exported; events saved without one (as Google's export writes them) open in the zone you were in on their date
-- `.ics` import (Settings, drag a file onto the window, or *Open with xrncal*) and export per calendar; database backup and restore
+- `.ics` import (Settings, drag a file onto the window, or *Open with imokecal*) and export per calendar; database backup and restore
 - Detach a provider and keep every event it brought
 - Dialogs keep the keyboard inside them and announce themselves to screen readers
 
@@ -301,7 +301,7 @@ events on screen; everything else acts on whichever one it is sitting on.
 | `,` | Settings |
 | `?` or `F1` | Shortcut reference |
 | `Esc` | Close the dialog, or clear the selection |
-| `Ctrl+Q` | Quit (closing the window keeps xrncal in the tray) |
+| `Ctrl+Q` | Quit (closing the window keeps imokecal in the tray) |
 
 In the event editor, `Tab` walks the fields and every picker opens onto the
 keyboard: `↑` `↓` move through a list, `Enter` takes the highlighted entry, and
@@ -325,7 +325,7 @@ flowchart LR
     UI[5 views · Editor · DnD]
   end
   subgraph preload [Preload]
-    Bridge["window.xrncal"]
+    Bridge["window.imokecal"]
   end
   subgraph main [Main process]
     DB[(SQLite · WAL)]
@@ -341,9 +341,9 @@ flowchart LR
 | Layer | Directory | Responsibility |
 | --- | --- | --- |
 | Renderer | `src/renderer` | React 19, five views, editor, i18n, theming |
-| Preload | `src/preload` | Typed `window.xrncal`, sandbox on |
+| Preload | `src/preload` | Typed `window.imokecal`, sandbox on |
 | Main | `src/main` | SQLite and its 29 migrations, OAuth, sync, tray, notifications, backups, updates |
-| Shared | `src/shared` | `CalendarEvent`, `XrncalAPI`, lunar calendar, holidays, recurrence, title parsing |
+| Shared | `src/shared` | `CalendarEvent`, `ImokecalAPI`, lunar calendar, holidays, recurrence, title parsing |
 
 The renderer **never** imports `src/main`; IPC is the only bridge, and every channel is declared in one place, `src/shared/ipc-contract.ts`. Requests are answered only when they come from the app's own page. Read-only calendars (holiday subscriptions, `.ics` feeds) are rejected in the repo layer rather than the UI, so no code path can write to them. Packaged builds turn off Electron's run-as-Node, `NODE_OPTIONS` and inspector switches, and refuse to start with a debugging port.
 
@@ -361,11 +361,11 @@ npm run test:caldav    # CalDAV sync against a real Radicale (pip install radica
 npm run build          # production bundle -> out/
 ```
 
-Run a single test file: `npx vitest run tests/expand-occurrences.test.ts`, or one test with `-t "<name>"`. `test:caldav` starts its own Radicale on a spare port; point `XRNCAL_RADICALE` at the `radicale` executable if it is not on your `PATH` (a virtualenv's, say). CI runs lint + typecheck + test + build on every push and pull request, drives the built app with Playwright under `xvfb-run`, and syncs with a real Radicale server.
+Run a single test file: `npx vitest run tests/expand-occurrences.test.ts`, or one test with `-t "<name>"`. `test:caldav` starts its own Radicale on a spare port; point `IMOKECAL_RADICALE` at the `radicale` executable if it is not on your `PATH` (a virtualenv's, say). CI runs lint + typecheck + test + build on every push and pull request, drives the built app with Playwright under `xvfb-run`, and syncs with a real Radicale server.
 
 For a release, set the internal `version` and public `shortVersion` in `package.json`. The `v<shortVersion>` tag triggers the workflow that builds the Windows x64 portable ZIP. [Release workflow](.github/workflows/release.yml)
 
-`site/` is the project's homepage and privacy policy, which Google's OAuth consent screen asks for. `.github/workflows/pages.yml` publishes it to [GitHub Pages](https://immoke.github.io/xrncal-desktop/) when it changes on `main`.
+`site/` is the project's homepage and privacy policy, which Google's OAuth consent screen asks for. `.github/workflows/pages.yml` publishes it to [GitHub Pages](https://immoke.github.io/imokecal-desktop/) when it changes on `main`.
 
 | Document | Contents |
 | --- | --- |

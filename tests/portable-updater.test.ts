@@ -17,6 +17,12 @@ describe('portable releases', () => {
     expect(newerPortableRelease(release('1.2.0.9'), '1.2.0.9')).toBeUndefined()
   })
 
+  it('recognizes portable assets from releases made before the rename', () => {
+    const previous = release('1.2.0.6')
+    previous.assets[0].name = 'iMoke-Calendar-1.2.0.6-windows-x64-portable.zip'
+    expect(newerPortableRelease(previous, '1.2.0.5')).toBe('1.2.0.6')
+  })
+
   it('requires a published stable release with the actual portable ZIP', () => {
     const newer = release('1.2.0.10')
     expect(newerPortableRelease({ ...newer, draft: true }, '1.2.0.9')).toBeUndefined()

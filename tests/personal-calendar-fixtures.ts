@@ -21,8 +21,8 @@ export const DAV_SHARED = 'https://dav.example.com/alex/shared/'
 
 /** A throwaway profile, and how to start the app on it: migrations, seeding, the default settled. */
 export function tempProfile(): { path: string; start: () => Db; remove: () => void } {
-  const dir = mkdtempSync(join(tmpdir(), 'xrncal-profile-'))
-  const path = join(dir, 'xrncal.sqlite')
+  const dir = mkdtempSync(join(tmpdir(), 'imokecal-profile-'))
+  const path = join(dir, 'imokecal.sqlite')
   return {
     path,
     start: () => {

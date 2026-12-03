@@ -27,7 +27,7 @@ export function databaseFailureNotice(err: unknown, dbPath: string, logPath: str
  * A failure here used to be logged and nothing else. Every IPC handler reads
  * the database when it is registered, so the next step threw, the window was
  * never built, and the process stayed on with nothing on screen and the
- * single-instance lock held: launching xrncal again only woke that process.
+ * single-instance lock held: launching imokecal again only woke that process.
  */
 export function openDatabaseOrQuit(userDataDir: string, ui: StartupFailureUi): ISqliteDatabase | null {
   try {

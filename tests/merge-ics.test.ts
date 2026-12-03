@@ -6,7 +6,7 @@ import { parseIcsContent } from '../src/main/ics/parse-ics'
 import type { Calendar, CalendarEvent, EventException } from '../src/shared/event-model'
 
 /**
- * An edit here re-PUTs the whole CalDAV resource from the fields xrncal models.
+ * An edit here re-PUTs the whole CalDAV resource from the fields imokecal models.
  * Whatever else another client had stored - OneCal on the phone, Thunderbird,
  * Apple Calendar - used to be erased by it.
  */
@@ -84,7 +84,7 @@ function serverCopy(extraMaster: string[] = [], extraOverride: string[] = []): s
   ].join('\r\n')
 }
 
-/** The same event as xrncal holds it after pulling the copy above. */
+/** The same event as imokecal holds it after pulling the copy above. */
 function pulled(): { event: CalendarEvent; exceptions: EventException[] } {
   const parsed = parseIcsContent(serverCopy(), CALENDAR.id)
   const e = parsed.events[0]
@@ -129,7 +129,7 @@ function merged(event: CalendarEvent, exceptions: EventException[], source = ser
 }
 
 describe('mergeServerCopy', () => {
-  it("keeps what xrncal does not model and takes xrncal's word for what it does", () => {
+  it("keeps what imokecal does not model and takes imokecal's word for what it does", () => {
     const { event, exceptions } = pulled()
     const out = merged({ ...event, title: 'Daily standup' }, exceptions)
     const [master] = vevents(out)
@@ -249,7 +249,7 @@ describe('mergeServerCopy', () => {
         .map((a) => `${a.getFirstPropertyValue('action')} ${a.getFirstProperty('trigger')!.toICALString().split(':')[1]}`)
         .sort()
 
-    it('keeps alarms xrncal cannot express, and the server version of those it can', () => {
+    it('keeps alarms imokecal cannot express, and the server version of those it can', () => {
       const { event, exceptions } = pulled()
       const out = merged({ ...event, reminders: [{ minutesBefore: 10 }, { minutesBefore: 60, method: 'email' }] }, exceptions, source)
 

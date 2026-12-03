@@ -1,4 +1,4 @@
-# xrncal — Project Overview & Product Decision Record
+# imokecal — Project Overview & Product Decision Record
 
 **Status:** All 10 phases complete (R1 + R2 + R3 + Stretch)  
 **Last updated:** 2026-08-18  
@@ -8,7 +8,7 @@
 
 ## Product Summary
 
-xrncal is a local-first desktop calendar for **Windows and Linux**, built from scratch with Electron, React, TypeScript, and Tailwind CSS. It targets the feature density of One Calendar (compact views, solid event pills, week numbers) while adding Chinese lunar date support and multi-provider sync.
+imokecal is a local-first desktop calendar for **Windows and Linux**, built from scratch with Electron, React, TypeScript, and Tailwind CSS. It targets the feature density of One Calendar (compact views, solid event pills, week numbers) while adding Chinese lunar date support and multi-provider sync.
 
 It is **not** a GNOME Calendar fork or patch. The previous GTK4/libadwaita/EDS plan was dropped and replaced by this greenfield Electron app.
 
@@ -93,7 +93,7 @@ People on Windows and Linux need one native window that unifies Google Calendar,
 - **Date:** 2026-10-20
 
 ### PDR-012 — Keep running in the tray; official builds carry the OAuth clients
-- **Decision:** Closing the main window destroys it but leaves the app in the tray (a setting turns this off), and the app can start at sign-in. Release builds bake in the Google and Microsoft OAuth client ids from repository secrets; a copy without a client takes one in a form in the accounts dialog, stored encrypted; developers can also use `xrncal.env`.
+- **Decision:** Closing the main window destroys it but leaves the app in the tray (a setting turns this off), and the app can start at sign-in. Release builds bake in the Google and Microsoft OAuth client ids from repository secrets; a copy without a client takes one in a form in the accounts dialog, stored encrypted; developers can also use `imokecal.env`.
 - **Rationale:** Reminders only ring while the app runs, and a calendar a user has to configure an OAuth client for is not one they will use. A desktop client's id and secret are not confidential (Google's own guidance; Microsoft's public clients have no secret).
 - **Date:** 2026-10-19
 

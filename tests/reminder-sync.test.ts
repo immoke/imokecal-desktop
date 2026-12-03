@@ -18,7 +18,7 @@ import type { Calendar, CalendarEvent } from '../src/shared/event-model'
 const base = {
   id: 'evt_1',
   calendarId: 'cal',
-  uid: 'evt_1@xrncal.calendar',
+  uid: 'evt_1@imokecal.calendar',
   title: 'Standup',
   dtStartUtc: '2026-04-01T09:00:00.000Z',
   dtEndUtc: '2026-04-01T09:15:00.000Z',

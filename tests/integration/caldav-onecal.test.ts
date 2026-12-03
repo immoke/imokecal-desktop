@@ -2,7 +2,7 @@ import { describe, it, expect, inject, beforeAll, vi } from 'vitest'
 import { RADICALE_PASSWORD_3, RADICALE_USER_3 } from './radicale-server'
 
 /**
- * What a CalDAV calendar carries between xrncal, One Calendar and the phone
+ * What a CalDAV calendar carries between imokecal, One Calendar and the phone
  * app, against a real Radicale (`npm run test:caldav`): a new event's default
  * reminders, as alarms on the server that every device rings, and nothing
  * rung for an event the server holds no alarm for; and each calendar's

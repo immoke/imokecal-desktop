@@ -26,7 +26,7 @@ export const LocalOutlookPanel: React.FC<Props> = ({ refresh, back }) => {
     }
   }
 
-  const api = window.xrncal?.subscriptions
+  const api = window.imokecal?.subscriptions
   return (
     <>
       <section className="flex flex-col gap-2 rounded border border-hairline p-3" aria-label={t('outlook.title')}>

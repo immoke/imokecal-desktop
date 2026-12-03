@@ -1,4 +1,4 @@
-# xrncal — System Architecture
+# imokecal — System Architecture
 
 **Last updated:** 2026-10-27
 
@@ -6,7 +6,7 @@
 
 ## Process Architecture
 
-xrncal follows Electron's multi-process model with strict security boundaries.
+imokecal follows Electron's multi-process model with strict security boundaries.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -27,10 +27,10 @@ xrncal follows Electron's multi-process model with strict security boundaries.
 │  MiniApp (companion window via #mini hash)                  │
 │  └── Upcoming events                                        │
 └───────────────────────┬─────────────────────────────────────┘
-                        │ contextBridge (window.xrncal)
+                        │ contextBridge (window.imokecal)
 ┌───────────────────────▼─────────────────────────────────────┐
 │  Preload Script                                             │
-│  exposes window.xrncal (XrncalAPI), typed IPC_CHANNELS      │
+│  exposes window.imokecal (ImokecalAPI), typed IPC_CHANNELS      │
 └───────────────────────┬─────────────────────────────────────┘
                         │ ipcRenderer.invoke / ipcMain.handle
                         │ + three push channels: SYNC.CHANGED,
@@ -65,7 +65,7 @@ xrncal follows Electron's multi-process model with strict security boundaries.
 ```
 User navigates to Week view
   → App.tsx computes the visible range (useQueryRange)
-  → useCalendarData: window.xrncal.events.queryRange(calendarIds, startUtc, endUtc)
+  → useCalendarData: window.imokecal.events.queryRange(calendarIds, startUtc, endUtc)
   → EventsRepo.queryEventsByRange() → SQLite SELECT + RRULE / lunar expansion
   → ExpandedOccurrence[] → App state → React re-renders
 ```
@@ -74,7 +74,7 @@ User navigates to Week view
 
 ```
 User saves in the editor (or drags, resizes, deletes)
-  → window.xrncal.events.create / update / move / delete
+  → window.imokecal.events.create / update / move / delete
   → EventsRepo writes SQLite (dirty = 1); read-only calendars throw here
   → the handler nudges a sync; the renderer reloads the range
   → App pushes the inverse onto its undo stack (moves, resizes, copies, deletes)
@@ -108,7 +108,7 @@ ReminderScheduler.tick() every 30 s
 ### Authentication (Google; Microsoft is the same shape)
 
 ```
-window.xrncal.auth.connectGoogle()
+window.imokecal.auth.connectGoogle()
   → loopback HTTP server on 127.0.0.1, random port
   → shell.openExternal(OAuth URL with PKCE challenge)
   → callback ?code=… → token exchange
@@ -184,10 +184,10 @@ subscribed feed.
   in `<userData>/backups`, swaps the files with the database closed, and relaunches. Its file
   dialog opens in that folder when it holds automatic backups.
 - **Automatic backups:** `auto-backup.ts` checks two minutes after start and every six hours,
-  and when the newest `xrncal-auto-*.sqlite` (dated by its name) is a week old it takes a
+  and when the newest `imokecal-auto-*.sqlite` (dated by its name) is a week old it takes a
   `VACUUM INTO` snapshot and keeps the newest four (`autoBackup` setting). Every snapshot,
   manual ones included, is created `0600` before SQLite writes into it.
-- **Log:** `log.ts` appends to `<userData>/logs/xrncal.log` (rotated to `xrncal.old.log` at
+- **Log:** `log.ts` appends to `<userData>/logs/imokecal.log` (rotated to `imokecal.old.log` at
   1 MB, `0600`): startup, the database failing to open, sync failures per account when they
   start, change or end (`accountErrorChanges()`, not every poll), feed failures (without the
   link: a private feed's address is its password), automatic backups, update errors, crashed
@@ -202,7 +202,7 @@ subscribed feed.
 
 ## IPC Contract
 
-All IPC channels are constants in `src/shared/ipc-contract.ts`. The `XrncalAPI` interface mirrors `window.xrncal` and is the single source of truth for the preload bridge.
+All IPC channels are constants in `src/shared/ipc-contract.ts`. The `ImokecalAPI` interface mirrors `window.imokecal` and is the single source of truth for the preload bridge.
 
 **Namespace groups:** `APP`, `SETTINGS`, `AUTH`, `SYNC`, `REMINDERS`, `CALENDAR`, `EVENT`, `ICS`, `PRINT`, `MINI`, `HOLIDAYS`, `SUBSCRIPTIONS`
 

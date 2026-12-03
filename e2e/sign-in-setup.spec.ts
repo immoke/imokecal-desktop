@@ -75,8 +75,8 @@ test('Google details are entered in the app, and sign-in uses them with no resta
 
   // The secret stays in main: not in anything the page can ask for.
   const seen = await page.evaluate(async () => ({
-    info: await window.xrncal.auth.oauthClient('google'),
-    settings: await window.xrncal.settings.getAll()
+    info: await window.imokecal.auth.oauthClient('google'),
+    settings: await window.imokecal.settings.getAll()
   }))
   expect(seen.info).toMatchObject({ source: 'saved', clientId: GOOGLE_ID, hasSecret: true })
   expect(JSON.stringify(seen)).not.toContain(SECRET)
@@ -86,7 +86,7 @@ test('Google details are entered in the app, and sign-in uses them with no resta
 test('saved details can be changed and removed, and the secret is kept unless replaced', async () => {
   const { page } = running
   await page.evaluate(
-    ([clientId, clientSecret]) => window.xrncal.auth.saveOAuthClient('google', { clientId, clientSecret }),
+    ([clientId, clientSecret]) => window.imokecal.auth.saveOAuthClient('google', { clientId, clientSecret }),
     [GOOGLE_ID, SECRET]
   )
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
@@ -99,12 +99,12 @@ test('saved details can be changed and removed, and the secret is kept unless re
   await expect(page.getByLabel('Client secret')).toHaveValue('')
   await page.getByRole('button', { name: 'Save and continue' }).click()
   await expect(page.getByRole('button', { name: 'Continue in browser' })).toBeVisible()
-  expect(await page.evaluate(() => window.xrncal.auth.oauthClient('google'))).toMatchObject({ hasSecret: true })
+  expect(await page.evaluate(() => window.imokecal.auth.oauthClient('google'))).toMatchObject({ hasSecret: true })
 
   await page.getByRole('button', { name: 'Change your Google sign-in details' }).click()
   await page.getByRole('button', { name: 'Remove' }).click()
   await expect(page.getByLabel('Client ID')).toHaveValue('')
-  expect(await page.evaluate(() => window.xrncal.auth.oauthClient('google'))).toMatchObject({ source: 'none' })
+  expect(await page.evaluate(() => window.imokecal.auth.oauthClient('google'))).toMatchObject({ source: 'none' })
 })
 
 test('Microsoft asks for one id, and sends the redirect its steps say to register', async () => {
@@ -129,14 +129,14 @@ test('saved details are still there after a restart', async () => {
     const first = await launchApp({ profile })
     await fakeKeyring(first.app)
     await first.page.evaluate(
-      ([clientId, clientSecret]) => window.xrncal.auth.saveOAuthClient('google', { clientId, clientSecret }),
+      ([clientId, clientSecret]) => window.imokecal.auth.saveOAuthClient('google', { clientId, clientSecret }),
       [GOOGLE_ID, SECRET]
     )
     await first.close()
 
     const second = await launchApp({ profile })
     await fakeKeyring(second.app)
-    expect(await second.page.evaluate(() => window.xrncal.auth.oauthClient('google'))).toMatchObject({
+    expect(await second.page.evaluate(() => window.imokecal.auth.oauthClient('google'))).toMatchObject({
       source: 'saved',
       clientId: GOOGLE_ID,
       hasSecret: true
@@ -152,7 +152,7 @@ test('the first-run welcome leads to the form rather than a dead end', async () 
   try {
     const { page } = welcomed
     await page.getByRole('button', { name: 'English', exact: true }).click()
-    const welcome = page.getByRole('dialog', { name: 'Welcome to iMoke Calendar' })
+    const welcome = page.getByRole('dialog', { name: 'Welcome to imokecal-desktop' })
     await welcome.getByRole('button', { name: 'Next', exact: true }).click()
     await welcome.getByRole('button', { name: 'Next', exact: true }).click()
     await expect(welcome.getByRole('button', { name: /^Google/ })).toContainText('Needs setup')

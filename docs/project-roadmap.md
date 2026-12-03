@@ -1,4 +1,4 @@
-# xrncal — Project Roadmap
+# imokecal — Project Roadmap
 
 **Last updated:** 2026-10-20  
 **Current version:** 0.2.0 (in package.json; not yet released)
@@ -96,7 +96,7 @@ All 10 planned phases are **complete**. The codebase ships R1 + R2 + R3 + Stretc
 
 ## 0.2.0 - ready for everyday use (2026-10)
 
-Built to make xrncal usable by someone who is not its developer:
+Built to make imokecal usable by someone who is not its developer:
 
 - ✅ **Header:** always shown, with Create, the month in Week view and Settings as a gear; weekday
   names on Week view's columns.
@@ -106,7 +106,7 @@ Built to make xrncal usable by someone who is not its developer:
   drag and resize snap to.
 - ✅ **Events saved without a time zone** (Google's export writes every one-off event as a bare UTC
   time) no longer open in UTC: they take the zone the user was in on their date (Settings →
-  *Where you were*), else this computer's. When the computer's zone changes, xrncal adds the move
+  *Where you were*), else this computer's. When the computer's zone changes, imokecal adds the move
   there by itself and redraws the views in the new zone.
 - ✅ **Security review (2026-10-20):** IPC requests accepted only from the app's own page; the
   tray window locked down like the main one and navigation limited to the app's `index.html`;
@@ -135,12 +135,12 @@ Built to make xrncal usable by someone who is not its developer:
   the week and light/dark theme from the system; weeks can start on Monday, Sunday or Saturday.
   An existing profile keeps what it showed.
 - ✅ **.ics in and out:** import from Settings, by dropping files on the window or "Open with
-  xrncal" (registered by the installers); export any calendar.
+  imokecal" (registered by the installers); export any calendar.
 - ✅ **Restore from backup**, alongside backup.
 - ✅ **Automatic backups** (2026-11): a weekly snapshot into the profile's `backups` folder, the
   newest four kept; restore opens there. Every backup is created readable by its owner only (one
   saved to Documents used to be readable by every user of the computer).
-- ✅ **A log file** (2026-11): `logs/xrncal.log` in the profile, with sync failures and
+- ✅ **A log file** (2026-11): `logs/imokecal.log` in the profile, with sync failures and
   recoveries, backups, update errors and crashes, secrets redacted; Settings → *Show log file*.
 - ✅ **GNOME without the AppIndicator extension** (2026-11): the tray is known to be invisible
   there, so closing the window quits instead of leaving an app nobody can reach.
@@ -174,7 +174,7 @@ Built to make xrncal usable by someone who is not its developer:
   AppUserModelID.
 
 **To release 0.2.0** (maintainer accounts; see the checklist in `docs/deployment-guide.md`):
-add the `XRNCAL_GOOGLE_*` / `XRNCAL_MICROSOFT_CLIENT_ID` secrets, publish and verify the Google
+add the `IMOKECAL_GOOGLE_*` / `IMOKECAL_MICROSOFT_CLIENT_ID` secrets, publish and verify the Google
 consent screen, register the Microsoft public client, optionally set up Windows signing, then tag
 `v0.2.0` and publish the draft.
 

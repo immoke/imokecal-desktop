@@ -6,7 +6,7 @@ import type { TaskDetails } from '@shared/task-model'
 export function writeNewTaskIcs(uid: string, details: TaskDetails): string {
   const calendar = new ICAL.Component('vcalendar')
   calendar.addPropertyWithValue('version', '2.0')
-  calendar.addPropertyWithValue('prodid', '-//xrncal//Desktop Calendar//EN')
+  calendar.addPropertyWithValue('prodid', '-//imokecal//Desktop Calendar//EN')
   const task = new ICAL.Component('vtodo')
   calendar.addSubcomponent(task)
   const now = ICAL.Time.fromJSDate(new Date(), true)

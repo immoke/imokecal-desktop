@@ -1,8 +1,8 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import { IPC_CHANNELS, type ActiveReminder, type AppLocale, type XrncalAPI } from '@shared/ipc-contract'
+import { IPC_CHANNELS, type ActiveReminder, type AppLocale, type ImokecalAPI } from '@shared/ipc-contract'
 import type { Calendar, CreateEventInput, UpdateEventInput, EventException } from '@shared/event-model'
 
-const xrncalApi: XrncalAPI = {
+const imokecalApi: ImokecalAPI = {
   app: {
     getVersion: () => ipcRenderer.invoke(IPC_CHANNELS.APP.GET_VERSION),
     getLocale: () => ipcRenderer.invoke(IPC_CHANNELS.APP.GET_LOCALE),
@@ -145,11 +145,11 @@ const xrncalApi: XrncalAPI = {
 // Expose safe API to renderer via context bridge
 if (process.contextIsolated) {
   try {
-    contextBridge.exposeInMainWorld('xrncal', xrncalApi)
+    contextBridge.exposeInMainWorld('imokecal', imokecalApi)
   } catch {
-    // Without the bridge the renderer has no window.xrncal and falls back to defaults.
+    // Without the bridge the renderer has no window.imokecal and falls back to defaults.
   }
 } else {
   // @ts-expect-error - fallback for non-context-isolated test renderers
-  window.xrncal = xrncalApi
+  window.imokecal = imokecalApi
 }

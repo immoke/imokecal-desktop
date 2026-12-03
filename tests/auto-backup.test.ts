@@ -24,9 +24,9 @@ describe('automatic backups', () => {
   let db: ISqliteDatabase
 
   beforeEach(() => {
-    profile = mkdtempSync(join(tmpdir(), 'xrncal-auto-backup-'))
+    profile = mkdtempSync(join(tmpdir(), 'imokecal-desktop-auto-backup-'))
     dir = backupsDirectory(profile)
-    db = createSqliteDriver(join(profile, 'xrncal.sqlite'))
+    db = createSqliteDriver(join(profile, 'imokecal.sqlite'))
     runMigrations(db)
     seedDefaultData(db)
   })
@@ -41,7 +41,7 @@ describe('automatic backups', () => {
   it('writes the first backup straight away, into the backups folder', () => {
     const written = runAutoBackupIfDue(db, dir, at('2026-11-01T10:00:00Z'))
 
-    expect(written).toBe(join(dir, 'xrncal-auto-2026-11-01T10-00-00.sqlite'))
+    expect(written).toBe(join(dir, 'imokecal-desktop-auto-2026-11-01T10-00-00.sqlite'))
     const copy = createSqliteDriver(written!)
     expect(copy.prepare('SELECT COUNT(*) c FROM calendars').get<{ c: number }>()!.c).toBeGreaterThan(0)
     copy.close()
@@ -75,15 +75,15 @@ describe('automatic backups', () => {
 
   it('never touches backups the user made, or the copy taken before a restore', () => {
     runAutoBackupIfDue(db, dir, at('2026-01-01T08:00:00Z'))
-    writeFileSync(join(dir, 'xrncal-before-restore-2025-12-01T08-00-00.sqlite'), '')
-    writeFileSync(join(dir, 'xrncal-backup-2025-12-01T08-00-00.sqlite'), '')
+    writeFileSync(join(dir, 'imokecal-desktop-before-restore-2025-12-01T08-00-00.sqlite'), '')
+    writeFileSync(join(dir, 'imokecal-desktop-backup-2025-12-01T08-00-00.sqlite'), '')
     const start = Date.parse('2026-01-08T08:00:00Z')
     for (let week = 0; week < 6; week++) runAutoBackupIfDue(db, dir, new Date(start + week * 7 * DAY))
 
     const names = readdirSync(dir)
-    expect(names).toContain('xrncal-before-restore-2025-12-01T08-00-00.sqlite')
-    expect(names).toContain('xrncal-backup-2025-12-01T08-00-00.sqlite')
-    expect(names.filter((n) => n.startsWith('xrncal-auto-'))).toHaveLength(AUTO_BACKUPS_KEPT)
+    expect(names).toContain('imokecal-desktop-before-restore-2025-12-01T08-00-00.sqlite')
+    expect(names).toContain('imokecal-desktop-backup-2025-12-01T08-00-00.sqlite')
+    expect(names.filter((n) => n.startsWith('imokecal-desktop-auto-'))).toHaveLength(AUTO_BACKUPS_KEPT)
   })
 
   it('does not stop for years because one copy was dated by a wrong clock', () => {

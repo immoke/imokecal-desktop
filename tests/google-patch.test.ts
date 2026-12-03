@@ -45,7 +45,7 @@ const onGoogle = (): Json => ({
   colorId: '5',
   reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 30 }] },
   extendedProperties: {
-    private: { xrncalMeetingUrl: 'https://meet.example.com/abc', goneMeetingUrl: 'https://meet.example.com/abc', otherApp: 'kept' },
+    private: { imokecalMeetingUrl: 'https://meet.example.com/abc', goneMeetingUrl: 'https://meet.example.com/abc', otherApp: 'kept' },
     shared: { crmId: '42' }
   },
   visibility: 'private',

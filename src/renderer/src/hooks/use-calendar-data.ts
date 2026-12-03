@@ -36,14 +36,14 @@ export async function readVisibleOccurrences(
   startUtc: string,
   endUtc: string
 ): Promise<ExpandedOccurrence[]> {
-  const api = window.xrncal?.events
+  const api = window.imokecal?.events
   const visible = calendars.filter((c) => c.isVisible).map((c) => c.id)
   if (!api || visible.length === 0) return []
   return withCalendarColors(await api.queryRange(visible, startUtc, endUtc), calendars)
 }
 
 export async function readCalendarData(startUtc: string, endUtc: string): Promise<CalendarDataRead> {
-  const api = window.xrncal
+  const api = window.imokecal
   const found: CalendarDataRead = {}
   if (!api?.calendars || !api.events) return found
 
@@ -139,7 +139,7 @@ export function useCalendarData(range: { startUtc: string; endUtc: string }, ena
   // asked for. Both gesture hooks mark `is-dnd-active` on <body> for exactly as
   // long as a drag or resize is live, so the reload waits for it to clear.
   useEffect(() => {
-    if (!window.xrncal?.sync?.onChanged) return
+    if (!window.imokecal?.sync?.onChanged) return
 
     let pending = false
     const isGestureActive = (): boolean => document.body.classList.contains('is-dnd-active')
@@ -155,7 +155,7 @@ export function useCalendarData(range: { startUtc: string; endUtc: string }, ena
     const observer = new MutationObserver(drain)
     observer.observe(document.body, { attributes: true, attributeFilter: ['class'] })
 
-    const unsubscribe = window.xrncal.sync.onChanged(() => {
+    const unsubscribe = window.imokecal.sync.onChanged(() => {
       pending = true
       drain()
     })
@@ -183,27 +183,27 @@ export function useCalendarData(range: { startUtc: string; endUtc: string }, ena
   }
 
   const toggleCalendarVisibility = async (cal: Calendar): Promise<void> => {
-    const api = window.xrncal?.calendars
+    const api = window.imokecal?.calendars
     if (!api) return
     await updateCalendars(async () => [await api.update(cal.id, { isVisible: !cal.isVisible })])
   }
 
   const setCalendarsVisibility = async (changes: { id: string; isVisible: boolean }[]): Promise<void> => {
-    const api = window.xrncal?.calendars
+    const api = window.imokecal?.calendars
     if (!api || changes.length === 0) return
     await updateCalendars(() => Promise.all(changes.map((c) => api.update(c.id, { isVisible: c.isVisible }))))
   }
 
   const changeCalendarColor = async (cal: Calendar, color: string): Promise<void> => {
-    const api = window.xrncal?.calendars
+    const api = window.imokecal?.calendars
     if (!api) return
     await updateCalendars(async () => [await api.update(cal.id, { color })])
   }
 
   const resolveConflict = async (eventId: string, resolution: 'keepMine' | 'keepTheirs'): Promise<void> => {
-    if (!window.xrncal?.events?.resolveConflict) return
+    if (!window.imokecal?.events?.resolveConflict) return
     try {
-      await window.xrncal.events.resolveConflict(eventId, resolution)
+      await window.imokecal.events.resolveConflict(eventId, resolution)
       setConflicts((prev) => prev.filter((c) => c.eventId !== eventId))
     } catch (err) {
       showFriendlyError(err, t('toast.conflictResolveFailed'))

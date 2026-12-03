@@ -11,7 +11,7 @@ async function addEventToday(page: Page, title: string, hour: number): Promise<v
     async ({ title, hour }) => {
       const now = new Date()
       const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, 0)
-      await window.xrncal.events.create({
+      await window.imokecal.events.create({
         calendarId: 'calendar-local-default',
         title,
         dtStartUtc: start.toISOString(),
@@ -31,7 +31,7 @@ async function gridReady(page: Page): Promise<void> {
 /** Where the event called `title` starts, as HH:mm on this machine's clock - or null once it is gone. */
 async function startOf(page: Page, title: string): Promise<string | null> {
   return page.evaluate(async (title) => {
-    const found = (await window.xrncal.events.search(title)).find((e) => e.title === title)
+    const found = (await window.imokecal.events.search(title)).find((e) => e.title === title)
     if (!found) return null
     const d = new Date(found.dtStartUtc)
     return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
@@ -95,7 +95,7 @@ test('a setting changed in the panel is still set after a relaunch', async () =>
       const panel = page.locator('.gc-slide-right')
       await panel.getByRole('button', { name: 'General', exact: true }).click()
       await panel.getByRole('button', { name: 'AM/PM', exact: true }).click()
-      await expect.poll(() => page.evaluate(() => window.xrncal.settings.get('timeFormat'))).toBe('12h')
+      await expect.poll(() => page.evaluate(() => window.imokecal.settings.get('timeFormat'))).toBe('12h')
       // The grid follows straight away, without a reload.
       await page.keyboard.press('Escape')
       await expect(page.getByText(/\d PM/).first()).toBeVisible()
@@ -106,7 +106,7 @@ test('a setting changed in the panel is still set after a relaunch', async () =>
     const second = await launchApp({ profile })
     try {
       const { page } = second
-      expect(await page.evaluate(() => window.xrncal.settings.get('timeFormat'))).toBe('12h')
+      expect(await page.evaluate(() => window.imokecal.settings.get('timeFormat'))).toBe('12h')
       await expect(page.getByText(/\d PM/).first()).toBeVisible()
       expect(second.errors).toEqual([])
     } finally {
@@ -133,7 +133,7 @@ test('a sync that lands while the editor is open leaves what was typed alone', a
     // What the sync worker sends after a poll that changed rows. The reload it
     // causes replaces the calendar list, which used to refill the form.
     await app.evaluate(({ BrowserWindow }) => {
-      for (const w of BrowserWindow.getAllWindows()) w.webContents.send('xrncal:sync:changed')
+      for (const w of BrowserWindow.getAllWindows()) w.webContents.send('imokecal:sync:changed')
     })
     await page.waitForTimeout(1000)
     await expect(title).toHaveValue('Team lunch at the noodle place')

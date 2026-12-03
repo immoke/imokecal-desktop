@@ -10,7 +10,7 @@ async function addEvents(page: Page): Promise<void> {
   await page.evaluate(async () => {
     const now = new Date()
     const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 10, 0)
-    await window.xrncal.events.create({
+    await window.imokecal.events.create({
       calendarId: 'calendar-local-default',
       title: 'Quarterly review',
       location: 'Room 4',
@@ -21,7 +21,7 @@ async function addEvents(page: Page): Promise<void> {
     const pad = (n: number) => String(n).padStart(2, '0')
     const day = new Date(now.getFullYear(), now.getMonth(), now.getDate())
     const date = `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`
-    await window.xrncal.events.create({
+    await window.imokecal.events.create({
       calendarId: 'calendar-local-default',
       title: 'Company holiday',
       dtStartUtc: `${date}T00:00:00.000Z`,
@@ -54,7 +54,7 @@ test('Ctrl+P saves the week and the month as landscape PNGs', async () => {
   try {
     const { page } = running
     await addEvents(page)
-    await page.evaluate(() => window.xrncal.settings.set('theme', 'dark'))
+    await page.evaluate(() => window.imokecal.settings.set('theme', 'dark'))
     await page.reload()
     await expect(page.locator('[data-hour-height]').first()).toBeVisible()
 

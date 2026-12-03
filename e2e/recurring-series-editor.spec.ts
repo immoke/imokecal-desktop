@@ -7,7 +7,7 @@ test('edits one quarterly occurrence by default and opens the original series on
     const { page } = running
     const rule = 'FREQ=MONTHLY;INTERVAL=3;BYSETPOS=3;BYDAY=WE'
     const master = await page.evaluate(async (rrule) => {
-      const { settings, events } = window.xrncal
+      const { settings, events } = window.imokecal
       await settings.set('locale', 'zh-CN')
       await settings.set('dateFormat', 'yyyy/MM/dd')
       return events.create({
@@ -47,7 +47,7 @@ test('edits one quarterly occurrence by default and opens the original series on
     await series.getByRole('button', { name: '保存更改' }).click()
     await expect(series).toBeHidden()
 
-    const updated = await page.evaluate((id) => window.xrncal.events.getById(id), master.id)
+    const updated = await page.evaluate((id) => window.imokecal.events.getById(id), master.id)
     expect(updated?.event.title).toBe('Quarterly recovery and reporting')
     expect(updated?.event.rrule).toBe(rule)
     expect(updated?.exceptions.map((record) => record.title)).toEqual(['Recovery test with extra checks'])

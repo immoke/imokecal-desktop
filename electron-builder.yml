@@ -1,5 +1,5 @@
 appId: app.imoke.calendar
-productName: iMoke Calendar
+productName: imokecal-desktop
 electronLanguages: [en-US, en-GB, zh-CN]
 directories:
   output: dist
@@ -23,7 +23,7 @@ extraResources:
 
 # Electron's build-time switches. Off: running the binary as plain Node
 # (ELECTRON_RUN_AS_NODE), NODE_OPTIONS and --inspect - each lets any program
-# running as the user drive xrncal, which holds the keyring's key to the saved
+# running as the user drive imokecal, which holds the keyring's key to the saved
 # sign-ins. On: loading the app only from its own app.asar, and encrypting the
 # cookie store. (Asar integrity validation is left off until it can be tried
 # on a signed Windows build.)

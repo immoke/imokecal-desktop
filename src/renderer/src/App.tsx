@@ -183,7 +183,7 @@ const CalendarApp: React.FC = () => {
   }
 
   useEffect(() => {
-    const api = window.xrncal?.app
+    const api = window.imokecal?.app
     if (!api) return
     let cancelled = false
     Promise.all([api.getVersion(), api.getPlatform()])
@@ -338,12 +338,12 @@ const CalendarApp: React.FC = () => {
 
   const restoreFromBackup = async (): Promise<void> => {
     // Settings has asked first (its own confirm row; a native dialog matched nothing else).
-    if (!window.xrncal?.app?.restoreDatabase) return
+    if (!window.imokecal?.app?.restoreDatabase) return
     try {
-      const result = await window.xrncal.app.restoreDatabase()
+      const result = await window.imokecal.app.restoreDatabase()
       // On success the app restarts and nothing comes back.
       if (!result.success && result.message && result.message !== 'cancelled') {
-        const known = ['notDatabase', 'notXrncal', 'newer'].includes(result.message)
+        const known = ['notDatabase', 'notImokecal', 'newer'].includes(result.message)
         toast.error(t('settings.restoreFailed'), {
           description: known ? t(`settings.restoreProblem.${result.message}`) : result.message
         })
@@ -361,11 +361,11 @@ const CalendarApp: React.FC = () => {
   }
 
   const syncNow = async (sourceId?: string): Promise<void> => {
-    if (manualSyncRunning.current || !window.xrncal?.sync?.triggerNow) return
+    if (manualSyncRunning.current || !window.imokecal?.sync?.triggerNow) return
     manualSyncRunning.current = true
     setSyncing(true)
     try {
-      const res = await window.xrncal.sync.triggerNow(sourceId)
+      const res = await window.imokecal.sync.triggerNow(sourceId)
       if (res.success) toast.success(t('toast.syncDone'), { description: res.message })
       else toast.error(t('toast.syncFailed'), { description: res.message })
     } catch (err) {
@@ -452,7 +452,7 @@ const CalendarApp: React.FC = () => {
         setIsSearchPaletteOpen(true)
         break
       case 'quit':
-        void window.xrncal?.app?.quit?.()
+        void window.imokecal?.app?.quit?.()
         break
       case 'escape':
         if (commands.pendingScope) commands.cancelScope()
@@ -671,7 +671,7 @@ const CalendarApp: React.FC = () => {
           {ready && !welcomeOpen && (
             <ConnectionReuseBar target="calendar"
               refreshKey={connectionRefreshKey} onReuse={async (sourceId) => {
-                const api = window.xrncal?.connections
+                const api = window.imokecal?.connections
                 if (!api) throw new Error('Calendar connection is unavailable')
                 await api.reuse('calendar', sourceId)
                 await reload()
@@ -868,7 +868,7 @@ const CalendarApp: React.FC = () => {
         onClose={contextMenu.close}
       />
 
-      {/* Held back while the welcome is up: a new user who opened xrncal by
+      {/* Held back while the welcome is up: a new user who opened imokecal by
           double-clicking an invitation gets the welcome first, then the import. */}
       <ImportIcsDialog
         files={welcomeOpen ? null : ics.files}

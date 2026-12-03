@@ -335,7 +335,7 @@ describe('moving an event to another calendar', () => {
     })
 
     it('never deletes the address an event has been written back to', async () => {
-      // Moved out of a resource named as xrncal names them, the delete refused...
+      // Moved out of a resource named as imokecal names them, the delete refused...
       const home = `${DAV_A}uid-1.ics`
       const id = synced(DAV_A, { id: home, etag: '"e1"' })
       repo.updateEvent(id, { calendarId: DAV_B })

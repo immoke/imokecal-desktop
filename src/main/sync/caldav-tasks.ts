@@ -1,3 +1,4 @@
+import { LEGACY_SLUG } from '@shared/app-identity'
 import { createHash, randomUUID } from 'node:crypto'
 import type {
   CalDavTask, CalDavTaskList, CreateTaskInput, TaskDeleteResult, TaskDetails, TaskUpdateResult, UpdateTaskInput
@@ -157,7 +158,7 @@ export class CalDavTaskSession {
   async createTask(accountId: string, adapter: CalDavAdapter, home: URL, input: CreateTaskInput): Promise<CalDavTask> {
     this.requireEditableList(accountId, home, input.listId, false)
     const href = resourceUrl(input.listId, input.requestId)
-    const uid = `${input.requestId}@xrncal`
+    const uid = `${input.requestId}@imokecal`
     const ics = writeNewTaskIcs(uid, input)
     const result = await adapter.putIcs(href, ics, { ifNoneMatch: '*' })
     const resource = await adapter.readTaskResource(href).catch((error: unknown) => {
@@ -168,7 +169,7 @@ export class CalDavTaskSession {
     const snapshot = this.snapshots.get(accountId)
     const existing = snapshot && Array.from(snapshot.values()).find((item) => item.href === href)
     const stored = listedTask(resource, existing?.task.id ?? input.requestId, input.listId, false)
-    if (!stored || stored.uid !== uid) throw new Error('Could not confirm the saved task')
+    if (!stored || (stored.uid !== uid && stored.uid !== `${input.requestId}@${LEGACY_SLUG}`)) throw new Error('Could not confirm the saved task')
     snapshot?.set(stored.task.id, stored)
     return stored.task
   }

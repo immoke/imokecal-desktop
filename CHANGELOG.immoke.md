@@ -20,13 +20,13 @@
 ## Outlook 和下载
 
 - Microsoft Graph 继续提供 Microsoft 365 和 Outlook.com 日历双向连接。新增经典版 Outlook 的本机只读入口，目前通过模拟测试，真实 Microsoft 365 和本机 Outlook 尚未验证。
-- 发布 Windows 10/11 x64 绿色 ZIP。完整解压后运行 `iMoke Calendar.exe`。覆盖升级前退出程序，并保留原目录中的 `xrncal.sqlite`。绿色版的更新提醒会打开对应 GitHub Release 的下载页面。 [发行说明](docs/releases/1.2.0.6.md) · [GitHub 发行页](https://github.com/immoke/xrncal-desktop/releases/tag/v1.2.0.6)
+- 发布 Windows 10/11 x64 绿色 ZIP。完整解压后运行 `iMoke Calendar.exe`。覆盖升级前退出程序，并保留原目录中的 `xrncal.sqlite`。绿色版的更新提醒会打开对应 GitHub Release 的下载页面。 [发行说明](docs/releases/1.2.0.6.md) · [GitHub 发行页](https://github.com/immoke/imokecal-desktop/releases/tag/v1.2.0.6)
 
 ## 1.2.0.5
 
 - 中国日历现在与越南、国际日历一起显示在侧栏的「节假日日历」分组。已启用的中国日历会自动归入该分组，无需重新订阅。
 - 中国日历继续从原在线 ICS 地址刷新。通过其他链接添加的日历仍显示在「订阅」分组。
-- 提供 Windows x64 安装版、Windows x64 绿色 ZIP 和 Linux x64 AppImage。 [发行说明](docs/releases/1.2.0.5.md) · [GitHub 发行页](https://github.com/immoke/xrncal-desktop/releases/tag/v1.2.0.5)
+- 提供 Windows x64 安装版、Windows x64 绿色 ZIP 和 Linux x64 AppImage。 [发行说明](docs/releases/1.2.0.5.md) · [GitHub 发行页](https://github.com/immoke/imokecal-desktop/releases/tag/v1.2.0.5)
 
 ## 1.2.0.4
 
@@ -47,7 +47,7 @@
 ### 文档与下载
 
 - 默认 README 使用简体中文，保留英文和越南语入口，并在文末链接到本页。
-- 提供 Windows x64 安装版、Windows x64 绿色 ZIP 和 Linux x64 AppImage。绿色版完整解压后运行 `xrncal.exe`。覆盖升级前请退出程序，并保留原目录中的 `xrncal.sqlite`。 [发行说明](docs/releases/1.2.0.4.md) · [GitHub 发行页](https://github.com/immoke/xrncal-desktop/releases/tag/v1.2.0.4)
+- 提供 Windows x64 安装版、Windows x64 绿色 ZIP 和 Linux x64 AppImage。绿色版完整解压后运行 `xrncal.exe`。覆盖升级前请退出程序，并保留原目录中的 `xrncal.sqlite`。 [发行说明](docs/releases/1.2.0.4.md) · [GitHub 发行页](https://github.com/immoke/imokecal-desktop/releases/tag/v1.2.0.4)
 
 ## 1.2.0.3
 
@@ -57,16 +57,16 @@
 - 修复部分 ICS 时区缺少偏移规则时的时间错误。升级后的首次同步会重新解析已有 CalDAV 日程和在线 ICS 订阅。
 - 重复日程默认只编辑本次，可进入「修改系列」编辑原始日期和规则。改进每周、每月和「每 3 个月的第 3 个星期三」等规则的识别。
 - 拖动重复日程时，可选择仅本次、本次及以后或整个系列。移动月度和年度系列时，随系列调整未手动修改的结束日期。
-- 发行包附带项目 MIT 许可证及第三方许可声明。[发行说明](docs/releases/1.2.0.3.md) · [GitHub 发行页](https://github.com/immoke/xrncal-desktop/releases/tag/v1.2.0.3)
+- 发行包附带项目 MIT 许可证及第三方许可声明。[发行说明](docs/releases/1.2.0.3.md) · [GitHub 发行页](https://github.com/immoke/imokecal-desktop/releases/tag/v1.2.0.3)
 
 ## 1.2.0.2
 
 - 简体中文界面采用中国农历，越南语界面采用越南农历。日历与打印视图显示相应农历，新建按农历重复的日程使用当前农历，既有日程保留创建时所用的农历。
 - 支持将日、周、月、年或列表设为默认视图，重启后恢复设置。
-- 采用四段式公开版本号重新打包原 1.2.2。[GitHub 发行页](https://github.com/immoke/xrncal-desktop/releases/tag/v1.2.0.2)
+- 采用四段式公开版本号重新打包原 1.2.2。[GitHub 发行页](https://github.com/immoke/imokecal-desktop/releases/tag/v1.2.0.2)
 
 ## 1.2.0.1
 
 - 增加简体中文界面，首次启动与设置均可选择，托盘迷你窗口使用已保存的语言。
 - 增加解压即用的 Windows x64 绿色 ZIP。绿色版在自身目录保存数据库，可与安装版并用。
-- 采用四段式公开版本号重新打包原 1.2.1。[GitHub 发行页](https://github.com/immoke/xrncal-desktop/releases/tag/v1.2.0.1)
+- 采用四段式公开版本号重新打包原 1.2.1。[GitHub 发行页](https://github.com/immoke/imokecal-desktop/releases/tag/v1.2.0.1)

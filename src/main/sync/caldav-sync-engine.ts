@@ -182,7 +182,7 @@ export class CalDavSyncEngine {
 
     // An event created here keeps its own id, and one pulled before its href was
     // recorded is keyed by its UID, so looking a pulled event up by id alone
-    // missed every event xrncal had pushed and inserted a second copy. Prefer the
+    // missed every event imokecal had pushed and inserted a second copy. Prefer the
     // href, then the locally created row, which exceptions and lunar links name.
     // Two lookups, not one with an OR: that could use neither index and scanned
     // the calendar for every event, which on a whole-calendar pull is n². An

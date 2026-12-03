@@ -8,7 +8,7 @@ import type { Calendar, CalendarEvent, EventException } from '../src/shared/even
 
 /**
  * Timed events are written in their own zone, with a VTIMEZONE worked out from
- * the zone database. Every other client - and xrncal itself on the next pull -
+ * the zone database. Every other client - and imokecal itself on the next pull -
  * turns those clock times back into instants through that block alone, so it
  * has to agree with the zone database on every day it covers.
  */

@@ -18,7 +18,7 @@ test('opens on a fresh profile without errors', async () => {
 })
 
 test('keeps account credentials out of the renderer', async () => {
-  const keys = await running.page.evaluate(async () => Object.keys(await window.xrncal.settings.getAll()))
+  const keys = await running.page.evaluate(async () => Object.keys(await window.imokecal.settings.getAll()))
   expect(keys).toContain('timeFormat')
   expect(keys.some((k) => k.startsWith('token:'))).toBe(false)
 })
@@ -27,7 +27,7 @@ test('finds an event without its accents, edits it in its own zone, and recolour
   const { page } = running
   // 13:00Z on 15 January: 08:00 in New York, 20:00 here (UTC+7).
   const id = await page.evaluate(async () => {
-    const created = await window.xrncal.events.create({
+    const created = await window.imokecal.events.create({
       calendarId: 'calendar-local-default',
       title: 'New York parent meeting',
       dtStartUtc: '2026-01-15T13:00:00.000Z',
@@ -57,7 +57,7 @@ test('finds an event without its accents, edits it in its own zone, and recolour
   await page.keyboard.press('Control+Enter')
 
   await expect
-    .poll(async () => page.evaluate(async (eventId) => (await window.xrncal.events.getById(eventId))?.event, id))
+    .poll(async () => page.evaluate(async (eventId) => (await window.imokecal.events.getById(eventId))?.event, id))
     .toMatchObject({ dtStartUtc: '2026-01-15T01:00:00.000Z', tzid: 'Asia/Bangkok', color: '#d50000' })
 })
 

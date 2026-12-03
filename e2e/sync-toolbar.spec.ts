@@ -24,10 +24,10 @@ test('the toolbar refreshes all configured feeds or just the selected calendar',
     running = await launchApp()
     const { page } = running
     await page.evaluate(async (url) => {
-      await window.xrncal.settings.set('locale', 'zh-CN')
-      await window.xrncal.settings.set('theme', 'dark')
-      await window.xrncal.subscriptions.add(`${url}/first.ics`, 'First online calendar')
-      await window.xrncal.subscriptions.add(`${url}/second.ics`, 'Second online calendar')
+      await window.imokecal.settings.set('locale', 'zh-CN')
+      await window.imokecal.settings.set('theme', 'dark')
+      await window.imokecal.subscriptions.add(`${url}/first.ics`, 'First online calendar')
+      await window.imokecal.subscriptions.add(`${url}/second.ics`, 'Second online calendar')
     }, base)
     await page.reload()
 

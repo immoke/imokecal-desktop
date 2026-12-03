@@ -150,7 +150,7 @@ export function generateIcs(
   const lines: string[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//xrncal//xrncal Desktop//EN',
+    'PRODID:-//imokecal//imokecal Desktop//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     `X-WR-CALNAME:${escapeIcsText(calendar.name)}`

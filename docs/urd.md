@@ -1,5 +1,5 @@
 ---
-title: xrncal — User Requirements Document
+title: imokecal — User Requirements Document
 status: approved
 created: 2026-08-18
 replaces: GNOME Calendar C/GTK modification plan
@@ -7,7 +7,7 @@ platform: Windows, Linux
 stack: Electron, React, Vite, TypeScript
 ---
 
-# xrncal — User Requirements Document
+# imokecal — User Requirements Document
 
 Desktop calendar for Windows and Linux. Product target is One Calendar (Code Spark / onecalendar.nl) behavior and density, plus Chinese lunar dates. **New app.** Not a fork or patch of GNOME Calendar.
 
@@ -17,7 +17,7 @@ This document supersedes the previous `docs/urd.md` (GTK4 / libadwaita / Evoluti
 
 People who live on Windows and Linux need one window for Google, Microsoft 365, and CalDAV (iCloud, Nextcloud, Synology, …). GNOME Calendar is tied to the GNOME stack. One Calendar is the UX reference but has no Linux app and no Chinese lunar calendar.
 
-xrncal is a from-scratch Electron desktop client: local-first store, provider adapters, custom calendar views.
+imokecal is a from-scratch Electron desktop client: local-first store, provider adapters, custom calendar views.
 
 ## 2. Users
 
@@ -148,7 +148,7 @@ IDs are stable for plans and tests.
 | UR-DAILY-04 | The app can start at sign-in, in the tray (Windows login item, Linux autostart entry). | 0.2.0 |
 | UR-DAILY-05 | A first-run welcome sets language, lunar dates, holidays and start-at-login, and offers to connect accounts. | 0.2.0 |
 | UR-DAILY-06 | A new install follows the computer's language, clock and first day of the week; the week can start on Monday, Sunday or Saturday. An existing profile keeps what it showed. | 0.2.0 |
-| UR-DAILY-07 | .ics files import from Settings, by dropping them on the window, or with "Open with xrncal"; each calendar exports to .ics. | 0.2.0 |
+| UR-DAILY-07 | .ics files import from Settings, by dropping them on the window, or with "Open with imokecal"; each calendar exports to .ics. | 0.2.0 |
 | UR-DAILY-08 | A backup can be restored from Settings; the data it replaces is saved first. | 0.2.0 |
 | UR-DAILY-09 | Official builds sign in to Google and Microsoft with no setup; a build without an OAuth client says so before opening the browser. | 0.2.0 |
 

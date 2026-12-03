@@ -6,7 +6,7 @@ const POLL_MS = 30_000
 
 /** The status now; null when the worker cannot be asked. */
 function readSyncStatus(): Promise<SyncStatus | null> {
-  const sync = window.xrncal?.sync
+  const sync = window.imokecal?.sync
   if (!sync) return Promise.resolve(null)
   return sync.getStatus().then(
     (status) => status ?? null,
@@ -26,7 +26,7 @@ export function useSyncStatus(): { status: SyncStatus | null; reload: () => Prom
   useEffect(() => {
     void reload()
     const timer = setInterval(() => void reload(), POLL_MS)
-    const unsubscribe = window.xrncal?.sync?.onChanged?.(() => void reload())
+    const unsubscribe = window.imokecal?.sync?.onChanged?.(() => void reload())
     return () => {
       clearInterval(timer)
       unsubscribe?.()

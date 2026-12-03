@@ -75,11 +75,11 @@ export interface AppSettings {
   /** Once a week, copy the database into the profile's `backups` folder,
    *  keeping the last four (`src/main/auto-backup.ts`). */
   autoBackup: boolean
-  /** Closing the main window leaves xrncal running in the tray, so reminders
+  /** Closing the main window leaves imokecal running in the tray, so reminders
    *  and sync carry on. Off: closing the window quits. Has no effect where the
    *  desktop has no tray. */
   closeToTray: boolean
-  /** Start xrncal, in the tray, when the user signs in to the computer - the
+  /** Start imokecal, in the tray, when the user signs in to the computer - the
    *  only way reminders ring after a restart. Installed builds only. */
   launchAtLogin: boolean
   /** The emojis picked in the event editor and how often ("🍴:5 🎂:2", see

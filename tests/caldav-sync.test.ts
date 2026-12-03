@@ -12,9 +12,9 @@ import { SyncStateRepo } from '../src/main/db/repos/sync-state-repo'
 
 /**
  * The CalDAV pull used to key every event by its UID, but an event created in
- * xrncal keeps its own id, so the first pull after pushing it inserted a second
+ * imokecal keeps its own id, so the first pull after pushing it inserted a second
  * copy. It also never noticed an event deleted on the server, and pushes and
- * deletes guessed the address as `<uid>.ics`, which is only where xrncal puts
+ * deletes guessed the address as `<uid>.ics`, which is only where imokecal puts
  * the events it creates - another client may name the resource anything.
  *
  * It also dropped a series' EXDATEs and RECURRENCE-ID overrides, and fetched the
@@ -374,7 +374,7 @@ describe('CalDAV sync', () => {
     expect(reports).toEqual([])
   })
 
-  it('updates an event xrncal pushed instead of inserting a copy', async () => {
+  it('updates an event imokecal pushed instead of inserting a copy', async () => {
     const created = repo.createEvent({
       calendarId: CAL,
       title: 'Made here',

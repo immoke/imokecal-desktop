@@ -239,7 +239,7 @@ export class EventsRepo extends EventQueries {
 
     const now = new Date().toISOString()
     const id = options?.id || `evt_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
-    const uid = input.uid || `${id}@xrncal.calendar`
+    const uid = input.uid || `${id}@imokecal.calendar`
     const tzid = input.tzid || 'UTC'
     const allDay = input.allDay ? 1 : 0
     const dirty = 1
@@ -1106,7 +1106,7 @@ export class EventsRepo extends EventQueries {
         if (!isoDate) continue
 
         const id = `evt_${Date.now()}_${Math.random().toString(36).slice(2, 8)}_${year}`
-        const uid = `${id}@xrncal.calendar`
+        const uid = `${id}@imokecal.calendar`
         insert.run(
           id,
           input.targetCalendarId,
@@ -1286,7 +1286,7 @@ export class EventsRepo extends EventQueries {
     // Generate new ID and new unique UID for the copied event
     const now = new Date().toISOString()
     const newId = `evt_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
-    const newUid = `${newId}@xrncal.calendar`
+    const newUid = `${newId}@imokecal.calendar`
 
     // When copyInstanceOnly is true, create a single standalone event without rrule
     const rrule = input.copyInstanceOnly ? null : (existing.event.rrule || null)

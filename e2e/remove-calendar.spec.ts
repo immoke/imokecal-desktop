@@ -21,8 +21,8 @@ test.afterAll(async () => {
 test('removes the Personal Calendar after moving its events, and keeps the last calendar', async () => {
   const { page, errors } = running
   const { tripsId, eventId } = await page.evaluate(async () => {
-    const trips = await window.xrncal.calendars.create({ name: 'Trips', color: '#ffb74d' })
-    const event = await window.xrncal.events.create({
+    const trips = await window.imokecal.calendars.create({ name: 'Trips', color: '#ffb74d' })
+    const event = await window.imokecal.events.create({
       calendarId: 'calendar-local-default',
       title: 'Piano lesson',
       dtStartUtc: '2026-03-02T09:00:00.000Z',
@@ -45,9 +45,9 @@ test('removes the Personal Calendar after moving its events, and keeps the last 
 
   await expect(page.getByText('1 event moved to Trips')).toBeVisible()
   await expect
-    .poll(async () => page.evaluate(async () => (await window.xrncal.calendars.list()).map((c) => [c.name, c.isDefault])))
+    .poll(async () => page.evaluate(async () => (await window.imokecal.calendars.list()).map((c) => [c.name, c.isDefault])))
     .toEqual([['Trips', true]])
-  expect(await page.evaluate(async (id) => (await window.xrncal.events.getById(id))?.event.calendarId, eventId)).toBe(tripsId)
+  expect(await page.evaluate(async (id) => (await window.imokecal.events.getById(id))?.event.calendarId, eventId)).toBe(tripsId)
 
   // Trips is all that is left to write to.
   await expect(dialog.locator('div.group', { hasText: 'Trips' })).toBeVisible()

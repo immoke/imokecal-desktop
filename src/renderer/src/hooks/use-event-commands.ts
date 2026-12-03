@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DateTime } from 'luxon'
-import type { XrncalAPI } from '@shared/ipc-contract'
+import type { ImokecalAPI } from '@shared/ipc-contract'
 import type {
   Calendar,
   CalendarEvent,
@@ -85,7 +85,7 @@ function recurringMove(
 
 /** The inverse of deleting one, this-and-future, or all occurrences of a series. */
 function undoForScopedDelete(
-  events: XrncalAPI['events'],
+  events: ImokecalAPI['events'],
   snapshot: { event: CalendarEvent; exceptions: EventException[] },
   originalStartUtc: string,
   scope: RecurringEditScope
@@ -126,8 +126,8 @@ export function useEventCommands(deps: EventCommandDeps) {
       /** Undefined keeps the occurrence's current all-day-ness. */
       targetAllDay?: boolean
     ): Promise<void> => {
-      if (!window.xrncal?.events) return
-      const events = window.xrncal.events
+      if (!window.imokecal?.events) return
+      const events = window.imokecal.events
 
       const sourceCal = calendars.find((c) => c.id === occ.calendarId)
       if (sourceCal?.isReadOnly && !isCopy) {
@@ -208,8 +208,8 @@ export function useEventCommands(deps: EventCommandDeps) {
   )
 
   const saveEvent = async (payload: EditorSavePayload, isCopy = false): Promise<void> => {
-    if (!window.xrncal?.events || saving.current) return
-    const events = window.xrncal.events
+    if (!window.imokecal?.events || saving.current) return
+    const events = window.imokecal.events
     saving.current = true
 
     try {
@@ -220,14 +220,14 @@ export function useEventCommands(deps: EventCommandDeps) {
         await reload()
       } else if (payload.eventId) {
         if (payload.isRecurringOccurrence && payload.occurrenceStartUtc) {
-          await window.xrncal.events.updateScope({
+          await window.imokecal.events.updateScope({
             masterEventId: payload.eventId,
             originalStartUtc: payload.occurrenceStartUtc,
             scope: 'this',
             updateInput: payload.input
           })
         } else {
-          await window.xrncal.events.update(payload.eventId, payload.input)
+          await window.imokecal.events.update(payload.eventId, payload.input)
         }
         closeEditor()
         await reload()
@@ -247,8 +247,8 @@ export function useEventCommands(deps: EventCommandDeps) {
       /** Middle-click asks for no prompt: the gesture is already the decision. */
       options?: { confirm?: boolean }
     ): Promise<void> => {
-      if (!window.xrncal?.events) return
-      const events = window.xrncal.events
+      if (!window.imokecal?.events) return
+      const events = window.imokecal.events
 
       const shouldPrompt = options?.confirm !== false
       const done = async (): Promise<void> => {
@@ -306,8 +306,8 @@ export function useEventCommands(deps: EventCommandDeps) {
   )
 
   const confirmScope = async (scope: RecurringEditScope): Promise<void> => {
-    if (!pendingScope || !window.xrncal?.events || saving.current) return
-    const events = window.xrncal.events
+    if (!pendingScope || !window.imokecal?.events || saving.current) return
+    const events = window.imokecal.events
     saving.current = true
 
     try {
@@ -345,11 +345,11 @@ export function useEventCommands(deps: EventCommandDeps) {
 
   /** Start a separate new draft from the visible occurrence. */
   const duplicateOccurrence = async (occ: ExpandedOccurrence): Promise<void> => {
-    if (!window.xrncal?.events) return
+    if (!window.imokecal?.events) return
     const source = calendars.find((c) => c.id === occ.calendarId)
     const target = source && !source.isReadOnly ? source : defaultCalendarFor(calendars)
     try {
-      const original = await window.xrncal.events.getById(occ.eventId)
+      const original = await window.imokecal.events.getById(occ.eventId)
       if (!original || !target || target.isReadOnly) throw new Error(t('toast.copyFailed'))
       openEditor({
         copyDraft: {
@@ -379,8 +379,8 @@ export function useEventCommands(deps: EventCommandDeps) {
   /** "Move" in the drop popover. `close` takes the popover down: on success, and
    *  when there is nothing left to retry - not after a failure worth retrying. */
   const dropMove = async (drop: PendingDropAction, close: () => void): Promise<void> => {
-    if (!window.xrncal?.events) return
-    const events = window.xrncal.events
+    if (!window.imokecal?.events) return
+    const events = window.imokecal.events
 
     const targetCalId = drop.targetCalendarId || drop.occurrence.calendarId
     const targetCal = calendars.find((c) => c.id === targetCalId)
@@ -438,8 +438,8 @@ export function useEventCommands(deps: EventCommandDeps) {
     copyInstanceOnly: boolean | undefined,
     close: () => void
   ): Promise<void> => {
-    if (!window.xrncal?.events) return
-    const events = window.xrncal.events
+    if (!window.imokecal?.events) return
+    const events = window.imokecal.events
     try {
       // "Copy whole series" is asking for a duplicate, so it keeps everything.
       // Every other copy is a new event that shares a name: no recurrence, no

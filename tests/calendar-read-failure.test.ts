@@ -14,7 +14,7 @@ describe('a failed calendar read', () => {
 
   it('is reported as failed, with nothing read', async () => {
     vi.stubGlobal('window', {
-      xrncal: {
+      imokecal: {
         calendars: { list: () => Promise.reject(new Error('database is locked')) },
         events: { queryRange: vi.fn(), listConflicts: () => Promise.resolve([]) },
         auth: { listAccounts: () => Promise.resolve([]) }

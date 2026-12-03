@@ -1,5 +1,5 @@
 /**
- * Type-safe IPC channels, payloads, and API signatures for xrncal
+ * Type-safe IPC channels, payloads, and API signatures for imokecal
  */
 
 import type {
@@ -34,119 +34,119 @@ import type {
 
 export const IPC_CHANNELS = {
   APP: {
-    GET_VERSION: 'xrncal:app:get-version',
-    GET_LOCALE: 'xrncal:app:get-locale',
-    SET_LOCALE: 'xrncal:app:set-locale',
-    GET_PLATFORM: 'xrncal:app:get-platform',
-    PICK_BACKGROUND_IMAGE: 'xrncal:app:pick-background-image',
-    BACKUP_DATABASE: 'xrncal:app:backup-database',
-    RESTORE_DATABASE: 'xrncal:app:restore-database',
-    SHOW_LOG_FILE: 'xrncal:app:show-log-file',
-    QUIT: 'xrncal:app:quit'
+    GET_VERSION: 'imokecal:app:get-version',
+    GET_LOCALE: 'imokecal:app:get-locale',
+    SET_LOCALE: 'imokecal:app:set-locale',
+    GET_PLATFORM: 'imokecal:app:get-platform',
+    PICK_BACKGROUND_IMAGE: 'imokecal:app:pick-background-image',
+    BACKUP_DATABASE: 'imokecal:app:backup-database',
+    RESTORE_DATABASE: 'imokecal:app:restore-database',
+    SHOW_LOG_FILE: 'imokecal:app:show-log-file',
+    QUIT: 'imokecal:app:quit'
   },
   SETTINGS: {
-    GET_ALL: 'xrncal:settings:get-all',
-    GET: 'xrncal:settings:get',
-    SET: 'xrncal:settings:set'
+    GET_ALL: 'imokecal:settings:get-all',
+    GET: 'imokecal:settings:get',
+    SET: 'imokecal:settings:set'
   },
   AUTH: {
-    CONNECT_GOOGLE: 'xrncal:auth:connect-google',
-    DISCONNECT_GOOGLE: 'xrncal:auth:disconnect-google',
-    CONNECT_MICROSOFT: 'xrncal:auth:connect-microsoft',
-    DISCONNECT_MICROSOFT: 'xrncal:auth:disconnect-microsoft',
-    CONNECT_CALDAV: 'xrncal:auth:connect-caldav',
-    DISCONNECT_CALDAV: 'xrncal:auth:disconnect-caldav',
-    LIST_ACCOUNTS: 'xrncal:auth:list-accounts',
-    DETACH_ACCOUNT: 'xrncal:auth:detach-account',
-    PROVIDER_STATUS: 'xrncal:auth:provider-status',
-    GET_OAUTH_CLIENT: 'xrncal:auth:get-oauth-client',
-    SAVE_OAUTH_CLIENT: 'xrncal:auth:save-oauth-client',
-    CLEAR_OAUTH_CLIENT: 'xrncal:auth:clear-oauth-client'
+    CONNECT_GOOGLE: 'imokecal:auth:connect-google',
+    DISCONNECT_GOOGLE: 'imokecal:auth:disconnect-google',
+    CONNECT_MICROSOFT: 'imokecal:auth:connect-microsoft',
+    DISCONNECT_MICROSOFT: 'imokecal:auth:disconnect-microsoft',
+    CONNECT_CALDAV: 'imokecal:auth:connect-caldav',
+    DISCONNECT_CALDAV: 'imokecal:auth:disconnect-caldav',
+    LIST_ACCOUNTS: 'imokecal:auth:list-accounts',
+    DETACH_ACCOUNT: 'imokecal:auth:detach-account',
+    PROVIDER_STATUS: 'imokecal:auth:provider-status',
+    GET_OAUTH_CLIENT: 'imokecal:auth:get-oauth-client',
+    SAVE_OAUTH_CLIENT: 'imokecal:auth:save-oauth-client',
+    CLEAR_OAUTH_CLIENT: 'imokecal:auth:clear-oauth-client'
   },
   CONNECTIONS: {
-    LIST_REUSABLE: 'xrncal:connections:list-reusable',
-    REUSE: 'xrncal:connections:reuse'
+    LIST_REUSABLE: 'imokecal:connections:list-reusable',
+    REUSE: 'imokecal:connections:reuse'
   },
   SYNC: {
-    TRIGGER_NOW: 'xrncal:sync:trigger-now',
-    GET_STATUS: 'xrncal:sync:get-status',
+    TRIGGER_NOW: 'imokecal:sync:trigger-now',
+    GET_STATUS: 'imokecal:sync:get-status',
     /** main -> renderer, one of the two push channels (with REMINDERS.CHANGED);
      *  everything else is invoke/handle. Sent after a background sync that
      *  actually changed rows. */
-    CHANGED: 'xrncal:sync:changed'
+    CHANGED: 'imokecal:sync:changed'
   },
   REMINDERS: {
-    LIST_ACTIVE: 'xrncal:reminders:list-active',
-    DISMISS: 'xrncal:reminders:dismiss',
-    SNOOZE: 'xrncal:reminders:snooze',
+    LIST_ACTIVE: 'imokecal:reminders:list-active',
+    DISMISS: 'imokecal:reminders:dismiss',
+    SNOOZE: 'imokecal:reminders:snooze',
     /** main -> renderer, carrying the new list: a reminder rang, or one was
      *  dismissed, snoozed or ran out. */
-    CHANGED: 'xrncal:reminders:changed'
+    CHANGED: 'imokecal:reminders:changed'
   },
   CALENDAR: {
-    LIST: 'xrncal:calendar:list',
-    CREATE: 'xrncal:calendar:create',
-    SYNOLOGY_ACCOUNTS: 'xrncal:calendar:synology-accounts',
-    CREATE_SYNOLOGY: 'xrncal:calendar:create-synology',
-    UPDATE: 'xrncal:calendar:update',
-    DELETE: 'xrncal:calendar:delete',
-    EVENT_COUNT: 'xrncal:calendar:event-count'
+    LIST: 'imokecal:calendar:list',
+    CREATE: 'imokecal:calendar:create',
+    SYNOLOGY_ACCOUNTS: 'imokecal:calendar:synology-accounts',
+    CREATE_SYNOLOGY: 'imokecal:calendar:create-synology',
+    UPDATE: 'imokecal:calendar:update',
+    DELETE: 'imokecal:calendar:delete',
+    EVENT_COUNT: 'imokecal:calendar:event-count'
   },
   TASKS: {
-    SERVERS: 'xrncal:tasks:servers',
-    SAVE_SERVER: 'xrncal:tasks:save-server',
-    REMOVE_SERVER: 'xrncal:tasks:remove-server',
-    LIST: 'xrncal:tasks:list',
-    CREATE: 'xrncal:tasks:create',
-    UPDATE: 'xrncal:tasks:update',
-    DELETE: 'xrncal:tasks:delete',
-    SET_COMPLETED: 'xrncal:tasks:set-completed',
-    CHANGE_LIST: 'xrncal:tasks:change-list'
+    SERVERS: 'imokecal:tasks:servers',
+    SAVE_SERVER: 'imokecal:tasks:save-server',
+    REMOVE_SERVER: 'imokecal:tasks:remove-server',
+    LIST: 'imokecal:tasks:list',
+    CREATE: 'imokecal:tasks:create',
+    UPDATE: 'imokecal:tasks:update',
+    DELETE: 'imokecal:tasks:delete',
+    SET_COMPLETED: 'imokecal:tasks:set-completed',
+    CHANGE_LIST: 'imokecal:tasks:change-list'
   },
   EVENT: {
-    QUERY_RANGE: 'xrncal:event:query-range',
-    GET_BY_ID: 'xrncal:event:get-by-id',
-    CREATE: 'xrncal:event:create',
-    UPDATE: 'xrncal:event:update',
-    DELETE: 'xrncal:event:delete',
-    MOVE: 'xrncal:event:move',
-    COPY: 'xrncal:event:copy',
-    UPDATE_SCOPE: 'xrncal:event:update-scope',
-    DELETE_SCOPE: 'xrncal:event:delete-scope',
-    UPSERT_EXCEPTION: 'xrncal:event:upsert-exception',
-    MATERIALIZE_LUNAR: 'xrncal:event:materialize-lunar',
-    DETACH_LUNAR: 'xrncal:event:detach-lunar',
-    SEARCH: 'xrncal:event:search',
-    SUGGEST_TITLES: 'xrncal:event:suggest-titles',
-    SUGGEST_LOCATIONS: 'xrncal:event:suggest-locations',
-    SHARE_ICS: 'xrncal:event:share-ics',
-    LIST_CONFLICTS: 'xrncal:event:list-conflicts',
-    RESOLVE_CONFLICT: 'xrncal:event:resolve-conflict',
-    RESPOND: 'xrncal:event:respond',
-    RESTORE: 'xrncal:event:restore'
+    QUERY_RANGE: 'imokecal:event:query-range',
+    GET_BY_ID: 'imokecal:event:get-by-id',
+    CREATE: 'imokecal:event:create',
+    UPDATE: 'imokecal:event:update',
+    DELETE: 'imokecal:event:delete',
+    MOVE: 'imokecal:event:move',
+    COPY: 'imokecal:event:copy',
+    UPDATE_SCOPE: 'imokecal:event:update-scope',
+    DELETE_SCOPE: 'imokecal:event:delete-scope',
+    UPSERT_EXCEPTION: 'imokecal:event:upsert-exception',
+    MATERIALIZE_LUNAR: 'imokecal:event:materialize-lunar',
+    DETACH_LUNAR: 'imokecal:event:detach-lunar',
+    SEARCH: 'imokecal:event:search',
+    SUGGEST_TITLES: 'imokecal:event:suggest-titles',
+    SUGGEST_LOCATIONS: 'imokecal:event:suggest-locations',
+    SHARE_ICS: 'imokecal:event:share-ics',
+    LIST_CONFLICTS: 'imokecal:event:list-conflicts',
+    RESOLVE_CONFLICT: 'imokecal:event:resolve-conflict',
+    RESPOND: 'imokecal:event:respond',
+    RESTORE: 'imokecal:event:restore'
   },
   ICS: {
-    IMPORT: 'xrncal:ics:import',
-    EXPORT: 'xrncal:ics:export',
-    /** Files the OS asked xrncal to open ("Open with", a double-click, a drop
+    IMPORT: 'imokecal:ics:import',
+    EXPORT: 'imokecal:ics:export',
+    /** Files the OS asked imokecal to open ("Open with", a double-click, a drop
      *  on the launcher), waiting for the renderer to collect them. */
-    TAKE_OPENED: 'xrncal:ics:take-opened',
+    TAKE_OPENED: 'imokecal:ics:take-opened',
     /** Main -> renderer: an opened file is waiting. */
-    FILE_OPENED: 'xrncal:ics:file-opened'
+    FILE_OPENED: 'imokecal:ics:file-opened'
   },
   SCREENSHOT: {
-    SAVE: 'xrncal:screenshot:save',
-    SHOW_SAVED: 'xrncal:screenshot:show-saved'
+    SAVE: 'imokecal:screenshot:save',
+    SHOW_SAVED: 'imokecal:screenshot:show-saved'
   },
   HOLIDAYS: {
-    SUBSCRIBE: 'xrncal:holidays:subscribe',
-    UNSUBSCRIBE: 'xrncal:holidays:unsubscribe'
+    SUBSCRIBE: 'imokecal:holidays:subscribe',
+    UNSUBSCRIBE: 'imokecal:holidays:unsubscribe'
   },
   SUBSCRIPTIONS: {
-    LIST_OUTLOOK: 'xrncal:subscriptions:list-outlook',
-    ADD_OUTLOOK: 'xrncal:subscriptions:add-outlook',
-    ADD: 'xrncal:subscriptions:add',
-    REFRESH: 'xrncal:subscriptions:refresh'
+    LIST_OUTLOOK: 'imokecal:subscriptions:list-outlook',
+    ADD_OUTLOOK: 'imokecal:subscriptions:add-outlook',
+    ADD: 'imokecal:subscriptions:add',
+    REFRESH: 'imokecal:subscriptions:refresh'
   }
 } as const
 
@@ -205,7 +205,7 @@ export interface IcsExportResult {
   message?: string
 }
 
-/** An .ics file the OS handed to xrncal, read and waiting to be imported. */
+/** An .ics file the OS handed to imokecal, read and waiting to be imported. */
 export interface OpenedIcsFile {
   name: string
   content: string
@@ -214,8 +214,8 @@ export interface OpenedIcsFile {
 export interface RestoreResult {
   success: boolean
   /** 'cancelled', or why the file was refused: 'notDatabase' (not a readable
-   *  SQLite file), 'notXrncal' (no xrncal tables) or 'newer' (made by a newer
-   *  xrncal than this one). On success the app restarts instead of answering. */
+   *  SQLite file), 'notImokecal' (no imokecal tables) or 'newer' (made by a newer
+   *  imokecal than this one). On success the app restarts instead of answering. */
   message?: string
 }
 
@@ -250,7 +250,7 @@ export interface ReusableConnection {
   host: string
 }
 
-export interface XrncalAPI {
+export interface ImokecalAPI {
   app: {
     getVersion: () => Promise<string>
     getLocale: () => Promise<AppLocale>
@@ -266,7 +266,7 @@ export interface XrncalAPI {
     /** Show the main process's log file in the file manager (its folder when
      *  nothing has been logged yet). False when there is no log to show. */
     showLogFile: () => Promise<boolean>
-    /** Quit for real - closing the window only hides xrncal in the tray. */
+    /** Quit for real - closing the window only hides imokecal in the tray. */
     quit: () => Promise<void>
   }
   settings: {
@@ -371,7 +371,7 @@ export interface XrncalAPI {
     importIcs: (targetCalendarId: string, icsContent: string) => Promise<IcsImportResult>
     /** Save a calendar as an .ics file where the user picks. */
     exportIcs: (calendarId: string) => Promise<IcsExportResult>
-    /** Collect the .ics files the OS opened xrncal with since the last call. */
+    /** Collect the .ics files the OS opened imokecal with since the last call. */
     takeOpenedFiles: () => Promise<OpenedIcsFile[]>
     /** Fires when an opened file is waiting. Returns an unsubscribe. */
     onFileOpened: (callback: () => void) => () => void

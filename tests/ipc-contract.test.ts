@@ -1,18 +1,18 @@
 import { describe, it, expect } from 'vitest'
-import { IPC_CHANNELS, type AppLocale, type XrncalAPI } from '../src/shared/ipc-contract'
+import { IPC_CHANNELS, type AppLocale, type ImokecalAPI } from '../src/shared/ipc-contract'
 import { DEFAULT_APP_SETTINGS, type AppSettings } from '../src/shared/settings-contract'
 
 describe('IPC Channels and Contracts', () => {
   it('should define structured and valid IPC channels', () => {
-    expect(IPC_CHANNELS.APP.GET_VERSION).toBe('xrncal:app:get-version')
-    expect(IPC_CHANNELS.APP.GET_LOCALE).toBe('xrncal:app:get-locale')
-    expect(IPC_CHANNELS.APP.SET_LOCALE).toBe('xrncal:app:set-locale')
-    expect(IPC_CHANNELS.APP.GET_PLATFORM).toBe('xrncal:app:get-platform')
+    expect(IPC_CHANNELS.APP.GET_VERSION).toBe('imokecal:app:get-version')
+    expect(IPC_CHANNELS.APP.GET_LOCALE).toBe('imokecal:app:get-locale')
+    expect(IPC_CHANNELS.APP.SET_LOCALE).toBe('imokecal:app:set-locale')
+    expect(IPC_CHANNELS.APP.GET_PLATFORM).toBe('imokecal:app:get-platform')
   })
 
   it('should enforce channels prefix naming convention', () => {
     Object.values(IPC_CHANNELS.APP).forEach((channel) => {
-      expect(channel.startsWith('xrncal:app:')).toBe(true)
+      expect(channel.startsWith('imokecal:app:')).toBe(true)
     })
   })
 
@@ -22,9 +22,9 @@ describe('IPC Channels and Contracts', () => {
     expect(validLocales).toContain('en')
   })
 
-  it('should fulfill XrncalAPI contract mock implementation', async () => {
+  it('should fulfill ImokecalAPI contract mock implementation', async () => {
     let mockLocale: AppLocale = 'zh-CN'
-    const mockXrncal: XrncalAPI = {
+    const mockImokecal: ImokecalAPI = {
       app: {
         getVersion: async () => '0.1.0',
         getLocale: async () => mockLocale,
@@ -248,13 +248,13 @@ describe('IPC Channels and Contracts', () => {
       }
     }
 
-    expect(await mockXrncal.app.getVersion()).toBe('0.1.0')
-    expect(await mockXrncal.app.getLocale()).toBe('zh-CN')
-    expect(await mockXrncal.app.setLocale('en')).toBe(true)
-    expect(await mockXrncal.app.getLocale()).toBe('en')
-    expect(await mockXrncal.app.getPlatform()).toBe('win32')
-    expect(await mockXrncal.calendars.list()).toEqual([])
-    expect(await mockXrncal.events.queryRange([], '', '')).toEqual([])
+    expect(await mockImokecal.app.getVersion()).toBe('0.1.0')
+    expect(await mockImokecal.app.getLocale()).toBe('zh-CN')
+    expect(await mockImokecal.app.setLocale('en')).toBe(true)
+    expect(await mockImokecal.app.getLocale()).toBe('en')
+    expect(await mockImokecal.app.getPlatform()).toBe('win32')
+    expect(await mockImokecal.calendars.list()).toEqual([])
+    expect(await mockImokecal.events.queryRange([], '', '')).toEqual([])
   })
 })
 

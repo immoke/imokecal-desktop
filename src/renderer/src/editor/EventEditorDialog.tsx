@@ -502,9 +502,9 @@ export const EventEditorDialog: React.FC<EventEditorDialogProps> = ({
   // Read the full event behind an occurrence for its shared fields and the series editor.
   useEffect(() => {
     const eventId = data?.occurrence?.eventId ?? (data?.event?.attendees === undefined ? data?.event?.id : undefined)
-    if (!eventId || !window.xrncal?.events?.getById) return
+    if (!eventId || !window.imokecal?.events?.getById) return
     let cancelled = false
-    window.xrncal.events
+    window.imokecal.events
       .getById(eventId)
       .then((res) => {
         if (cancelled || !res) return
@@ -737,7 +737,7 @@ export const EventEditorDialog: React.FC<EventEditorDialogProps> = ({
     if (!onEditSeries || !data?.occurrence || openingSeries) return
     setOpeningSeries(true)
     try {
-      const event = (await window.xrncal?.events.getById(data.occurrence.eventId))?.event
+      const event = (await window.imokecal?.events.getById(data.occurrence.eventId))?.event
       if (!event?.rrule && !event?.lunarRule) throw new Error(t('editor.seriesUnavailable'))
       onEditSeries(event)
     } catch (err) {
@@ -758,10 +758,10 @@ export const EventEditorDialog: React.FC<EventEditorDialogProps> = ({
   // change, and it should not wait on (or be lost with) other edits.
   const handleRespond = async (response: RsvpResponse) => {
     const eventId = data?.occurrence?.eventId || data?.event?.id
-    if (!eventId || !window.xrncal?.events?.respond || rsvpBusy) return
+    if (!eventId || !window.imokecal?.events?.respond || rsvpBusy) return
     setRsvpBusy(true)
     try {
-      const updated = await window.xrncal.events.respond(eventId, response)
+      const updated = await window.imokecal.events.respond(eventId, response)
       setAttendees(updated.attendees || [])
       onDataChanged?.()
     } catch (err) {
@@ -996,11 +996,11 @@ export const EventEditorDialog: React.FC<EventEditorDialogProps> = ({
   const handleMaterializeLunar = async () => {
     const eventId = data?.occurrence?.eventId || data?.event?.id
     const targetId = materializeTargetId || writableCalendars[0]?.id
-    if (!eventId || !targetId || !window.xrncal?.events?.materializeLunar) return
+    if (!eventId || !targetId || !window.imokecal?.events?.materializeLunar) return
     setLunarBusy(true)
     try {
       const throughYear = DateTime.local().year + 10
-      const res = await window.xrncal.events.materializeLunar({
+      const res = await window.imokecal.events.materializeLunar({
         masterEventId: eventId,
         targetCalendarId: targetId,
         throughYear
@@ -1022,10 +1022,10 @@ export const EventEditorDialog: React.FC<EventEditorDialogProps> = ({
 
   const handleDetachLunar = async () => {
     const eventId = data?.occurrence?.eventId || data?.event?.id
-    if (!eventId || !window.xrncal?.events?.detachLunar) return
+    if (!eventId || !window.imokecal?.events?.detachLunar) return
     setLunarBusy(true)
     try {
-      const res = await window.xrncal.events.detachLunar({ masterEventId: eventId })
+      const res = await window.imokecal.events.detachLunar({ masterEventId: eventId })
       toast.success(res.count > 0 ? t('toast.lunarRemoved', { count: res.count }) : t('toast.lunarNoneToRemove'))
       if (res.count > 0) onDataChanged?.()
     } catch (err) {
@@ -1037,9 +1037,9 @@ export const EventEditorDialog: React.FC<EventEditorDialogProps> = ({
 
   const handleShare = async () => {
     const eventId = data?.occurrence?.eventId || data?.event?.id
-    if (!eventId || !window.xrncal?.events?.shareIcs) return
+    if (!eventId || !window.imokecal?.events?.shareIcs) return
     try {
-      const res = await window.xrncal.events.shareIcs(eventId)
+      const res = await window.imokecal.events.shareIcs(eventId)
       if (res.success) {
         setShareSuccess(true)
         toast.success(t('toast.icsCreated'))

@@ -17,12 +17,12 @@ test('all-day rows have a fill and timed rows keep their own color in a short ma
       const ymd = new Intl.DateTimeFormat('sv-SE').format(today)
       today.setHours(10, 0, 0, 0)
       const calendarId = 'calendar-local-default'
-      await window.xrncal.settings.set('theme', 'light')
-      await window.xrncal.events.create({
+      await window.imokecal.settings.set('theme', 'light')
+      await window.imokecal.events.create({
         calendarId, title: 'All-day sample', color: '#d98728', allDay: true,
         dtStartUtc: `${ymd}T00:00:00.000Z`, dtEndUtc: `${ymd}T23:59:59.999Z`, tzid: 'floating'
       })
-      await window.xrncal.events.create({
+      await window.imokecal.events.create({
         calendarId, title: 'Timed sample', color: '#339944', allDay: false,
         dtStartUtc: today.toISOString(), dtEndUtc: new Date(today.getTime() + 3_600_000).toISOString(),
         tzid: Intl.DateTimeFormat().resolvedOptions().timeZone
@@ -37,7 +37,7 @@ test('all-day rows have a fill and timed rows keep their own color in a short ma
     await expect.poll(() => markerColor(timed)).toBe(MARKER_GREEN)
     const lightFill = await allDay.evaluate((node) => getComputedStyle(node).backgroundColor)
 
-    await page.evaluate(() => window.xrncal.settings.set('theme', 'dark'))
+    await page.evaluate(() => window.imokecal.settings.set('theme', 'dark'))
     await page.reload()
     await expect(timed).toHaveCSS('background-color', TRANSPARENT)
     await expect(timed).toHaveCSS('color', 'rgb(219, 222, 225)')

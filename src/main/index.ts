@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { passwordStoreSwitch } from './password-store'
 import { registerIpcHandlers } from './ipc'
 import { loadCredentialsFile } from './load-credentials'
-import { adoptLegacyUserDataForApp, adoptPreviousPortableUserData } from './adopt-legacy-userdata'
+import { adoptLegacyUserData, packagedProfileDirectory } from './adopt-legacy-userdata'
 import { closeDatabase, getDatabase } from './db/database'
 import { SettingsRepo, setSystemDefaults } from './db/repos/settings-repo'
 import { hasTray, setupTray } from './tray'
@@ -34,7 +34,7 @@ import { releaseVersion } from './release-version'
 // Keep the existing profile and saved credentials under the stable storage name.
 const portableExeDir = getPortableFolder()
 if (app.isPackaged && !portableExeDir) {
-  const profile = join(app.getPath('appData'), 'xrncal')
+  const profile = packagedProfileDirectory(app.getPath('appData'))
   mkdirSync(profile, { recursive: true })
   app.setPath('userData', profile)
 }
@@ -54,7 +54,7 @@ if (portableExeDir) {
 // lock and the database both live in it, so a test run neither touches the real
 // profile nor quits because the installed app is already running. They run the
 // unpackaged build; an installed one keeps its profile where it belongs.
-if (!app.isPackaged && process.env.XRNCAL_USER_DATA_DIR) app.setPath('userData', process.env.XRNCAL_USER_DATA_DIR)
+if (!app.isPackaged && process.env.IMOKECAL_USER_DATA_DIR) app.setPath('userData', process.env.IMOKECAL_USER_DATA_DIR)
 
 // Match the Windows app identity used for window grouping and notifications.
 app.setName(APP_NAME)
@@ -169,7 +169,7 @@ if (!gotTheLock) {
 
   /**
    * Bring the main window to the front, building a new one if it was closed.
-   * Everything that means "open xrncal" goes through here: launching it again,
+   * Everything that means "open imokecal" goes through here: launching it again,
    * the tray's Open item. Each used to poke the
    * first window it was given; once that window had been closed while the tray
    * kept the app alive, launching threw "Object has been destroyed" in a modal
@@ -205,20 +205,16 @@ if (!gotTheLock) {
     initLog(join(app.getPath('userData'), 'logs'))
     log(
       'info',
-      `iMoke Calendar ${releaseVersion()} starting (${process.platform} ${process.arch}, Electron ${process.versions.electron}${app.isPackaged ? '' : ', unpackaged'})`
+      `imokecal-desktop ${releaseVersion()} starting (${process.platform} ${process.arch}, Electron ${process.versions.electron}${app.isPackaged ? '' : ', unpackaged'})`
     )
     logCrashes()
 
-    if (portableExeDir) {
-      try {
-        adoptPreviousPortableUserData(portableExeDir)
-      } catch (error) {
-        dialog.showErrorBox('Could not migrate the portable calendar', describeError(error))
-        app.exit(1)
-        return
-      }
-    } else {
-      adoptLegacyUserDataForApp()
+    try {
+      adoptLegacyUserData(app.getPath('userData'), Boolean(portableExeDir))
+    } catch (error) {
+      dialog.showErrorBox('Could not migrate the existing calendar', describeError(error))
+      app.exit(1)
+      return
     }
     loadCredentialsFile()
     // A setting nobody has chosen follows the computer: its language when the

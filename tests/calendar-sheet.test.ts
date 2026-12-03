@@ -177,11 +177,11 @@ describe('month cells', () => {
 
 describe('sheetFileName', () => {
   it('names a month by its month and a week by its ISO week', () => {
-    expect(sheetFileName(sheetPeriod('month', local('2026-11-18'), 1))).toBe('iMoke Calendar 2026-11.png')
-    expect(sheetFileName(sheetPeriod('week', local('2026-11-05'), 1))).toBe('iMoke Calendar 2026-W45.png')
+    expect(sheetFileName(sheetPeriod('month', local('2026-11-18'), 1))).toBe('imokecal-desktop 2026-11.png')
+    expect(sheetFileName(sheetPeriod('week', local('2026-11-05'), 1))).toBe('imokecal-desktop 2026-W45.png')
     // A Sunday week is still named by the ISO week most of it is in.
-    expect(sheetFileName(sheetPeriod('week', local('2026-11-05'), 0))).toBe('iMoke Calendar 2026-W45.png')
+    expect(sheetFileName(sheetPeriod('week', local('2026-11-05'), 0))).toBe('imokecal-desktop 2026-W45.png')
     // The week of 1 January 2027 belongs to ISO 2026's week 53.
-    expect(sheetFileName(sheetPeriod('week', local('2027-01-01'), 1))).toBe('iMoke Calendar 2026-W53.png')
+    expect(sheetFileName(sheetPeriod('week', local('2027-01-01'), 1))).toBe('imokecal-desktop 2026-W53.png')
   })
 })

@@ -6,7 +6,7 @@ export const resources = {
   'zh-CN': { translation: zhCN },
   en: {
     translation: {
-      appName: 'iMoke Calendar',
+      appName: 'imokecal-desktop',
       tasks: {
         categories: 'Categories',
         showOnCalendar: 'Show tasks on calendar',
@@ -155,7 +155,7 @@ export const resources = {
         hourBlockSizeLarge: 'Large',
         defaultTimeZone: 'Default time zone',
         systemTimeZone: 'Use the computer’s time zone',
-        updateSource: 'GitHub Releases · immoke/xrncal-desktop',
+        updateSource: 'GitHub Releases · immoke/imokecal-desktop',
         backup: 'Back up database…',
         backupDone: 'Backup saved',
         backupFailed: 'Backup failed',
@@ -169,13 +169,13 @@ export const resources = {
         closeToTray: 'Keep running when the window is closed',
         launchAtLogin: 'Start when I sign in',
         restore: 'Restore from backup…',
-        restoreConfirm: 'Replace everything with a backup? iMoke Calendar restarts.',
+        restoreConfirm: 'Replace everything with a backup? imokecal-desktop restarts.',
         restoreAction: 'Choose backup…',
         restoreFailed: 'Could not restore the backup',
         restoreProblem: {
           notDatabase: 'That file is not a database.',
-          notXrncal: 'That database is not an iMoke Calendar backup.',
-          newer: 'That backup was made by a newer iMoke Calendar. Update iMoke Calendar first.'
+          notImokecal: 'That database is not an imokecal-desktop backup.',
+          newer: 'That backup was made by a newer imokecal-desktop. Update imokecal-desktop first.'
         }
       },
       undo: {
@@ -381,7 +381,7 @@ export const resources = {
           certificate: 'Certificate not trusted',
           keyring: 'Keyring locked or unavailable',
           server: 'Server error',
-          unknown: 'Sync failed. iMoke Calendar will keep trying.'
+          unknown: 'Sync failed. imokecal-desktop will keep trying.'
         },
         waiting_one: '{{count}} change waiting to sync',
         waiting_other: '{{count}} changes waiting to sync',
@@ -392,11 +392,11 @@ export const resources = {
         removeTitle: 'Remove account',
         removeQuestion: 'What should happen to the calendars from {{name}}?',
         removeKeep: 'Keep them on this computer',
-        removeAll: 'Remove them from iMoke Calendar',
+        removeAll: 'Remove them from imokecal-desktop',
         removeConfirm: 'Remove account',
         removed: '{{name}} removed',
         removedKept: '{{calendars}} calendars and {{events}} events kept on this computer',
-        removedAll: 'Its calendars were removed from iMoke Calendar',
+        removedAll: 'Its calendars were removed from imokecal-desktop',
         removeFailed: 'Could not remove the account',
         deleteCalendar: 'Delete calendar',
         deleteCalendarConfirm: 'Delete "{{name}}"?',
@@ -478,7 +478,7 @@ export const resources = {
           server: 'Server address',
           username: 'Username',
           password: 'Password',
-          name: 'Name in iMoke Calendar (optional)'
+          name: 'Name in imokecal-desktop (optional)'
         },
         icloud: {
           hint: 'iCloud needs an app-specific password, not your Apple ID password. Create one under Sign-In and Security → App-Specific Passwords.',
@@ -604,7 +604,7 @@ export const resources = {
         hintSave: 'Ctrl + Enter',
         hintDelete: 'Ctrl + Backspace',
         orKey: 'or',
-        quit: 'Quit iMoke Calendar'
+        quit: 'Quit imokecal-desktop'
       },
       sync: {
         conflictsMenuItem: 'Sync conflicts ({{count}})',
@@ -641,7 +641,7 @@ export const resources = {
         exportFailed: 'Could not export the calendar'
       },
       welcome: {
-        title: 'Welcome to iMoke Calendar',
+        title: 'Welcome to imokecal-desktop',
         heading: 'Welcome',
         basicsTitle: 'A few basics',
         connectTitle: 'Add your calendars',

@@ -87,7 +87,7 @@ export const LocationSuggestInput: React.FC<LocationSuggestInputProps> = ({ valu
     let cancelled = false
     const timer = setTimeout(async () => {
       try {
-        const res = await window.xrncal?.events?.suggestLocations?.({ query: value, limit: MAX_SUGGESTIONS })
+        const res = await window.imokecal?.events?.suggestLocations?.({ query: value, limit: MAX_SUGGESTIONS })
         if (cancelled) return
         setSuggestions(res ?? [])
         setActiveIndex(-1)

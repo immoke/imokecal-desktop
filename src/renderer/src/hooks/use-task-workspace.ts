@@ -9,7 +9,7 @@ interface Snapshot {
 }
 
 export function useTaskWorkspace(enabled: boolean) {
-  const api = window.xrncal?.tasks
+  const api = window.imokecal?.tasks
   const [sources, setSources] = useState<TaskServer[]>([])
   const [serversReady, setServersReady] = useState(false)
   const [serverError, setServerError] = useState('')
@@ -172,7 +172,7 @@ export function useTaskWorkspace(enabled: boolean) {
   }
 
   async function reuseServer(sourceId: string) {
-    const connections = window.xrncal?.connections
+    const connections = window.imokecal?.connections
     if (!api || !connections) throw new Error('Task server is unavailable')
     await connectServer(async () => {
       const id = await connections.reuse('tasks', sourceId)

@@ -47,7 +47,7 @@ export function useSettingsState(): SettingsContextValue {
   const { i18n } = useTranslation()
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_APP_SETTINGS)
   // Without the bridge (a renderer opened on its own) there is nothing to wait for.
-  const [ready, setReady] = useState(() => !window.xrncal?.settings)
+  const [ready, setReady] = useState(() => !window.imokecal?.settings)
   // What is on screen, for putting a setting back when storing it fails.
   const current = useRef(settings)
   useEffect(() => {
@@ -55,7 +55,7 @@ export function useSettingsState(): SettingsContextValue {
   }, [settings])
 
   useEffect(() => {
-    const api = window.xrncal?.settings
+    const api = window.imokecal?.settings
     if (!api) return
     let cancelled = false
     void (async () => {
@@ -65,7 +65,7 @@ export function useSettingsState(): SettingsContextValue {
         setSettings({ ...DEFAULT_APP_SETTINGS, ...stored })
         const locale = isAppLocale(stored.locale) ? stored.locale : 'en'
         if (locale !== i18n.language) await i18n.changeLanguage(locale)
-        await window.xrncal?.app?.setLocale?.(locale)
+        await window.imokecal?.app?.setLocale?.(locale)
       } catch {
         // The defaults stay; every control still works and stores what it is set to.
       }
@@ -84,7 +84,7 @@ export function useSettingsState(): SettingsContextValue {
     ): Promise<boolean> => {
       const previous = current.current[key]
       setSettings((s) => (s[key] === value ? s : { ...s, [key]: value }))
-      const api = window.xrncal?.settings
+      const api = window.imokecal?.settings
       if (!api) return true
       try {
         await api.set(key, value)
@@ -104,7 +104,7 @@ export function useSettingsState(): SettingsContextValue {
       if (next === i18n.language) return
       await i18n.changeLanguage(next)
       await setSetting('locale', next)
-      await window.xrncal?.app?.setLocale?.(next)
+      await window.imokecal?.app?.setLocale?.(next)
     },
     [i18n, setSetting]
   )

@@ -337,7 +337,7 @@ ${refs.join('\n')}
 
   /**
    * Push an event to CalDAV collection via PUT. With the server's copy of it,
-   * what other clients stored there and xrncal does not model is carried over
+   * what other clients stored there and imokecal does not model is carried over
    * (mergeServerCopy); `body` is what was sent, the server's copy from now on.
    */
   async pushEvent(
@@ -414,7 +414,7 @@ ${refs.join('\n')}
 
   /**
    * Delete an event from CalDAV collection via DELETE. `href` is where the
-   * server keeps it; without one the UID-named address xrncal itself uses.
+   * server keeps it; without one the UID-named address imokecal itself uses.
    * With `etag`, only that version is deleted: 'conflict' when the server has
    * another - edited on another device since it was read here.
    */
@@ -479,7 +479,7 @@ ${refs.join('\n')}
 }
 
 /**
- * Where xrncal puts an event it creates. Other clients name their resources as
+ * Where imokecal puts an event it creates. Other clients name their resources as
  * they like - not necessarily after the UID - so an event that came from the
  * server is addressed by the href the server listed it under instead.
  *
