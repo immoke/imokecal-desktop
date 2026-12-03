@@ -44,6 +44,10 @@ test('the toolbar refreshes all configured feeds or just the selected calendar',
     await expect(success.locator('[data-title]')).toHaveCSS('color', 'rgb(219, 222, 225)')
     await expect(success.locator('[data-description]')).toHaveCSS('color', 'rgb(232, 232, 232)')
     expect(requests).toEqual(['/first.ics'])
+    // On a smaller window the notification covers the button and can pause
+    // while the pointer remains over it.
+    await page.mouse.move(10, 100)
+    await expect(success).toBeHidden({ timeout: 12_000 })
 
     requests.length = 0
     waitForRelease = new Promise<void>((resolve) => { releaseResponse = resolve })
@@ -55,6 +59,9 @@ test('the toolbar refreshes all configured feeds or just the selected calendar',
     releaseResponse?.()
     await expect.poll(() => [...requests].sort()).toEqual(['/first.ics', '/second.ics'])
     await expect(sync).toBeEnabled()
+    await expect(success).toBeVisible()
+    await page.mouse.move(10, 100)
+    await expect(success).toBeHidden({ timeout: 12_000 })
 
     responseStatus = 503
     await sync.click()
