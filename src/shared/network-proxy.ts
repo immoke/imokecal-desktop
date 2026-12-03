@@ -14,6 +14,7 @@ export type NetworkProxyConfig =
   | ManualProxy
 
 export const DEFAULT_NETWORK_PROXY: NetworkProxyConfig = { mode: 'direct' }
+export const DEFAULT_NETWORK_TEST_URL = 'https://connect.rom.miui.com/generate_204'
 
 export function isManualProxyMode(mode: unknown): mode is ManualProxy['mode'] {
   return mode === 'http' || mode === 'socks5'
@@ -25,17 +26,24 @@ export interface NetworkProxyState {
   username: string
   hasPassword: boolean
   unavailable: boolean
+  testUrl: string | null
 }
 
 export interface NetworkProxyInput {
   config: NetworkProxyConfig
   /** Omitting login removes authentication. An empty password keeps the current one on the same proxy. */
   login?: { username: string; password: string }
+  /** Null uses the default. Omit to keep the saved test address. */
+  testUrl?: string | null
 }
 
 export type NetworkProxyProblem = 'invalidMode' | 'invalidHost' | 'invalidPort' | 'invalidPac'
-  | 'invalidLogin' | 'keyring' | 'applyFailed'
+  | 'invalidLogin' | 'invalidTestUrl' | 'keyring' | 'applyFailed'
 
 export type NetworkProxySaveResult =
   | { success: true; state: NetworkProxyState }
   | { success: false; problem: NetworkProxyProblem }
+
+export type NetworkProxyTestResult =
+  | { success: boolean; status: number; elapsedMs: number }
+  | { success: false; problem: NetworkProxyProblem | 'testBusy' | 'testTimeout' | 'testFailed' }

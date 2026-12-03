@@ -255,6 +255,7 @@ if (!gotTheLock) {
     registerIpcHandlers()
     ipcMain.handle(IPC_CHANNELS.NETWORK.GET_PROXY, () => networkProxy.getState())
     ipcMain.handle(IPC_CHANNELS.NETWORK.SAVE_PROXY, (_event, input: unknown) => networkProxy.save(input))
+    ipcMain.handle(IPC_CHANNELS.NETWORK.TEST_PROXY, (_event, input: unknown) => networkProxy.test(input))
     registerReminderIpcHandlers(showMainWindow)
     try {
       setupTray(showMainWindow)

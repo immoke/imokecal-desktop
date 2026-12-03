@@ -27,9 +27,10 @@ describe('IPC Channels and Contracts', () => {
     const mockImokecal: ImokecalAPI = {
       network: {
         getProxy: async () => ({
-          config: { mode: 'direct' }, useAuthentication: false, username: '', hasPassword: false, unavailable: false
+          config: { mode: 'direct' }, useAuthentication: false, username: '', hasPassword: false, unavailable: false, testUrl: null
         }),
-        saveProxy: async () => ({ success: false, problem: 'applyFailed' })
+        saveProxy: async () => ({ success: false, problem: 'applyFailed' }),
+        testProxy: async () => ({ success: false, problem: 'testFailed' })
       },
       app: {
         getVersion: async () => '0.1.0',

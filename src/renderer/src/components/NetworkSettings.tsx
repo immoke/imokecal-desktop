@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  PROXY_MODES, isManualProxyMode, type NetworkProxyConfig, type NetworkProxyProblem,
-  type NetworkProxyState, type ProxyMode
+  DEFAULT_NETWORK_TEST_URL, PROXY_MODES, isManualProxyMode, type NetworkProxyConfig, type NetworkProxyInput,
+  type NetworkProxyProblem, type NetworkProxyState, type NetworkProxyTestResult, type ProxyMode
 } from '@shared/network-proxy'
 import { CustomSelect, TextInput } from './ui'
 
@@ -24,12 +24,12 @@ export default function NetworkSettings() {
 
   if (failed || !api) return <p role="alert" className="py-3 text-sm text-today">{t('network.loadFailed')}</p>
   if (!initial) return <p role="status" className="py-3 text-sm text-muted">{t('network.loading')}</p>
-  return <ProxyForm initial={initial} saveProxy={api.saveProxy} />
+  return <ProxyForm initial={initial} api={api} />
 }
 
-function ProxyForm({ initial, saveProxy }: {
+function ProxyForm({ initial, api }: {
   initial: NetworkProxyState
-  saveProxy: NonNullable<Window['imokecal']>['network']['saveProxy']
+  api: NonNullable<Window['imokecal']>['network']
 }) {
   const { t } = useTranslation()
   const [saved, setSaved] = useState(initial)
@@ -40,7 +40,11 @@ function ProxyForm({ initial, saveProxy }: {
   const [authenticate, setAuthenticate] = useState(initial.useAuthentication)
   const [username, setUsername] = useState(initial.username)
   const [password, setPassword] = useState('')
-  const [busy, setBusy] = useState(false)
+  const [customTest, setCustomTest] = useState(initial.testUrl !== null)
+  const [testUrl, setTestUrl] = useState(initial.testUrl ?? '')
+  const [result, setResult] = useState<NetworkProxyTestResult>()
+  const [operation, setOperation] = useState<'save' | 'test' | null>(null)
+  const busy = operation !== null
   const [applied, setApplied] = useState(false)
   const [problem, setProblem] = useState<NetworkProxyProblem>()
   const manual = isManualProxyMode(mode)
@@ -52,22 +56,44 @@ function ProxyForm({ initial, saveProxy }: {
     setter(value)
     setProblem(undefined)
     setApplied(false)
+    setResult(undefined)
+  }
+
+  function currentInput(): NetworkProxyInput {
+    const config: NetworkProxyConfig = mode === 'pac' ? { mode, pacUrl }
+      : isManualProxyMode(mode) ? { mode, host, port: /^\d+$/.test(port.trim()) ? Number(port) : NaN }
+        : { mode }
+    return {
+      config, login: manual && authenticate ? { username, password } : undefined,
+      testUrl: customTest ? testUrl : null
+    }
+  }
+
+  function begin(operation: 'save' | 'test'): void {
+    setOperation(operation)
+    setProblem(undefined)
+    setApplied(false)
+    setResult(undefined)
+  }
+
+  async function runTest(): Promise<void> {
+    if (busy) return
+    begin('test')
+    try {
+      setResult(await api.testProxy(currentInput()))
+    } catch {
+      setResult({ success: false, problem: 'testFailed' })
+    } finally {
+      setOperation(null)
+    }
   }
 
   async function submit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault()
     if (busy) return
-    const config: NetworkProxyConfig = mode === 'pac' ? { mode, pacUrl }
-      : isManualProxyMode(mode) ? { mode, host, port: /^\d+$/.test(port.trim()) ? Number(port) : NaN }
-        : { mode }
-    setBusy(true)
-    setProblem(undefined)
-    setApplied(false)
+    begin('save')
     try {
-      const result = await saveProxy({
-        config,
-        login: manual && authenticate ? { username, password } : undefined
-      })
+      const result = await api.saveProxy(currentInput())
       if (!result.success) {
         setProblem(result.problem)
         return
@@ -77,6 +103,7 @@ function ProxyForm({ initial, saveProxy }: {
       setAuthenticate(state.useAuthentication)
       setUsername(state.username)
       setPassword('')
+      if (state.testUrl !== null) setTestUrl(state.testUrl)
       if ('host' in state.config) {
         setHost(state.config.host)
         setPort(String(state.config.port))
@@ -87,7 +114,7 @@ function ProxyForm({ initial, saveProxy }: {
     } catch {
       setProblem('applyFailed')
     } finally {
-      setBusy(false)
+      setOperation(null)
     }
   }
 
@@ -126,12 +153,28 @@ function ProxyForm({ initial, saveProxy }: {
           )}
         </>
       )}
+      <label className="flex items-center gap-2 text-sm text-primary">
+        <input type="checkbox" checked={customTest} disabled={busy}
+          onChange={(event) => edit(setCustomTest)(event.target.checked)} />
+        {t('network.customTest')}
+      </label>
+      {customTest && <TextInput label={t('network.testUrl')} value={testUrl} onChange={edit(setTestUrl)}
+        type="url" maxLength={2048} variant="boxed" disabled={busy} />}
+      {!customTest && <p className="break-all text-xs text-muted">{t('network.defaultTest', { url: DEFAULT_NETWORK_TEST_URL })}</p>}
       {saved.unavailable && <p role="alert" className="text-xs text-today">{t('network.unavailable')}</p>}
       {problem && <p role="alert" className="text-xs text-today">{t(`network.problems.${problem}`)}</p>}
+      {result && <p role={result.success ? 'status' : 'alert'} className={result.success ? 'text-xs text-primary' : 'text-xs text-today'}>
+        {'status' in result
+          ? t(result.success ? 'network.testSuccess' : 'network.testStatusError', { status: result.status, ms: result.elapsedMs })
+          : t(`network.problems.${result.problem}`)}
+      </p>}
       <div className="flex items-center justify-end gap-2">
         {applied && <span role="status" className="text-xs text-muted">{t('network.applied')}</span>}
+        <button type="button" className="gc-btn" disabled={busy} onClick={() => void runTest()}>
+          {t(operation === 'test' ? 'network.testing' : 'network.test')}
+        </button>
         <button type="submit" className="gc-btn-primary" disabled={busy}>
-          {t(busy ? 'network.saving' : 'network.save')}
+          {t(operation === 'save' ? 'network.saving' : 'network.save')}
         </button>
       </div>
     </form>

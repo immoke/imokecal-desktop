@@ -15,6 +15,10 @@ export const resources = {
         pacUrl: 'PAC script URL', host: 'Proxy address', port: 'Port',
         authenticate: 'Proxy requires authentication', username: 'Username', password: 'Password',
         keepPassword: 'Leave blank to keep the saved password',
+        customTest: 'Use a custom test URL', testUrl: 'Test URL', defaultTest: 'Default test URL {{url}}',
+        test: 'Test connection', testing: 'Testing…',
+        testSuccess: 'Connection succeeded (HTTP {{status}}, {{ms}} ms)',
+        testStatusError: 'Connection test failed (HTTP {{status}}, {{ms}} ms)',
         save: 'Save network settings', saving: 'Saving…', applied: 'Saved and applied',
         loading: 'Loading network settings…', loadFailed: 'Could not load network settings.',
         unavailable: 'The saved proxy is unavailable. Check the settings and save again.',
@@ -24,8 +28,11 @@ export const resources = {
           invalidPort: 'Enter a port between 1 and 65535.',
           invalidPac: 'Enter a valid HTTP or HTTPS PAC script URL.',
           invalidLogin: 'Enter a valid proxy username and password.',
+          invalidTestUrl: 'Enter a valid HTTP or HTTPS test URL without embedded credentials.',
           keyring: 'The system could not securely save the proxy password.',
-          applyFailed: 'Could not apply the network settings.'
+          applyFailed: 'Could not apply the network settings.',
+          testBusy: 'A connection test is already running.', testTimeout: 'The connection test timed out.',
+          testFailed: 'Connection failed. Check the proxy settings and test URL.'
         }
       },
       tray: {

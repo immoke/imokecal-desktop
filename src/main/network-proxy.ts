@@ -2,16 +2,18 @@ import { isIP } from 'node:net'
 import { session } from 'electron'
 import { Agent, ProxyAgent, Socks5ProxyAgent, type Dispatcher } from 'undici'
 import {
-  DEFAULT_NETWORK_PROXY, isManualProxyMode, type ManualProxy, type NetworkProxyConfig,
-  type NetworkProxyProblem, type NetworkProxySaveResult, type NetworkProxyState
+  DEFAULT_NETWORK_PROXY, DEFAULT_NETWORK_TEST_URL, isManualProxyMode, type ManualProxy, type NetworkProxyConfig,
+  type NetworkProxyProblem, type NetworkProxySaveResult, type NetworkProxyState, type NetworkProxyTestResult
 } from '@shared/network-proxy'
 import type { ISqliteDatabase } from './db/sqlite-driver'
+import { releaseVersion } from './release-version'
 import { EncryptionUnavailableError, SecureStore } from './secure-store'
 import type { HttpTransport } from './sync/http'
 
 const CONFIG_KEY = 'network-proxy:config'
 const FORBIDDEN_HOST = /[\s/\\@?#%]/
 const CONTROL_CHARACTER = /\p{Cc}/u
+const PROBE_TIMEOUT_MS = 10_000
 
 interface ProxyLogin {
   username: string
@@ -21,12 +23,14 @@ interface ProxyLogin {
 interface StoredProxy {
   config: NetworkProxyConfig
   useAuthentication: boolean
+  testUrl: string | null
 }
 
 interface Route {
   fetch: HttpTransport
   dispatcher?: Dispatcher
   pacSlot?: number
+  closeConnections?: () => Promise<void>
 }
 
 class ProxyConfigurationError extends Error {
@@ -71,6 +75,15 @@ function identicalManualProxy(config: NetworkProxyConfig, next: ManualProxy): bo
   return 'host' in config && config.mode === next.mode && config.host === next.host && config.port === next.port
 }
 
+function testAddress(value: unknown): string | null {
+  if (value === null) return null
+  const url = typeof value === 'string' && value.length <= 2048 ? URL.parse(value.trim()) : null
+  if (!url || !['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.hash) {
+    throw new ProxyConfigurationError('invalidTestUrl')
+  }
+  return url.href
+}
+
 function proxyLogin(value: unknown, config: ManualProxy, prior: ProxyLogin | null): ProxyLogin {
   const input = recordOf(value)
   const username = typeof input.username === 'string' ? input.username.trim() : ''
@@ -102,9 +115,10 @@ function nodeRoute(dispatcher: Dispatcher): Route {
  */
 export class NetworkProxy {
   private readonly credentials: SecureStore
-  private stored: StoredProxy = { config: DEFAULT_NETWORK_PROXY, useAuthentication: false }
+  private stored: StoredProxy = { config: DEFAULT_NETWORK_PROXY, useAuthentication: false, testUrl: null }
   private route?: Route
   private unavailable = false
+  private testing = false
   private pending: Promise<unknown> = Promise.resolve()
 
   constructor(private readonly db: ISqliteDatabase) {
@@ -116,7 +130,10 @@ export class NetworkProxy {
       const row = this.db.prepare('SELECT value FROM settings WHERE key = ?').get<{ value: string }>(CONFIG_KEY)
       if (row) {
         const value = recordOf(JSON.parse(row.value))
-        this.stored = { config: proxyConfig(value.config), useAuthentication: value.useAuthentication === true }
+        this.stored = {
+          config: proxyConfig(value.config), useAuthentication: value.useAuthentication === true,
+          testUrl: testAddress(value.testUrl ?? null)
+        }
       }
       const login = this.stored.useAuthentication ? this.credentials.getProxyLogin() : null
       if (this.stored.useAuthentication && !login) throw new EncryptionUnavailableError()
@@ -147,20 +164,50 @@ export class NetworkProxy {
     return save
   }
 
+  async test(value: unknown): Promise<NetworkProxyTestResult> {
+    if (this.testing) return { success: false, problem: 'testBusy' }
+    this.testing = true
+    const signal = AbortSignal.timeout(PROBE_TIMEOUT_MS)
+    let route: Route | undefined
+    try {
+      const { config, login, testUrl } = this.readInput(value)
+      route = await this.prepareRoute(config, login, true)
+      const start = performance.now()
+      const response = await route.fetch(testUrl ?? DEFAULT_NETWORK_TEST_URL, {
+        method: 'GET', redirect: 'manual', credentials: 'omit', cache: 'no-store', signal,
+        headers: { 'User-Agent': `Mozilla/5.0 (iMoke-Calendar/${releaseVersion()})` }
+      })
+      const elapsedMs = Math.round(performance.now() - start)
+      await response.body?.cancel().catch(() => {})
+      return { success: testUrl === null ? response.status === 204 : response.ok, status: response.status, elapsedMs }
+    } catch (error) {
+      return { success: false, problem: error instanceof ProxyConfigurationError ? error.problem
+        : signal.aborted ? 'testTimeout' : 'testFailed' }
+    } finally {
+      await route?.dispatcher?.destroy().catch(() => {})
+      await route?.closeConnections?.().catch(() => {})
+      this.testing = false
+    }
+  }
+
+  private readInput(value: unknown): { config: NetworkProxyConfig; login: ProxyLogin | null; testUrl: string | null } {
+    const { config: request, login: requestedLogin, testUrl } = recordOf(value)
+    const config = proxyConfig(request)
+    let login: ProxyLogin | null = null
+    if (requestedLogin !== undefined) {
+      if (!('host' in config)) throw new ProxyConfigurationError('invalidLogin')
+      const oldLogin = identicalManualProxy(this.stored.config, config) && this.stored.useAuthentication
+        ? this.credentials.getProxyLogin() : null
+      login = proxyLogin(requestedLogin, config, oldLogin)
+    }
+    return { config, login, testUrl: testUrl === undefined ? this.stored.testUrl : testAddress(testUrl) }
+  }
+
   private async apply(value: unknown): Promise<NetworkProxySaveResult> {
     let route: Route | undefined
     try {
-      const { config: request, login: requestedLogin } = recordOf(value)
-      const config = proxyConfig(request)
-      let login: ProxyLogin | null = null
-      if (requestedLogin !== undefined) {
-        if (!('host' in config)) throw new ProxyConfigurationError('invalidLogin')
-        const oldLogin = identicalManualProxy(this.stored.config, config) && this.stored.useAuthentication
-          ? this.credentials.getProxyLogin() : null
-        login = proxyLogin(requestedLogin, config, oldLogin)
-      }
-
-      const stored = { config, useAuthentication: login !== null }
+      const { config, login, testUrl } = this.readInput(value)
+      const stored = { config, testUrl, useAuthentication: login !== null }
       route = await this.prepareRoute(config, login)
       this.db.transaction(() => {
         if (login) this.credentials.storeProxyLogin(login)
@@ -184,18 +231,20 @@ export class NetworkProxy {
     }
   }
 
-  private async prepareRoute(config: NetworkProxyConfig, login: ProxyLogin | null): Promise<Route> {
+  private async prepareRoute(config: NetworkProxyConfig, login: ProxyLogin | null, testing = false): Promise<Route> {
     if (config.mode === 'direct') return nodeRoute(new Agent())
     if (config.mode === 'system' || config.mode === 'pac') {
       // Keep this session away from the UI and its cookies. Stage PAC changes in
       // the other slot so a failed save cannot change the current route.
       const slot = this.route?.pacSlot === 0 ? 1 : 0
-      const partition = config.mode === 'system' ? 'imokecal-network-system' : `imokecal-network-pac-${slot}`
+      const partition = testing ? 'imokecal-network-probe'
+        : config.mode === 'system' ? 'imokecal-network-system' : `imokecal-network-pac-${slot}`
       const network = session.fromPartition(partition, { cache: false })
-      if (config.mode === 'pac') await network.closeAllConnections()
+      if (testing || config.mode === 'pac') await network.closeAllConnections()
       await network.setProxy(config.mode === 'system' ? { mode: 'system' } : { mode: 'pac_script', pacScript: config.pacUrl })
       return {
         pacSlot: config.mode === 'pac' ? slot : undefined,
+        closeConnections: testing ? () => network.closeAllConnections() : undefined,
         fetch: (url, init) => network.fetch(url, { ...init, bypassCustomProtocolHandlers: true })
       }
     }

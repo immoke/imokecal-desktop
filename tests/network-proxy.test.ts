@@ -3,6 +3,8 @@ import { createSqliteDriver, type ISqliteDatabase } from '../src/main/db/sqlite-
 import { runMigrations } from '../src/main/db/database'
 import { SecureStore } from '../src/main/secure-store'
 import { NetworkProxy, proxyConfig } from '../src/main/network-proxy'
+import { releaseVersion } from '../src/main/release-version'
+import { DEFAULT_NETWORK_TEST_URL } from '../src/shared/network-proxy'
 
 const setProxy = vi.hoisted(() => vi.fn(async (_config: unknown) => {}))
 const nativeFetch = vi.hoisted(() => vi.fn(async () => new Response('native route')))
@@ -50,6 +52,23 @@ describe('network proxy settings', () => {
     expect(await proxy.save({ config: { mode: 'pac', pacUrl: 'https://proxy.example/proxy.pac' } })).toMatchObject({ success: true })
     expect(setProxy).toHaveBeenLastCalledWith({ mode: 'pac_script', pacScript: 'https://proxy.example/proxy.pac' })
     expect(await (await proxy.fetch('https://calendar.example.test', {})).text()).toBe('native route')
+  })
+
+  it('expects HTTP 204 from the default test address and does not follow redirects', async () => {
+    const request = vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(new Response(null, { status: 200 }))
+    const config = { mode: 'direct' }
+    expect(await proxy.test({ config })).toMatchObject({ success: true, status: 204, elapsedMs: expect.any(Number) })
+    expect(request).toHaveBeenCalledWith(DEFAULT_NETWORK_TEST_URL, expect.objectContaining({
+      method: 'GET', redirect: 'manual', credentials: 'omit', signal: expect.any(AbortSignal),
+      headers: { 'User-Agent': `Mozilla/5.0 (iMoke-Calendar/${releaseVersion()})` }
+    }))
+    expect(await proxy.test({ config })).toMatchObject({ success: false, status: 200 })
+    expect(await proxy.test({ config, testUrl: 'http://user:pass@proxy.example/check' }))
+      .toEqual({ success: false, problem: 'invalidTestUrl' })
+    expect(request).toHaveBeenCalledTimes(2)
+    expect(proxy.getState().testUrl).toBeNull()
   })
 
   it('encrypts credentials and never reuses an old password for a different endpoint', async () => {

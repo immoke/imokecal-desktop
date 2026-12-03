@@ -6,6 +6,7 @@
 
 - 设置新增「网络」，支持直连、跟随 Windows 系统代理、手动 HTTP 或 SOCKS5 代理，以及通过 HTTP 或 HTTPS 地址加载 PAC 脚本。默认直连，保存后立即生效。
 - 手动 HTTP 和 SOCKS5 代理支持账号密码认证。Windows 使用系统密钥加密保存代理密码。
+- 网络设置可在保存前测试连接，显示 HTTP 状态码和耗时。默认使用小米的 HTTPS 连通性检测地址，勾选「使用自定义测试地址」后可填写其他 HTTP 或 HTTPS 地址。
 - 应用内的日历和任务同步、ICS 订阅刷新、更新检查使用所选网络设置。发布 Windows 10/11 x64 绿色 ZIP。 [发行说明](docs/releases/1.2.0.8.md) · [GitHub 发行页](https://github.com/immoke/imokecal-desktop/releases/tag/v1.2.0.8)
 
 ## 1.2.0.7

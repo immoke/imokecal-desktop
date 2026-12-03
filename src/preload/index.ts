@@ -5,7 +5,8 @@ import type { Calendar, CreateEventInput, UpdateEventInput, EventException } fro
 const imokecalApi: ImokecalAPI = {
   network: {
     getProxy: () => ipcRenderer.invoke(IPC_CHANNELS.NETWORK.GET_PROXY),
-    saveProxy: (input) => ipcRenderer.invoke(IPC_CHANNELS.NETWORK.SAVE_PROXY, input)
+    saveProxy: (input) => ipcRenderer.invoke(IPC_CHANNELS.NETWORK.SAVE_PROXY, input),
+    testProxy: (input) => ipcRenderer.invoke(IPC_CHANNELS.NETWORK.TEST_PROXY, input)
   },
   app: {
     getVersion: () => ipcRenderer.invoke(IPC_CHANNELS.APP.GET_VERSION),

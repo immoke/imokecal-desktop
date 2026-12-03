@@ -89,6 +89,7 @@ const addFeed = (page: Page, pathname: string) => page.evaluate(async (path) => 
 
 test('saves HTTP credentials in Network settings and actually routes requests through HTTP, SOCKS5 and PAC', async () => {
   const requests: { path: string; authorization?: string }[] = []
+  const probeAgents: (string | undefined)[] = []
   let pacLoads = 0
   let httpPort = 0
   const davReads: { method: string; authorization?: string }[] = []
@@ -117,8 +118,13 @@ test('saves HTTP credentials in Network settings and actually routes requests th
       return
     }
     requests.push({ path, authorization: request.headers['proxy-authorization'] })
-    if (/\/http(-reopened)?\.ics$/.test(path) && request.headers['proxy-authorization'] !== authorization) {
+    if (/\/(?:probe|pac-check)$/.test(path)) probeAgents.push(request.headers['user-agent'])
+    if (/\/(?:http(?:-reopened)?\.ics|probe)$/.test(path) && request.headers['proxy-authorization'] !== authorization) {
       response.writeHead(407, { 'Proxy-Authenticate': 'Basic realm="fixture"' }).end()
+    } else if (path.endsWith('/probe')) {
+      response.writeHead(204).end()
+    } else if (path.endsWith('/unavailable')) {
+      response.writeHead(503).end()
     } else {
       response.writeHead(200, { 'Content-Type': 'text/calendar' }).end(ics)
     }
@@ -140,16 +146,40 @@ test('saves HTTP credentials in Network settings and actually routes requests th
     await page.getByRole('checkbox', { name: 'Proxy requires authentication' }).check()
     await page.getByLabel('Username', { exact: true }).fill(username)
     await page.getByLabel('Password', { exact: true }).fill(password)
+    const customTest = page.getByRole('checkbox', { name: 'Use a custom test URL' })
+    const testUrl = page.getByRole('textbox', { name: 'Test URL', exact: true })
+    const testButton = page.getByRole('button', { name: 'Test connection', exact: true })
+    await expect(customTest).not.toBeChecked()
+    await expect(testUrl).not.toBeVisible()
+    await expect(page.getByText('Default test URL https://connect.rom.miui.com/generate_204')).toBeVisible()
+    await customTest.check()
+    await testUrl.fill(`http://${fixtureHost}/unavailable`)
+    await testButton.click()
+    await expect(page.getByRole('alert').filter({ hasText: 'Connection test failed (HTTP 503' })).toBeVisible()
+    await testUrl.fill(`http://${fixtureHost}/probe`)
+    await testButton.click()
+    await expect(page.getByRole('status').filter({ hasText: 'Connection succeeded (HTTP 204' })).toBeVisible()
+    expect(requests).toContainEqual({ path: `http://${fixtureHost}/probe`, authorization })
+    expect(await page.evaluate(() => window.imokecal.network.getProxy()))
+      .toMatchObject({ config: { mode: 'direct' }, hasPassword: false, testUrl: null })
+    await customTest.uncheck()
+    await expect(testUrl).not.toBeVisible()
+    await customTest.check()
+    await expect(testUrl).toHaveValue(`http://${fixtureHost}/probe`)
     await page.getByRole('button', { name: 'Save network settings' }).click()
     await expect(page.getByRole('status').filter({ hasText: 'Saved and applied' })).toBeVisible()
     await expect(page.getByLabel('Password', { exact: true })).toHaveValue('')
+    await testButton.click()
+    await expect(page.getByRole('status').filter({ hasText: 'Connection succeeded (HTTP 204' })).toBeVisible()
     expect(await addFeed(page, 'http')).toBe('http')
     expect(requests).toContainEqual({ path: `http://${fixtureHost}/http.ics`, authorization })
 
     await running.close()
     running = await launchApp({ profile })
     const restored = await running.page.evaluate(() => window.imokecal.network.getProxy())
-    expect(restored).toMatchObject({ config: { mode: 'http', port: httpPort }, username, hasPassword: true })
+    expect(restored).toMatchObject({
+      config: { mode: 'http', port: httpPort }, username, hasPassword: true, testUrl: `http://${fixtureHost}/probe`
+    })
     expect(JSON.stringify(restored)).not.toContain(password)
     expect(await addFeed(running.page, 'http-reopened')).toBe('http-reopened')
 
@@ -161,6 +191,16 @@ test('saves HTTP credentials in Network settings and actually routes requests th
     expect(await addFeed(running.page, 'socks')).toBe('socks')
     expect(socks.counts()).toMatchObject({ authenticated: 1, forwarded: 1 })
     expect(requests).toContainEqual({ path: '/socks.ics', authorization: undefined })
+
+    const pacProbe = await running.page.evaluate(({ proxyUrl, checkUrl }) => window.imokecal.network.testProxy({
+      config: { mode: 'pac', pacUrl: proxyUrl }, testUrl: checkUrl
+    }), { proxyUrl: `http://127.0.0.1:${httpPort}/proxy.pac`, checkUrl: `http://${fixtureHost}/pac-check` })
+    expect(pacProbe).toMatchObject({ success: true, status: 200 })
+    expect(requests).toContainEqual({ path: `http://${fixtureHost}/pac-check`, authorization: undefined })
+    const version = await running.page.evaluate(() => window.imokecal.app.getVersion())
+    expect(probeAgents).toEqual(Array(3).fill(`Mozilla/5.0 (iMoke-Calendar/${version})`))
+    expect(await running.page.evaluate(() => window.imokecal.network.getProxy()))
+      .toMatchObject({ config: { mode: 'socks5' }, testUrl: `http://${fixtureHost}/probe` })
 
     const pac = await running.page.evaluate((url) => window.imokecal.network.saveProxy({
       config: { mode: 'pac', pacUrl: url }

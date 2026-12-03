@@ -7,6 +7,10 @@ export const zhCN = {
     pacUrl: 'PAC 脚本网址', host: '代理地址', port: '端口',
     authenticate: '代理需要身份验证', username: '用户名', password: '密码',
     keepPassword: '留空则保留已保存的密码',
+    customTest: '使用自定义测试地址', testUrl: '测试地址', defaultTest: '默认测试地址 {{url}}',
+    test: '测试连接', testing: '正在测试…',
+    testSuccess: '连接成功（HTTP {{status}}，{{ms}} 毫秒）',
+    testStatusError: '测试未通过（HTTP {{status}}，{{ms}} 毫秒）',
     save: '保存网络设置', saving: '正在保存…', applied: '已保存并生效',
     loading: '正在读取网络设置…', loadFailed: '无法读取网络设置。',
     unavailable: '已保存的代理无法加载。请检查设置后重新保存。',
@@ -16,8 +20,11 @@ export const zhCN = {
       invalidPort: '请输入 1 到 65535 之间的端口号。',
       invalidPac: '请输入有效的 HTTP 或 HTTPS PAC 脚本网址。',
       invalidLogin: '请输入有效的代理用户名和密码。',
+      invalidTestUrl: '请输入有效的 HTTP 或 HTTPS 测试地址，地址中请勿包含账号密码。',
       keyring: '系统无法安全保存代理密码。',
-      applyFailed: '无法应用网络设置。'
+      applyFailed: '无法应用网络设置。',
+      testBusy: '连接测试正在进行。', testTimeout: '连接测试超时。',
+      testFailed: '连接失败，请检查代理设置和测试地址。'
     }
   },
   tray: {
