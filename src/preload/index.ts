@@ -74,6 +74,7 @@ const imokecalApi: ImokecalAPI = {
       ipcRenderer.invoke(IPC_CHANNELS.CALENDAR.CREATE, data),
     synologyAccounts: () => ipcRenderer.invoke(IPC_CHANNELS.CALENDAR.SYNOLOGY_ACCOUNTS),
     createSynology: (accountId, data) => ipcRenderer.invoke(IPC_CHANNELS.CALENDAR.CREATE_SYNOLOGY, accountId, data),
+    deleteSynology: (id) => ipcRenderer.invoke(IPC_CHANNELS.CALENDAR.DELETE_SYNOLOGY, id),
     update: (id: string, data: Partial<Pick<Calendar, 'name' | 'color' | 'isVisible'>>) =>
       ipcRenderer.invoke(IPC_CHANNELS.CALENDAR.UPDATE, id, data),
     delete: (id: string, options?: { moveEventsTo?: string }) =>

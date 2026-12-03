@@ -17,7 +17,8 @@ interface AppSidebarProps {
   onSetCalendarsVisibility: (changes: { id: string; isVisible: boolean }[]) => void
   onChangeCalendarColor: (cal: Calendar, hex: string) => void
   onOpenAccount: (accountId: string | null) => void
-  onAddCalendar: () => void
+  onAddCalendar: (accountId?: string) => void
+  onDeleteCalendar: (calendar: Calendar, synology: boolean) => void
   afterCalendars?: React.ReactNode
 }
 
@@ -35,6 +36,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
   onChangeCalendarColor,
   onOpenAccount,
   onAddCalendar,
+  onDeleteCalendar,
   afterCalendars
 }) => {
   return (
@@ -55,6 +57,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         onChangeColor={onChangeCalendarColor}
         onOpenAccount={onOpenAccount}
         onAddCalendar={onAddCalendar}
+        onDeleteCalendar={onDeleteCalendar}
       />
       {afterCalendars}
     </aside>

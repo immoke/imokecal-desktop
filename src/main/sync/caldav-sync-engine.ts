@@ -1,7 +1,7 @@
 import type { ISqliteDatabase } from '../db/sqlite-driver'
 import { SecureStore } from '../secure-store'
 import { CalDavAdapter, type CalDavCredentials, type CalDavItem } from './caldav-adapter'
-import { mayCarryCredentials } from './caldav-discover'
+import { isSynologyCalDav, isSynologyTaskInbox, mayCarryCredentials } from './caldav-discover'
 import { LOCAL_ACCOUNT_ID } from '../db/repos/detach-account'
 import { describeError } from './http'
 import { parseIcsContent } from '../ics/parse-ics'
@@ -44,12 +44,12 @@ export class CalDavSyncEngine {
   ): Promise<{ calendars: { id: string; ctag?: string }[]; calendarListChanged: boolean }> {
     const adapter = new CalDavAdapter(creds)
     const descriptors = await adapter.discoverCalendars(true)
+    const synology = isSynologyCalDav(new URL(creds.url), creds.username, creds.provider)
     const now = new Date().toISOString()
     const calendars: { id: string; ctag?: string }[] = []
     let calendarListChanged = false
 
     for (const desc of descriptors) {
-      if (desc.supportsTasks === true && desc.supportsEvents === false) continue
       const calId = desc.href
       const name = desc.displayName || 'CalDAV Calendar'
       const color = desc.color || '#10b981'
@@ -61,6 +61,11 @@ export class CalDavSyncEngine {
       // or domain); nothing else of this server's is a calendar it can sync,
       // and no other provider's or the app's own ids are such URLs.
       if (!mayCarryCredentials(creds.url, calId)) continue
+      if (desc.supportsTasks === true && desc.supportsEvents === false || synology && isSynologyTaskInbox(new URL(calId))) {
+        // Older builds could cache task lists in the event calendar list.
+        if (this.syncStateRepo.markCalDavCalendarMissing(calId, accountId)) calendarListChanged = true
+        continue
+      }
 
       const existing = this.db
         .prepare('SELECT id, account_id FROM calendars WHERE id = ?')
@@ -112,7 +117,8 @@ export class CalDavSyncEngine {
     ).all<{ id: string }>(accountId)
     for (const { id } of known) {
       if (listed.has(id)) continue
-      if (await adapter.isCalendarGone(id).catch(() => false)) {
+      const url = URL.parse(id)
+      if (synology && url && isSynologyTaskInbox(url) || await adapter.isCalendarGone(id).catch(() => false)) {
         if (this.syncStateRepo.markCalDavCalendarMissing(id, accountId)) calendarListChanged = true
       }
     }

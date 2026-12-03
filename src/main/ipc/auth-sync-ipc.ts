@@ -6,17 +6,20 @@ import { GoogleOAuthManager } from '../oauth/google-oauth'
 import { MicrosoftOAuthManager } from '../oauth/microsoft-oauth'
 import { activeOAuthClient, oauthClientInfo, saveOAuthClient } from '../oauth/oauth-clients'
 import { SecureStore } from '../secure-store'
-import { normalizeCalDavUrl, defaultCalDavName, sendsPasswordInClear } from '../sync/caldav-discover'
+import { normalizeCalDavUrl, defaultCalDavName, isSynologyCalDav, isSynologyTaskInbox, sendsPasswordInClear } from '../sync/caldav-discover'
 import { CalDavAdapter, type CalDavCredentials } from '../sync/caldav-adapter'
 import { resolveCalDavAccount } from '../sync/caldav-account-id'
 import { SyncWorker, type SyncOAuthClients } from '../sync/sync-worker'
 import { describeError } from '../sync/http'
 import { AccountsRepo } from '../db/repos/accounts-repo'
+import { CalendarsRepo } from '../db/repos/calendars-repo'
 import { detachAccount } from '../db/repos/detach-account'
+import { removeCalendar } from '../db/repos/remove-calendar'
 import { settleDefaultCalendar } from '../db/repos/default-calendar'
+import { SyncStateRepo } from '../db/repos/sync-state-repo'
 import type { CalendarAccount } from '@shared/event-model'
 import { listTaskServerSignIns, saveTaskServer } from '../task-servers'
-import { createSynologyEventCalendar } from '../sync/synology-calendars'
+import { createSynologyEventCalendar, deleteSynologyEventCalendar } from '../sync/synology-calendars'
 
 let syncWorkerInstance: SyncWorker | null = null
 
@@ -65,16 +68,15 @@ export function registerAuthSyncIpcHandlers(): void {
   const msOAuth = new MicrosoftOAuthManager(db)
   const secureStore = new SecureStore(db)
   const accounts = new AccountsRepo(db)
+  const calendarsRepo = new CalendarsRepo(db)
+  const deletingCalendars = new Set<string>()
 
   const calendarConnections = (): SavedConnection[] => accounts.listActive('caldav').flatMap((account) => {
-    const credentials = secureStore.getToken<CalDavCredentials & { provider?: string }>(account.id)
+    const credentials = secureStore.getToken<CalDavCredentials>(account.id)
     if (!credentials || typeof credentials.url !== 'string' || !credentials.username || !credentials.password) return []
     const address = connectionAddress(credentials.url)
     if (!address) return []
-    const synology = credentials.provider === 'synology' ||
-      ((credentials.provider === undefined || credentials.provider === 'generic') &&
-        (/\/caldav\.php(?:\/|$)/i.test(address.pathname) ||
-          address.pathname.replace(/\/+$/, '').endsWith(`/caldav/${encodeURIComponent(credentials.username)}`)))
+    const synology = isSynologyCalDav(address, credentials.username, credentials.provider)
     return [{ id: account.id, name: account.name, address, username: credentials.username, password: credentials.password, synology }]
   })
   const taskConnections = (): SavedConnection[] => listTaskServerSignIns().flatMap((server) => {
@@ -83,6 +85,18 @@ export function registerAuthSyncIpcHandlers(): void {
       ? [{ id: server.id, name: server.name, address, username: server.username, password: server.password }]
       : []
   })
+
+  const cachedInboxRows = db.prepare("SELECT id, account_id FROM calendars WHERE lower(rtrim(id, '/')) GLOB '*/home_todo'")
+    .all<{ id: string; account_id: string }>()
+  if (cachedInboxRows.length) {
+    const synologyAccounts = new Set(calendarConnections().filter((account) => account.synology).map((account) => account.id))
+    const states = new SyncStateRepo(db)
+    let changed = false
+    for (const row of cachedInboxRows) {
+      if (synologyAccounts.has(row.account_id) && states.markCalDavCalendarMissing(row.id, row.account_id)) changed = true
+    }
+    if (changed) settleDefaultCalendar(db)
+  }
 
   if (!syncWorkerInstance) {
     initSync(() => ({
@@ -105,6 +119,7 @@ export function registerAuthSyncIpcHandlers(): void {
   ipcMain.removeHandler(IPC_CHANNELS.AUTH.CLEAR_OAUTH_CLIENT)
   ipcMain.removeHandler(IPC_CHANNELS.CALENDAR.SYNOLOGY_ACCOUNTS)
   ipcMain.removeHandler(IPC_CHANNELS.CALENDAR.CREATE_SYNOLOGY)
+  ipcMain.removeHandler(IPC_CHANNELS.CALENDAR.DELETE_SYNOLOGY)
   for (const channel of Object.values(IPC_CHANNELS.CONNECTIONS)) ipcMain.removeHandler(channel)
   ipcMain.removeHandler(IPC_CHANNELS.SYNC.TRIGGER_NOW)
   ipcMain.removeHandler(IPC_CHANNELS.SYNC.GET_STATUS)
@@ -187,14 +202,19 @@ export function registerAuthSyncIpcHandlers(): void {
       throw new Error('Use https:// for this server: on http:// the password would cross the internet unencrypted')
     }
     const adapter = new CalDavAdapter({ url: normalizedUrl, username: input.username, password: input.password })
-    const found = await adapter.locateCalendarHome(Boolean(reused))
+    const found = await adapter.locateCalendarHome(true)
     // Discover the event collections before copying a task login. A server
     // must never nominate a different origin to receive an existing password.
     if (reused && connectionAddress(found.url)?.origin !== reused.address.origin) {
       throw new Error('The saved connection resolved to a different server')
     }
-    const calendars = reused ? found.calendars.filter((calendar) => calendar.supportsEvents !== false &&
-      connectionAddress(calendar.href)?.origin === reused.address.origin) : found.calendars
+    const synology = isSynologyCalDav(new URL(found.url), input.username, input.provider)
+    const calendars = found.calendars.filter((calendar) => {
+      const address = connectionAddress(calendar.href)
+      const taskOnly = calendar.supportsTasks === true && calendar.supportsEvents === false
+      return !taskOnly && (!reused || address?.origin === reused.address.origin && calendar.supportsEvents !== false) &&
+        !(synology && address && isSynologyTaskInbox(address))
+    })
     if (calendars.length === 0) throw new Error(`No calendars found at ${normalizedUrl}`)
 
     if (reused) {
@@ -291,6 +311,31 @@ export function registerAuthSyncIpcHandlers(): void {
     // Refresh the existing CalDAV collections after the server has accepted the create.
     // A later sync failure must not turn a successful create into a retry.
     syncWorkerInstance?.syncNow(accountId).catch(() => {})
+  })
+
+  ipcMain.handle(IPC_CHANNELS.CALENDAR.DELETE_SYNOLOGY, async (_event, id: unknown) => {
+    const calendar = typeof id === 'string' ? calendarsRepo.getCalendarById(id) : null
+    if (!calendar || calendar.isReadOnly || calendar.subscriptionUrl || calendar.holidayType) {
+      throw new Error('This calendar cannot be deleted on Synology')
+    }
+    const connection = calendarConnections().find((item) => item.synology && item.id === calendar.accountId)
+    if (!connection || connectionAddress(calendar.id)?.origin !== connection.address.origin) {
+      throw new Error('The Synology calendar does not belong to a connected account')
+    }
+    if (deletingCalendars.has(calendar.id)) throw new Error('This calendar is already being deleted')
+    deletingCalendars.add(calendar.id)
+    try {
+      const { address, username, password } = connection
+      const outcome = await deleteSynologyEventCalendar({ url: address.href, username, password }, calendar.id)
+      if (!outcome.success) return outcome
+      // Finish any in-flight pull before removing the cache so it cannot reinsert the deleted collection.
+      await syncWorkerInstance?.syncNow(connection.id).catch(() => {})
+      const current = db.prepare('SELECT account_id FROM calendars WHERE id = ?').get<{ account_id: string }>(calendar.id)
+      if (current?.account_id === connection.id) removeCalendar(db, calendar.id)
+      return outcome
+    } finally {
+      deletingCalendars.delete(calendar.id)
+    }
   })
 
   // Keep the data, drop the provider. See detachAccount for why the account row

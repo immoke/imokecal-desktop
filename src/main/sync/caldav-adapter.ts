@@ -57,6 +57,7 @@ export interface CalDavCredentials {
   url: string
   username: string
   password: string
+  provider?: string
 }
 
 export class CalDavAdapter {

@@ -218,6 +218,25 @@ describe('CalDAV sync', () => {
       .replace('/alex/personal/', new URL(href).pathname)
       .replace('<D:displayname>Personal</D:displayname>', `<D:displayname>${SAME_NAME}</D:displayname>`)
 
+    it('hides an old Synology task inbox by its collection id and keeps an event calendar named Inbox', async () => {
+      const home = new URL('/caldav.php/alex/', CREDS.url)
+      const inbox = new URL('home_todo/', home).href
+      const sameNameEventCalendar = new URL('project/', home).href
+      calendars.createCalendar({ id: inbox, accountId, name: 'Inbox', color: '#334455' })
+      const responseFor = (href: string) => listing(href)
+        .replace(`<D:displayname>${SAME_NAME}</D:displayname>`, '<D:displayname>Inbox</D:displayname>')
+      const both = responseFor(inbox).replace('</D:multistatus>',
+        `${responseFor(sameNameEventCalendar).match(/<D:response>.*<\/D:response>/)![0]}</D:multistatus>`)
+      vi.stubGlobal('fetch', vi.fn(async () => response(207, both)))
+
+      expect(await engine.syncCalendarList(accountId, { ...CREDS, url: home.href })).toMatchObject({
+        calendars: [{ id: sameNameEventCalendar }], calendarListChanged: true
+      })
+      expect(calendars.getCalendarById(inbox)).toBeNull()
+      expect(db.prepare('SELECT id FROM calendars WHERE id = ?').get(inbox)).toEqual({ id: inbox })
+      expect(calendars.getCalendarById(sameNameEventCalendar)?.name).toBe('Inbox')
+    })
+
     it('shows the reimported calendar, keeps the independent subscription, and preserves cached edits', async () => {
       const oldEvent = repo.createEvent({
         calendarId: CAL, title: 'Old draft', dtStartUtc: '2026-10-10T10:00:00Z', dtEndUtc: '2026-10-10T11:00:00Z'

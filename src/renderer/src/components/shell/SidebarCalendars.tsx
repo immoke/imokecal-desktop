@@ -2,11 +2,13 @@ import { LEGACY_SLUG } from '@shared/app-identity'
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { AlertTriangle, ChevronDown, ChevronRight, Download, Eye, MoreHorizontal, Plus, RefreshCw, Settings2, Focus } from 'lucide-react'
+import { AlertTriangle, ChevronDown, ChevronRight, Download, Eye, MoreHorizontal, Plus, RefreshCw, Settings2, Focus, Trash2 } from 'lucide-react'
 import type { Calendar, CalendarAccount } from '@shared/event-model'
 import {
+  canRemoveLocalCalendar,
   classifySyncError,
   groupCalendars,
+  isWritableCalendar,
   showAllChanges,
   showOnlyChanges,
   type CalendarGroup
@@ -25,7 +27,8 @@ interface SidebarCalendarsProps {
   /** Opens the accounts dialog, on this account's page when one is given -
    *  or, for `'subscriptions'`, on the subscriptions page. */
   onOpenAccount: (accountId: string | null) => void
-  onAddCalendar: () => void
+  onAddCalendar: (accountId?: string) => void
+  onDeleteCalendar: (calendar: Calendar, synology: boolean) => void
 }
 
 const COLLAPSED_KEY = 'imokecal.sidebar.collapsedGroups'
@@ -50,12 +53,24 @@ export const SidebarCalendars: React.FC<SidebarCalendarsProps> = ({
   onSetVisibility,
   onChangeColor,
   onOpenAccount,
-  onAddCalendar
+  onAddCalendar,
+  onDeleteCalendar
 }) => {
   const { t } = useTranslation()
   const [collapsed, setCollapsed] = useState<Set<string>>(readCollapsed)
   const [menuFor, setMenuFor] = useState<string | null>(null)
-  const groups = groupCalendars(accounts, calendars).filter((g) => g.calendars.length > 0)
+  const [synologyAccounts, setSynologyAccounts] = useState<Set<string>>(() => new Set())
+
+  useEffect(() => {
+    let active = true
+    void window.imokecal?.calendars?.synologyAccounts?.().then((available) => {
+      if (active) setSynologyAccounts(new Set(available.map(({ id }) => id)))
+    }).catch(() => {
+      if (active) setSynologyAccounts(new Set())
+    })
+    return () => { active = false }
+  }, [accounts])
+  const groups = groupCalendars(accounts, calendars).filter((g) => g.calendars.length > 0 || synologyAccounts.has(g.key))
   const anyHidden = calendars.some((c) => !c.isVisible)
   const accountErrors = useSyncStatus().status?.accountErrors ?? {}
 
@@ -89,7 +104,7 @@ export const SidebarCalendars: React.FC<SidebarCalendarsProps> = ({
         <button
           type="button"
           className="gc-icon-btn h-6 w-6"
-          onClick={onAddCalendar}
+          onClick={() => onAddCalendar()}
           title={t('calendarList.createCalendar')}
           aria-label={t('calendarList.createCalendar')}
         >
@@ -100,6 +115,7 @@ export const SidebarCalendars: React.FC<SidebarCalendarsProps> = ({
       {groups.map((group) => {
         const isCollapsed = collapsed.has(group.key)
         const syncError = group.account ? accountErrors[group.account.id] : undefined
+        const synology = synologyAccounts.has(group.key)
         return (
           <div key={group.key}>
             <div className="flex items-center">
@@ -123,6 +139,14 @@ export const SidebarCalendars: React.FC<SidebarCalendarsProps> = ({
                   onClick={() => onOpenAccount(group.account!.id)}
                 >
                   <AlertTriangle className="h-3 w-3" />
+                </button>
+              )}
+              {synology && (
+                <button type="button" className="gc-icon-btn h-6 w-6 shrink-0"
+                  onClick={() => onAddCalendar(group.key)}
+                  title={t('calendarList.createCalendarIn', { name: groupLabel(group) })}
+                  aria-label={t('calendarList.createCalendarIn', { name: groupLabel(group) })}>
+                  <Plus className="h-3.5 w-3.5" />
                 </button>
               )}
             </div>
@@ -204,6 +228,16 @@ export const SidebarCalendars: React.FC<SidebarCalendarsProps> = ({
                           ? t('subscriptions.manage')
                           : t('calendarList.accountSettings')}
                       </MenuItem>
+                      {(Boolean(cal.subscriptionUrl || cal.holidayType) ||
+                        group.kind === 'local' && canRemoveLocalCalendar(cal, calendars) ||
+                        synology && isWritableCalendar(cal)) && (
+                        <MenuItem icon={<Trash2 className="h-3.5 w-3.5" />} onClick={() => {
+                          setMenuFor(null)
+                          onDeleteCalendar(cal, synology)
+                        }}>
+                          {t(cal.subscriptionUrl || cal.holidayType ? 'subscriptions.unsubscribe' : 'accounts.deleteCalendar')}
+                        </MenuItem>
+                      )}
                     </CalendarMenu>
                   }
                 />

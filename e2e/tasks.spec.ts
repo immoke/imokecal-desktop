@@ -87,6 +87,8 @@ async function showCategories(page: Page) {
 async function listenForReuseTest(name: string, taskBodies?: string[]) {
   const requests = { events: 0, tasks: 0 }
   const createdCalendars: { name: string; color: string; href: string }[] = []
+  const deletedCalendars: string[] = []
+  const synologyId = (href: string) => href.replace(/^\/caldav\.php/, '')
   const server = createServer(async (request, response) => {
     if (request.method === 'POST' && request.url === '/webapi/entry.cgi') {
       const chunks: Buffer[] = []
@@ -107,6 +109,25 @@ async function listenForReuseTest(name: string, taskBodies?: string[]) {
         const color = JSON.parse(params.get('cal_color') ?? 'null')
         createdCalendars.push({ name, color, href: `${home}created-${createdCalendars.length + 1}/` })
         payload = { success: true }
+      } else if (authenticated && api === 'SYNO.Cal.Cal' && method === 'list' && params.get('cal_type') === '"all"') {
+        const ids = [`${home}calendar/`, ...createdCalendars.map((calendar) => calendar.href)]
+        const eventCalendars = ids.map((href, index) => ({
+          cal_type: 'event', cal_id: synologyId(href), original_cal_id: synologyId(href),
+          cal_privilege: 'RW', default_calendar: index === 0
+        }))
+        payload = { success: true, data: { list: [...eventCalendars, {
+          cal_type: 'todo', cal_id: synologyId(list), original_cal_id: synologyId(list),
+          cal_privilege: 'RW', default_calendar: true
+        }] } }
+      } else if (authenticated && api === 'SYNO.Cal.Cal' && method === 'delete') {
+        const calId = JSON.parse(params.get('cal_id') ?? 'null')
+        const index = createdCalendars.findIndex((calendar) => synologyId(calendar.href) === calId)
+        if (index < 0) payload = { success: false, error: { code: 9007 } }
+        else {
+          deletedCalendars.push(calId)
+          createdCalendars.splice(index, 1)
+          payload = { success: true }
+        }
       } else {
         payload = { success: false, error: { code: 9009 } }
       }
@@ -138,11 +159,12 @@ async function listenForReuseTest(name: string, taskBodies?: string[]) {
     url: `http://127.0.0.1:${address.port}${home}`,
     requests,
     createdCalendars,
+    deletedCalendars,
     close: () => new Promise<void>((resolve) => server.close(() => resolve()))
   }
 }
 
-test('unifies task categories and a sortable seven-day agenda and creates local and Synology calendars from the sidebar', async () => {
+test('unifies the task agenda and manages local and Synology calendars from the sidebar', async () => {
   const testInfo = test.info()
   const now = DateTime.local().setZone('Asia/Bangkok')
   function fixture(id: string, title: string, offset: number, completedAt?: string) {
@@ -176,13 +198,43 @@ test('unifies task categories and a sortable seven-day agenda and creates local 
       await expect(sidebar.getByText('Local category', { exact: true })).toBeVisible()
       expect(server.createdCalendars).toHaveLength(0)
 
-      await newCalendar.click()
+      await sidebar.getByRole('button', { name: 'Create calendar in Synology calendar', exact: true }).click()
       await form.getByLabel('Calendar name').fill('项目日历')
-      await form.getByRole('combobox', { name: 'Create in' }).selectOption({ label: 'Synology calendar · task-test' })
+      await expect(form.getByText('Create calendar in Synology calendar', { exact: true })).toBeVisible()
+      await expect(form.getByRole('combobox', { name: 'Create in' })).toHaveCount(0)
+      await expect(sidebar.getByRole('region', { name: 'Calendars', exact: true }).getByText('Synology fixture inbox')).toHaveCount(0)
       await form.getByRole('button', { name: 'Create calendar', exact: true }).click()
       await expect(sidebar.getByText('项目日历', { exact: true })).toBeVisible()
       expect(server.createdCalendars).toEqual([{ name: '项目日历', color: expect.stringMatching(/^#[\da-f]{6}$/i),
         href: `${home}created-1/` }])
+
+      const deleteDialog = page.getByRole('dialog', { name: 'Delete calendar', exact: true })
+      async function askDelete(name: string) {
+        await sidebar.getByRole('button', { name: `More options for ${name}`, exact: true }).click()
+        await page.getByRole('menuitem', { name: 'Delete calendar', exact: true }).click()
+        await expect(deleteDialog).toBeVisible()
+      }
+
+      await askDelete('Local category')
+      await deleteDialog.getByRole('button', { name: 'Delete calendar', exact: true }).click()
+      await expect(sidebar.getByText('Local category', { exact: true })).toHaveCount(0)
+
+      await askDelete('项目日历')
+      await expect(deleteDialog.getByText(/all its events from Synology/)).toBeVisible()
+      await deleteDialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+      expect(server.deletedCalendars).toEqual([])
+      await askDelete('项目日历')
+      await deleteDialog.getByRole('button', { name: 'Delete calendar', exact: true }).click()
+      await expect(deleteDialog).toHaveCount(0)
+      await expect(sidebar.getByText('项目日历', { exact: true })).toHaveCount(0)
+      expect(server.createdCalendars).toEqual([])
+      expect(server.deletedCalendars).toEqual(['/task-test/created-1/'])
+
+      await askDelete('Synology fixture calendar')
+      await deleteDialog.getByRole('button', { name: 'Delete calendar', exact: true }).click()
+      await expect(page.getByText('The default Synology calendar cannot be deleted.', { exact: true })).toBeVisible()
+      await deleteDialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+      expect(server.deletedCalendars).toHaveLength(1)
 
       await sidebar.getByRole('button', { name: 'Use for Tasks' }).click()
       await showCategories(page)
@@ -325,13 +377,25 @@ test('opens the Windows tray agenda, completes a task and syncs without opening 
       await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].close())
       await expect.poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)).toBe(0)
 
+      async function emitTray(type: 'click' | 'double-click' | 'right-click', panelLosesFocus = false) {
+        await app.evaluate(({ BrowserWindow }, { type, panelLosesFocus }) => {
+          const tray = (globalThis as typeof globalThis & { imokecalTestTray: import('electron').Tray }).imokecalTestTray
+          if (panelLosesFocus) BrowserWindow.getAllWindows()[0].emit('blur')
+          tray.emit(type, {}, { x: 120, y: 650, width: 16, height: 16 })
+        }, { type, panelLosesFocus })
+      }
+
       async function clickTray(type: 'click' | 'right-click') {
         const opened = app.waitForEvent('window')
-        await app.evaluate((_electron, eventType) => {
-          const tray = (globalThis as typeof globalThis & { imokecalTestTray: import('electron').Tray }).imokecalTestTray
-          tray.emit(eventType, {}, { x: 120, y: 650, width: 16, height: 16 })
-        }, type)
+        await emitTray(type)
         return opened
+      }
+
+      for (const type of ['click', 'double-click'] as const) {
+        const opened = await clickTray('click')
+        await expect(opened.getByRole('heading', { name: '最近日程' })).toBeVisible()
+        await emitTray(type, true)
+        await expect.poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)).toBe(0)
       }
 
       const agenda = await clickTray('click')

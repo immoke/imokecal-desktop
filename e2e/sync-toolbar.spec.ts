@@ -69,6 +69,13 @@ test('the toolbar refreshes all configured feeds or just the selected calendar',
     const error = page.locator('[data-sonner-toast][data-type="error"]')
     await expect(error.locator('[data-title]')).toHaveCSS('color', 'rgb(219, 222, 225)')
     await expect(error.locator('[data-description]')).toHaveCSS('color', 'rgb(232, 232, 232)')
+    const sidebar = page.getByRole('complementary')
+    await sidebar.getByRole('button', { name: 'Second online calendar 的更多选项', exact: true }).click()
+    await page.getByRole('menuitem', { name: '取消订阅', exact: true }).click()
+    const unsubscribe = page.getByRole('dialog', { name: '删除日历', exact: true })
+    await expect(unsubscribe.getByText('取消订阅“Second online calendar”？')).toBeVisible()
+    await unsubscribe.getByRole('button', { name: '取消订阅', exact: true }).click()
+    await expect(sidebar.getByText('Second online calendar', { exact: true })).toHaveCount(0)
     expect(running.errors).toEqual([])
   } finally {
     releaseResponse?.()

@@ -5,6 +5,7 @@
 import type {
   Calendar,
   CalendarAccount,
+  SynologyCalendarDeleteResult,
   CalendarEvent,
   EventException,
   EventSearchResult,
@@ -94,6 +95,7 @@ export const IPC_CHANNELS = {
     CREATE: 'imokecal:calendar:create',
     SYNOLOGY_ACCOUNTS: 'imokecal:calendar:synology-accounts',
     CREATE_SYNOLOGY: 'imokecal:calendar:create-synology',
+    DELETE_SYNOLOGY: 'imokecal:calendar:delete-synology',
     UPDATE: 'imokecal:calendar:update',
     DELETE: 'imokecal:calendar:delete',
     EVENT_COUNT: 'imokecal:calendar:event-count'
@@ -335,6 +337,7 @@ export interface ImokecalAPI {
     create: (data: { name: string; color: string }) => Promise<Calendar>
     synologyAccounts: () => Promise<Pick<CalendarAccount, 'id' | 'name' | 'email'>[]>
     createSynology: (accountId: string, data: { name: string; color: string }) => Promise<void>
+    deleteSynology: (id: string) => Promise<SynologyCalendarDeleteResult>
     update: (id: string, data: Partial<Pick<Calendar, 'name' | 'color' | 'isVisible'>>) => Promise<Calendar>
     /** Remove a calendar and its events, or with `moveEventsTo`, after moving
      *  its events there (a calendar on this computer only). The default

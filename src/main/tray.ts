@@ -6,6 +6,8 @@ import { mt, loadMainLocaleFromDb } from './i18n-main'
 import { devServerUrl, lockDownContents } from './web-contents-guard'
 import { windowBackground } from './window-background'
 
+const WINDOWS_TRAY_BLUR_DELAY_MS = 150
+
 let trayInstance: Tray | null = null
 let panel: BrowserWindow | null = null
 let panelView: 'agenda' | 'menu' | null = null
@@ -59,10 +61,22 @@ function showPanel(view: 'agenda' | 'menu', bounds: Rectangle | undefined = tray
   window.once('ready-to-show', () => {
     if (panel === window) window.show()
   })
+  let blurTimer: ReturnType<typeof setTimeout> | undefined
   window.on('blur', () => {
-    if (panel === window) closePanel()
+    if (panel !== window) return
+    if (process.platform !== 'win32') {
+      closePanel()
+      return
+    }
+    // Windows can blur the panel before delivering the tray click that closes it.
+    clearTimeout(blurTimer)
+    blurTimer = setTimeout(() => {
+      if (panel === window) closePanel()
+    }, WINDOWS_TRAY_BLUR_DELAY_MS)
   })
+  window.on('focus', () => clearTimeout(blurTimer))
   window.once('closed', () => {
+    clearTimeout(blurTimer)
     if (panel === window) {
       panel = null
       panelView = null
@@ -95,6 +109,10 @@ export function setupTray(showMainWindow: () => void): Tray {
   refreshTrayMenu()
   trayInstance.on('click', (_event, bounds) => showPanel('agenda', bounds))
   if (process.platform === 'win32') {
+    // Windows reports a quick second click as a double-click event.
+    trayInstance.on('double-click', () => {
+      if (panelView === 'agenda') closePanel()
+    })
     trayInstance.on('right-click', (_event, bounds) => showPanel('menu', bounds))
   }
   ipcMain.removeHandler(IPC_CHANNELS.TRAY.ACTION)

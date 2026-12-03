@@ -114,6 +114,7 @@ describe('IPC Channels and Contracts', () => {
       calendars: {
         synologyAccounts: async () => [],
         createSynology: async () => {},
+        deleteSynology: async () => ({ success: true }),
         list: async () => [],
         create: async (d) => ({
           id: 'c1',

@@ -105,6 +105,16 @@ export function defaultCalDavName(provider: CalDavProvider, normalizedUrl: strin
   }
 }
 
+export function isSynologyCalDav(url: URL, username: string, provider?: string): boolean {
+  return provider === 'synology' || ((provider === undefined || provider === 'generic') &&
+    (/\/caldav\.php(?:\/|$)/i.test(url.pathname) ||
+      url.pathname.replace(/\/+$/, '').endsWith(`/caldav/${encodeURIComponent(username)}`)))
+}
+
+export function isSynologyTaskInbox(url: URL): boolean {
+  return /\/home_todo\/?$/i.test(url.pathname)
+}
+
 /**
  * Simple XML tag value extractor from XML multistatus response
  */
@@ -215,7 +225,8 @@ export function parseCalDavMultistatus(xml: string, baseUrl: string): CalDavCale
 
     // Check if resource is a calendar (resourcetype has <calendar/>)
     const resourceType = extractXmlTagValue(resp, 'resourcetype') || ''
-    const isCalendar = resourceType.toLowerCase().includes('calendar')
+    const isCalendar = /<(?:[\w.-]+:)?calendar(?=[\s/>])/i.test(resourceType) &&
+      !/<(?:[\w.-]+:)?schedule-(?:inbox|outbox)(?=[\s/>])/i.test(resourceType)
 
     if (!isCalendar) continue
 

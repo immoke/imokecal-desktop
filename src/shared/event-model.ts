@@ -45,6 +45,10 @@ export interface Calendar {
   updatedAt: string
 }
 
+export type SynologyCalendarDeleteResult =
+  | { success: true }
+  | { success: false; reason: 'taskInbox' | 'taskList' | 'defaultCalendar' | 'sharedCalendar' | 'readOnly' | 'unmatched' }
+
 export type AttendeeResponseStatus = 'accepted' | 'declined' | 'tentative' | 'needsAction'
 
 /** The answers a guest can give an invitation. */

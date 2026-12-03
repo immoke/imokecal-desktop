@@ -441,6 +441,15 @@ export const zhCN = {
     removeFailed: '无法移除账户',
     deleteCalendar: '删除日历',
     deleteCalendarConfirm: '删除“{{name}}”？',
+    deleteSynologyCalendarConfirm: '要在群晖服务器上删除“{{name}}”及其中的所有日程吗？此操作会同步到其他客户端。',
+    synologyDeleteProblems: {
+      taskInbox: 'Inbox 是群晖默认任务清单，系统不允许删除。可在任务分类中查看。',
+      taskList: '这个分类属于群晖任务。请在任务分类中管理。',
+      defaultCalendar: '群晖系统默认日历无法删除。',
+      sharedCalendar: '其他人共享给你的群晖日历无法删除。',
+      readOnly: '此群晖日历为只读，你没有删除权限。',
+      unmatched: '群晖接口未返回与此 CalDAV 地址唯一对应的日历。请同步后重试，或在群晖网页检查。'
+    },
     removeCalendarQuestion_one: '如何处理 {{name}} 中的日程？',
     removeCalendarQuestion_other: '如何处理 {{name}} 中的 {{count}} 条日程？',
     removeCalendarMove: '移到其他日历',
@@ -585,6 +594,7 @@ export const zhCN = {
   calendarList: {
     title: '日历',
     createCalendar: '新建日历分类',
+    createCalendarIn: '在 {{name}} 新建日历',
     createIn: '创建位置',
     thisComputer: '此电脑',
     show: '显示 {{name}}',

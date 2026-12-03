@@ -437,6 +437,15 @@ export const resources = {
         removeFailed: 'Could not remove the account',
         deleteCalendar: 'Delete calendar',
         deleteCalendarConfirm: 'Delete "{{name}}"?',
+        deleteSynologyCalendarConfirm: 'Delete "{{name}}" and all its events from Synology? This change will sync to other clients.',
+        synologyDeleteProblems: {
+          taskInbox: 'Inbox is the default Synology task list and cannot be deleted. Find it under task categories.',
+          taskList: 'Manage this Synology task list under task categories.',
+          defaultCalendar: 'The default Synology calendar cannot be deleted.',
+          sharedCalendar: 'A Synology calendar shared with you cannot be deleted.',
+          readOnly: 'You do not have permission to delete this read-only Synology calendar.',
+          unmatched: 'Synology did not return a unique calendar for this CalDAV address. Sync again or check in Synology Calendar.'
+        },
         removeCalendarQuestion_one: 'What should happen to the event in {{name}}?',
         removeCalendarQuestion_other: 'What should happen to the {{count}} events in {{name}}?',
         removeCalendarMove: 'Move to another calendar',
@@ -569,6 +578,7 @@ export const resources = {
       calendarList: {
         title: 'Calendars',
         createCalendar: 'New calendar',
+        createCalendarIn: 'Create calendar in {{name}}',
         createIn: 'Create in',
         thisComputer: 'On this computer',
         show: 'Show {{name}}',

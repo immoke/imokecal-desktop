@@ -140,7 +140,7 @@ export const AccountsDialog: React.FC<AccountsDialogProps> = (props) => {
           {view.name === 'account' && <AccountDetailView {...page} accountId={view.accountId} />}
           {view.name === 'remove' && <RemoveAccountView {...page} accountId={view.accountId} />}
           {view.name === 'removeCalendar' && (
-            <RemoveCalendarView {...page} calendarId={view.calendarId} eventCount={view.eventCount} />
+            <RemoveCalendarView key={view.calendarId} {...page} calendarId={view.calendarId} eventCount={view.eventCount} synology={view.synology} />
           )}
           {view.name === 'add' && <ProviderPickView {...page} />}
           {view.name === 'connect' && (
@@ -150,7 +150,8 @@ export const AccountsDialog: React.FC<AccountsDialogProps> = (props) => {
             </div>
           )}
           {(view.name === 'local' || view.name === 'newCalendar') &&
-            <NewCalendarView key={view.name} {...page} chooseAccount={view.name === 'newCalendar'} />}
+            <NewCalendarView key={view.name} {...page} chooseAccount={view.name === 'newCalendar' && !view.accountId}
+              fixedAccountId={view.name === 'newCalendar' ? view.accountId : undefined} />}
           {view.name === 'holidays' && <HolidaysView {...page} />}
           {view.name === 'subscriptions' && <SubscriptionsView {...page} />}
           {view.name === 'choose' && <ChooseCalendarsView {...page} accountId={view.accountId} />}

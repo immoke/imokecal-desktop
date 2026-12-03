@@ -2,7 +2,7 @@ import type { ISqliteDatabase } from '../sqlite-driver'
 
 const CALDAV_MISSING = 'caldav:missing'
 
-/** Hidden from the app while the server no longer has the collection. */
+/** Hidden from the app while the server no longer offers this as an event collection. */
 export const MISSING_CALDAV_CALENDARS =
   `SELECT calendar_id FROM sync_state WHERE sync_status = '${CALDAV_MISSING}' AND calendar_id IS NOT NULL`
 

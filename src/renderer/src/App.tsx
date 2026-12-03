@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DateTime } from 'luxon'
 import { CheckCircle2, Circle, Copy, Pencil, Trash2 } from 'lucide-react'
-import type { ExpandedOccurrence } from '@shared/event-model'
+import type { Calendar, ExpandedOccurrence } from '@shared/event-model'
 import type { CalDavTask } from '@shared/task-model'
 import type { KeyCommand } from '@shared/keyboard-commands'
 import {
@@ -285,6 +285,17 @@ const CalendarApp: React.FC = () => {
   const handleNext = useCallback(() => page(1), [page])
   const stepMonths = useCallback((months: number) => setAnchorDate((date) => date.plus({ months })), [])
   const handleToday = useCallback(() => setAnchorDate(DateTime.local()), [])
+
+  async function requestCalendarDeletion(calendar: Calendar, synology: boolean) {
+    const api = window.imokecal?.calendars
+    if (!api) return
+    try {
+      const eventCount = synology || calendar.subscriptionUrl || calendar.holidayType ? 0 : await api.eventCount(calendar.id)
+      setAccountsDialog([{ name: 'removeCalendar', calendarId: calendar.id, eventCount, synology }])
+    } catch (error) {
+      showFriendlyError(error, t('accounts.calendarDeleteFailed'))
+    }
+  }
 
   function newCalendarTask(day?: DateTime) {
     if (!calendarTaskServer) return
@@ -646,7 +657,8 @@ const CalendarApp: React.FC = () => {
                     : [{ name: 'list' }]
               )
             }
-            onAddCalendar={() => setAccountsDialog([{ name: 'newCalendar' }])}
+            onAddCalendar={(accountId) => setAccountsDialog([{ name: 'newCalendar', accountId }])}
+            onDeleteCalendar={(calendar, synology) => void requestCalendarDeletion(calendar, synology)}
             afterCalendars={
               <SidebarTasks
                 workspace={taskWorkspace}

@@ -12,11 +12,11 @@ export type AccountsView =
   | { name: 'list' }
   | { name: 'account'; accountId: string }
   | { name: 'remove'; accountId: string }
-  | { name: 'removeCalendar'; calendarId: string; eventCount: number }
+  | { name: 'removeCalendar'; calendarId: string; eventCount: number; synology?: boolean }
   | { name: 'add' }
   | { name: 'connect'; provider: 'google' | 'graph' | 'icloud' | 'caldav' }
   | { name: 'local' }
-  | { name: 'newCalendar' }
+  | { name: 'newCalendar'; accountId?: string }
   | { name: 'holidays' }
   | { name: 'subscriptions' }
   | { name: 'choose'; accountId: string }

@@ -5,7 +5,7 @@ import type {
 } from '@shared/task-model'
 import { readTaskIcs, writeNewTaskIcs, writeTaskCompletion, writeTaskDetails } from '../ics/task-ics'
 import { CalDavAdapter, CalDavQueryError, CalDavTaskResourceError, type CalDavItem } from './caldav-adapter'
-import type { CalDavCalendarDescriptor } from './caldav-discover'
+import { isSynologyTaskInbox, type CalDavCalendarDescriptor } from './caldav-discover'
 
 interface ListedTask {
   task: CalDavTask
@@ -28,10 +28,6 @@ function sameDetails(task: CalDavTask | TaskCopy, details: TaskDetails): boolean
 
 function matchesSnapshot(before: ListedTask, resource: CalDavItem & { ics: string }): boolean {
   return before.etag ? before.etag === resource.etag : before.ics.trimEnd() === resource.ics.trimEnd()
-}
-
-function isInbox(url: URL): boolean {
-  return /\/home_todo\/?$/i.test(url.pathname)
 }
 
 // Some Synology installations expose the default task collection even when their
@@ -109,7 +105,7 @@ export class CalDavTaskSession {
       if (url.origin === home.origin && descriptor.supportsTasks !== false) candidates.set(url.href, descriptor)
     }
     const fallback = inboxFallback(home, username)
-    if (fallback && !Array.from(candidates.keys()).some((href) => isInbox(new URL(href)))) {
+    if (fallback && !Array.from(candidates.keys()).some((href) => isSynologyTaskInbox(new URL(href)))) {
       candidates.set(fallback, { href: fallback, displayName: '' })
     }
 
@@ -133,9 +129,9 @@ export class CalDavTaskSession {
         snapshot.set(row.task.id, row)
         tasks.push(row.task)
       }
-      if (descriptor.supportsTasks === true || tasks.length > 0 || isInbox(url)) {
+      if (descriptor.supportsTasks === true || tasks.length > 0 || isSynologyTaskInbox(url)) {
         const canEdit = !descriptor.isReadOnly && descriptor.supportsEvents !== true
-        lists.push({ id: href, name: descriptor.displayName, color: descriptor.color, canEdit, canDelete: canEdit && !isInbox(url), tasks })
+        lists.push({ id: href, name: descriptor.displayName, color: descriptor.color, canEdit, canDelete: canEdit && !isSynologyTaskInbox(url), tasks })
       }
     }
     this.snapshots.set(accountId, snapshot)

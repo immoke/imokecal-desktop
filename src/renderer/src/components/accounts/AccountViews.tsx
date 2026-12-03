@@ -190,7 +190,6 @@ export const AccountDetailView: React.FC<AccountsPageProps & { accountId: string
   const { t } = useTranslation()
   const label = useProviderLabel()
   const [paletteFor, setPaletteFor] = useState<string | null>(null)
-  const [deleting, setDeleting] = useState<string | null>(null)
   const [syncing, setSyncing] = useState(false)
 
   const account = props.accounts.find((a) => a.id === props.accountId)
@@ -214,28 +213,10 @@ export const AccountDetailView: React.FC<AccountsPageProps & { accountId: string
     }
   }
 
-  // An empty calendar is deleted after the confirmation here; one with events
-  // asks first what should happen to them, as removing an account does.
   const askDelete = async (cal: Calendar) => {
-    if (deleting === cal.id) {
-      setDeleting(null)
-      return
-    }
     try {
       const count = (await window.imokecal?.calendars?.eventCount(cal.id)) ?? 0
-      if (count > 0) props.push({ name: 'removeCalendar', calendarId: cal.id, eventCount: count })
-      else setDeleting(cal.id)
-    } catch (err) {
-      showFriendlyError(err, t('accounts.calendarDeleteFailed'))
-    }
-  }
-
-  const deleteCalendar = async (cal: Calendar) => {
-    try {
-      await window.imokecal?.calendars?.delete(cal.id)
-      setDeleting(null)
-      await props.refresh()
-      toast.success(t('accounts.calendarDeleted'), { description: cal.name })
+      props.push({ name: 'removeCalendar', calendarId: cal.id, eventCount: count })
     } catch (err) {
       showFriendlyError(err, t('accounts.calendarDeleteFailed'))
     }
@@ -324,20 +305,6 @@ export const AccountDetailView: React.FC<AccountsPageProps & { accountId: string
                   setPaletteFor(null)
                 }}
               />
-            )}
-            {deleting === cal.id && (
-              <div
-                className="mx-2 mb-2 flex items-center gap-2 border border-today/40 px-3 py-2 text-xs"
-                style={{ borderRadius: 'var(--radius-control)' }}
-              >
-                <span className="flex-1 text-primary">{t('accounts.deleteCalendarConfirm', { name: cal.name })}</span>
-                <button type="button" className="gc-btn" onClick={() => setDeleting(null)}>
-                  {t('common.cancel')}
-                </button>
-                <button type="button" className="gc-btn text-today" onClick={() => deleteCalendar(cal)}>
-                  {t('common.delete')}
-                </button>
-              </div>
             )}
           </div>
         ))}
@@ -451,10 +418,12 @@ export const RemoveAccountView: React.FC<AccountsPageProps & { accountId: string
  * events: keep them by moving them into another calendar, or delete them with
  * it. The calendar picked to start with is the one new events go into next.
  */
-export const RemoveCalendarView: React.FC<AccountsPageProps & { calendarId: string; eventCount: number }> = (props) => {
+export const RemoveCalendarView: React.FC<AccountsPageProps & { calendarId: string; eventCount: number; synology?: boolean }> = (props) => {
   const { t } = useTranslation()
   const calendar = props.calendars.find((c) => c.id === props.calendarId)
-  const { groups, preferred } = calendar
+  const subscription = Boolean(calendar?.subscriptionUrl || calendar?.holidayType)
+  const hasLocalEvents = !props.synology && !subscription && props.eventCount > 0
+  const { groups, preferred } = calendar && hasLocalEvents
     ? eventMoveTargets(calendar, props.accounts, props.calendars)
     : { groups: [], preferred: undefined }
   const [keep, setKeep] = useState(preferred !== undefined)
@@ -467,11 +436,17 @@ export const RemoveCalendarView: React.FC<AccountsPageProps & { calendarId: stri
   const target = groups.flatMap((g) => g.calendars).find((c) => c.id === targetId)
 
   const remove = async () => {
-    if (!window.imokecal?.calendars) return
+    const api = window.imokecal?.calendars
+    if (!api || busy) return
     setBusy(true)
     try {
       const moveTo = keep ? target : undefined
-      await window.imokecal.calendars.delete(calendar.id, moveTo ? { moveEventsTo: moveTo.id } : undefined)
+      if (props.synology) {
+        const result = await api.deleteSynology(calendar.id)
+        if (!result.success) throw new Error(t(`accounts.synologyDeleteProblems.${result.reason}`))
+      } else if (!(await api.delete(calendar.id, moveTo ? { moveEventsTo: moveTo.id } : undefined))) {
+        throw new Error(t('accounts.calendarDeleteFailed'))
+      }
       await props.refresh()
       toast.success(t('accounts.calendarDeleted'), {
         description: moveTo ? t('accounts.eventsMoved', { count: props.eventCount, name: moveTo.name }) : calendar.name
@@ -508,9 +483,12 @@ export const RemoveCalendarView: React.FC<AccountsPageProps & { calendarId: stri
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-primary">
-        {t('accounts.removeCalendarQuestion', { name: calendar.name, count: props.eventCount })}
+        {t(props.synology ? 'accounts.deleteSynologyCalendarConfirm'
+          : subscription ? 'subscriptions.unsubscribeConfirm'
+            : hasLocalEvents ? 'accounts.removeCalendarQuestion' : 'accounts.deleteCalendarConfirm',
+        { name: calendar.name, count: props.eventCount })}
       </p>
-      {option(
+      {hasLocalEvents && option(
         true,
         t('accounts.removeCalendarMove'),
         groups.length === 0,
@@ -527,14 +505,14 @@ export const RemoveCalendarView: React.FC<AccountsPageProps & { calendarId: stri
           </div>
         ) : undefined
       )}
-      {option(false, t('accounts.removeCalendarDelete'), false)}
+      {hasLocalEvents && option(false, t('accounts.removeCalendarDelete'), false)}
       <div className="flex justify-end gap-2 pt-1">
         <button type="button" className="gc-btn" onClick={props.back} disabled={busy}>
           {t('common.cancel')}
         </button>
         <button type="button" className="gc-btn text-today" onClick={remove} disabled={busy || (keep && !target)}>
           {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-          {t('accounts.deleteCalendar')}
+          {t(subscription ? 'subscriptions.unsubscribe' : 'accounts.deleteCalendar')}
         </button>
       </div>
     </div>
@@ -543,7 +521,7 @@ export const RemoveCalendarView: React.FC<AccountsPageProps & { calendarId: stri
 
 /* ----------------------------------------------------------- new local */
 
-export const NewCalendarView: React.FC<AccountsPageProps & { chooseAccount: boolean }> = (props) => {
+export const NewCalendarView: React.FC<AccountsPageProps & { chooseAccount: boolean; fixedAccountId?: string }> = (props) => {
   const { t } = useTranslation()
   const [name, setName] = useState('')
   const [color, setColor] = useState(() => {
@@ -551,7 +529,8 @@ export const NewCalendarView: React.FC<AccountsPageProps & { chooseAccount: bool
     return CALENDAR_COLOR_PALETTE.find((hex) => !used.has(hex.toLowerCase())) ?? CALENDAR_COLOR_PALETTE[0]
   })
   const [busy, setBusy] = useState(false)
-  const [accountId, setAccountId] = useState(LOCAL_ACCOUNT_ID)
+  const [accountId, setAccountId] = useState(props.fixedAccountId ?? LOCAL_ACCOUNT_ID)
+  const destination = props.fixedAccountId ? props.accounts.find((account) => account.id === props.fixedAccountId) : undefined
   const [synologyAccounts, setSynologyAccounts] = useState<Pick<CalendarAccount, 'id' | 'name' | 'email'>[]>([])
 
   useEffect(() => {
@@ -575,7 +554,7 @@ export const NewCalendarView: React.FC<AccountsPageProps & { chooseAccount: bool
       else await window.imokecal.calendars.createSynology(accountId, details)
       await props.refresh()
       toast.success(t('accounts.calendarCreated'), { description: name.trim() })
-      if (props.chooseAccount) props.close()
+      if (props.chooseAccount || props.fixedAccountId) props.close()
       else props.reset([{ name: 'list' }, { name: 'account', accountId: LOCAL_ACCOUNT_ID }])
     } catch (err) {
       showFriendlyError(err, t('accounts.calendarCreateFailed'))
@@ -597,6 +576,7 @@ export const NewCalendarView: React.FC<AccountsPageProps & { chooseAccount: bool
 
   return (
     <form className="flex flex-col gap-3" onSubmit={create}>
+      {destination && <p className="text-xs text-muted">{t('calendarList.createCalendarIn', { name: destination.name })}</p>}
       <TextInput
         variant="boxed"
         label={t('addAccount.local.name')}
