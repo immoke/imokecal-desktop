@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain } from 'electron'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { passwordStoreSwitch } from './password-store'
@@ -10,7 +10,8 @@ import { SettingsRepo, setSystemDefaults } from './db/repos/settings-repo'
 import { hasTray, setupTray } from './tray'
 import { initLog, log } from './log'
 import { startAutoBackups } from './auto-backup'
-import { describeError } from './sync/http'
+import { describeError, setHttpTransport } from './sync/http'
+import { NetworkProxy } from './network-proxy'
 import { registerReminderIpcHandlers } from './ipc/reminders-ipc'
 import { getSyncWorker } from './ipc/auth-sync-ipc'
 import { denyUnusedPermissions, devServerUrl, guardIpcSenders, lockDownContents } from './web-contents-guard'
@@ -237,6 +238,9 @@ if (!gotTheLock) {
       exit: (code) => app.exit(code)
     })
     if (!db) return
+    const networkProxy = new NetworkProxy(db)
+    setHttpTransport(networkProxy.fetch)
+    if (!(await networkProxy.start())) log('warn', 'Could not load the saved network proxy settings')
     try {
       refreshHolidayCalendars(db)
       settleExistingProfile(db)
@@ -249,6 +253,8 @@ if (!gotTheLock) {
     guardIpcSenders()
     denyUnusedPermissions()
     registerIpcHandlers()
+    ipcMain.handle(IPC_CHANNELS.NETWORK.GET_PROXY, () => networkProxy.getState())
+    ipcMain.handle(IPC_CHANNELS.NETWORK.SAVE_PROXY, (_event, input: unknown) => networkProxy.save(input))
     registerReminderIpcHandlers(showMainWindow)
     try {
       setupTray(showMainWindow)

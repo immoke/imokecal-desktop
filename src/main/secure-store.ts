@@ -2,6 +2,11 @@ import { safeStorage } from 'electron'
 import type { OAuthClient, OAuthProvider } from '@shared/oauth-client'
 import type { ISqliteDatabase } from './db/sqlite-driver'
 
+interface ProxyLogin {
+  username: string
+  password: string
+}
+
 export class EncryptionUnavailableError extends Error {
   constructor() {
     super('OS Keyring encryption is unavailable. Please unlock your system keychain before storing credentials.')
@@ -86,6 +91,18 @@ export class SecureStore {
 
   deleteOAuthClient(provider: OAuthProvider): void {
     this.remove(`oauth-client:${provider}`)
+  }
+
+  storeProxyLogin(login: ProxyLogin): void {
+    this.put('network-proxy:login', login)
+  }
+
+  getProxyLogin(): ProxyLogin | null {
+    return this.read<ProxyLogin>('network-proxy:login')
+  }
+
+  deleteProxyLogin(): void {
+    this.remove('network-proxy:login')
   }
 
   private put(key: string, data: unknown): void {

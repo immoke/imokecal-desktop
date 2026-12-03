@@ -27,6 +27,7 @@ import type { LocationSuggestion } from './location-suggestions'
 import type { AppLocale, AppSettings } from './settings-contract'
 import type { OAuthClientForm, OAuthClientInfo, OAuthProvider } from './oauth-client'
 import type { HolidayCalendarOption } from './holiday-calendars'
+import type { NetworkProxyInput, NetworkProxySaveResult, NetworkProxyState } from './network-proxy'
 import type {
   CalDavTask, CalDavTaskList, CalDavTaskListChange, CreateTaskInput, TaskDeleteResult,
   TaskServer, TaskServerInput, TaskUpdateResult, UpdateTaskInput
@@ -48,6 +49,10 @@ export const IPC_CHANNELS = {
     GET_ALL: 'imokecal:settings:get-all',
     GET: 'imokecal:settings:get',
     SET: 'imokecal:settings:set'
+  },
+  NETWORK: {
+    GET_PROXY: 'imokecal:network:get-proxy',
+    SAVE_PROXY: 'imokecal:network:save-proxy'
   },
   AUTH: {
     CONNECT_GOOGLE: 'imokecal:auth:connect-google',
@@ -257,6 +262,10 @@ export interface ReusableConnection {
 export type TrayAction = 'agenda' | 'calendar' | 'quit' | 'dismiss'
 
 export interface ImokecalAPI {
+  network: {
+    getProxy: () => Promise<NetworkProxyState>
+    saveProxy: (input: NetworkProxyInput) => Promise<NetworkProxySaveResult>
+  }
   app: {
     getVersion: () => Promise<string>
     getLocale: () => Promise<AppLocale>

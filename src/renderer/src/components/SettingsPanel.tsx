@@ -30,13 +30,15 @@ import { WEEK_START_CHOICES } from '@shared/week-start'
 import { APP_LANGUAGES, isAppLocale } from '@shared/settings-contract'
 import { CALENDAR_VIEWS } from '@shared/visible-range'
 import AppearanceSettings from './AppearanceSettings'
+import NetworkSettings from './NetworkSettings'
 
 /** `null` is the panel's root list; anything else is the one level below it. */
-export type SettingsSection = 'general' | 'appearance' | 'view' | 'tasks'
+export type SettingsSection = 'general' | 'appearance' | 'view' | 'tasks' | 'network'
 
 const SECTIONS: { id: SettingsSection; icon: typeof SlidersHorizontal }[] = [
   { id: 'appearance', icon: Palette },
   { id: 'general', icon: SlidersHorizontal },
+  { id: 'network', icon: Globe },
   { id: 'view', icon: CalendarRange },
   { id: 'tasks', icon: ListChecks }
 ]
@@ -399,6 +401,8 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = (props) => {
                   <AppearanceSettings />
                 </div>
               )}
+
+              {props.section === 'network' && <NetworkSettings />}
 
               {props.section === 'tasks' && (
                 <>

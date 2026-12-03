@@ -20,6 +20,9 @@ their respective `node_modules` directories inside `app.asar`.
   in `app.asar/node_modules/rrule/LICENCE`.
 - **lazy-val 1.0.5**, by Vladimir Krivosheev, declares the
   [MIT License](https://opensource.org/license/mit) in its package metadata.
+- **Undici** provides the manual HTTP and SOCKS5 proxy transports. Its
+  [MIT license](https://github.com/nodejs/undici/blob/main/LICENSE) is supplied
+  in `app.asar/node_modules/undici/LICENSE`.
 
 ## Font
 

@@ -3,6 +3,10 @@ import { IPC_CHANNELS, type ActiveReminder, type AppLocale, type ImokecalAPI } f
 import type { Calendar, CreateEventInput, UpdateEventInput, EventException } from '@shared/event-model'
 
 const imokecalApi: ImokecalAPI = {
+  network: {
+    getProxy: () => ipcRenderer.invoke(IPC_CHANNELS.NETWORK.GET_PROXY),
+    saveProxy: (input) => ipcRenderer.invoke(IPC_CHANNELS.NETWORK.SAVE_PROXY, input)
+  },
   app: {
     getVersion: () => ipcRenderer.invoke(IPC_CHANNELS.APP.GET_VERSION),
     getLocale: () => ipcRenderer.invoke(IPC_CHANNELS.APP.GET_LOCALE),

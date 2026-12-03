@@ -1,4 +1,25 @@
 export const zhCN = {
+  network: {
+    mode: '连接方式',
+    modes: { direct: '直连', system: '使用系统代理', http: 'HTTP 代理', socks5: 'SOCKS5 代理', pac: 'PAC 自动代理' },
+    scope: '此设置用于日历与任务同步、订阅、账户请求和检查更新。',
+    systemHint: '跟随本机的系统代理设置。',
+    pacUrl: 'PAC 脚本网址', host: '代理地址', port: '端口',
+    authenticate: '代理需要身份验证', username: '用户名', password: '密码',
+    keepPassword: '留空则保留已保存的密码',
+    save: '保存网络设置', saving: '正在保存…', applied: '已保存并生效',
+    loading: '正在读取网络设置…', loadFailed: '无法读取网络设置。',
+    unavailable: '已保存的代理无法加载。请检查设置后重新保存。',
+    problems: {
+      invalidMode: '请选择有效的连接方式。',
+      invalidHost: '请输入服务器名称或 IP 地址。',
+      invalidPort: '请输入 1 到 65535 之间的端口号。',
+      invalidPac: '请输入有效的 HTTP 或 HTTPS PAC 脚本网址。',
+      invalidLogin: '请输入有效的代理用户名和密码。',
+      keyring: '系统无法安全保存代理密码。',
+      applyFailed: '无法应用网络设置。'
+    }
+  },
   tray: {
     title: '最近日程', menu: '日历托盘菜单', open: '查看日历',
     openFull: '查看完整日历', quit: '退出', sync: '立即同步',
@@ -120,6 +141,7 @@ export const zhCN = {
     tabAppearance: '外观',
     tabView: '日历视图',
     tabTasks: '任务视图',
+    tabNetwork: '网络',
     defaultView: '默认日历视图',
     viewOption: { day: '日视图', week: '周视图', month: '月视图', year: '年视图', list: '列表视图' },
     tabCalendars: '日历与账户',

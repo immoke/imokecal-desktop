@@ -25,6 +25,12 @@ describe('IPC Channels and Contracts', () => {
   it('should fulfill ImokecalAPI contract mock implementation', async () => {
     let mockLocale: AppLocale = 'zh-CN'
     const mockImokecal: ImokecalAPI = {
+      network: {
+        getProxy: async () => ({
+          config: { mode: 'direct' }, useAuthentication: false, username: '', hasPassword: false, unavailable: false
+        }),
+        saveProxy: async () => ({ success: false, problem: 'applyFailed' })
+      },
       app: {
         getVersion: async () => '0.1.0',
         getLocale: async () => mockLocale,

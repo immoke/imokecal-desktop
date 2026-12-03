@@ -7,6 +7,27 @@ export const resources = {
   en: {
     translation: {
       appName: 'imokecal-desktop',
+      network: {
+        mode: 'Connection method',
+        modes: { direct: 'Direct connection', system: 'Use system proxy', http: 'HTTP proxy', socks5: 'SOCKS5 proxy', pac: 'PAC script' },
+        scope: 'Applies to calendar and task sync, subscriptions, account requests, and update checks.',
+        systemHint: 'Follows the proxy settings on this computer.',
+        pacUrl: 'PAC script URL', host: 'Proxy address', port: 'Port',
+        authenticate: 'Proxy requires authentication', username: 'Username', password: 'Password',
+        keepPassword: 'Leave blank to keep the saved password',
+        save: 'Save network settings', saving: 'Saving…', applied: 'Saved and applied',
+        loading: 'Loading network settings…', loadFailed: 'Could not load network settings.',
+        unavailable: 'The saved proxy is unavailable. Check the settings and save again.',
+        problems: {
+          invalidMode: 'Select a valid connection method.',
+          invalidHost: 'Enter a server name or IP address.',
+          invalidPort: 'Enter a port between 1 and 65535.',
+          invalidPac: 'Enter a valid HTTP or HTTPS PAC script URL.',
+          invalidLogin: 'Enter a valid proxy username and password.',
+          keyring: 'The system could not securely save the proxy password.',
+          applyFailed: 'Could not apply the network settings.'
+        }
+      },
       tray: {
         title: 'Upcoming', menu: 'Calendar tray menu', open: 'Open calendar',
         openFull: 'Open full calendar', quit: 'Quit', sync: 'Sync now',
@@ -127,6 +148,7 @@ export const resources = {
         tabAppearance: 'Appearance',
         tabView: 'Calendar view',
         tabTasks: 'Task view',
+        tabNetwork: 'Network',
         defaultView: 'Default calendar view',
         viewOption: { day: 'Day view', week: 'Week view', month: 'Month view', year: 'Year view', list: 'List view' },
         tabCalendars: 'Calendars & accounts',

@@ -2,6 +2,12 @@
 
 本页记录 immoke 分支的公开版本与待发布版本，按版本从新到旧排列。
 
+## 1.2.0.8
+
+- 设置新增「网络」，支持直连、跟随 Windows 系统代理、手动 HTTP 或 SOCKS5 代理，以及通过 HTTP 或 HTTPS 地址加载 PAC 脚本。默认直连，保存后立即生效。
+- 手动 HTTP 和 SOCKS5 代理支持账号密码认证。Windows 使用系统密钥加密保存代理密码。
+- 应用内的日历和任务同步、ICS 订阅刷新、更新检查使用所选网络设置。发布 Windows 10/11 x64 绿色 ZIP。 [发行说明](docs/releases/1.2.0.8.md) · [GitHub 发行页](https://github.com/immoke/imokecal-desktop/releases/tag/v1.2.0.8)
+
 ## 1.2.0.7
 
 - Windows 托盘新增「最近日程」面板，可查看今天起 7 天的日程和待办、直接完成群晖任务及手动同步。同步成功显示绿色对勾。右键托盘可打开最近日程、完整日历或退出。

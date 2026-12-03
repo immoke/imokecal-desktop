@@ -1,8 +1,8 @@
 /**
  * Network helpers shared by the sync engines, CalDAV adapter and OAuth managers.
  *
- * Node's global `fetch` has no default request timeout: a connection that opens
- * and then stalls (captive portal, flaky VPN, provider hiccup) never settles.
+ * A connection that opens and then stalls (captive portal, flaky VPN, provider
+ * hiccup) can hang without our own timeout.
  * That is fatal here because SyncWorker guards re-entry with an `isSyncing`
  * flag - one hung request wedges the flag on and every later poll short-circuits
  * with "sync already in progress" until the app restarts. Every outbound request
@@ -11,6 +11,14 @@
 
 /** Default per-request ceiling. Generous enough for a slow CalDAV REPORT. */
 const DEFAULT_REQUEST_TIMEOUT_MS = 30_000
+
+export type HttpTransport = (url: string, init: RequestInit) => Promise<Response>
+
+let httpTransport: HttpTransport = (url, init) => fetch(url, init)
+
+export function setHttpTransport(transport: HttpTransport): void {
+  httpTransport = transport
+}
 
 export class RequestTimeoutError extends Error {
   constructor(url: string, timeoutMs: number) {
@@ -54,7 +62,7 @@ export async function fetchWithTimeout(
   }
 
   try {
-    const res = await Promise.race([fetch(url, { ...init, signal: controller.signal }), cancelled])
+    const res = await Promise.race([httpTransport(url, { ...init, signal: controller.signal }), cancelled])
     return withIdleDeadline(res, url, timeoutMs, controller)
   } catch (err) {
     // An abort raised by our own timer is reported as a timeout; an abort that
