@@ -4,17 +4,13 @@
 
 <h1 align="center">imokecal-desktop</h1>
 
-This fork is maintained by [immoke](https://github.com/immoke/imokecal-desktop).
-Xernnn created the [original project](https://github.com/Xernnn/xrncal-desktop)
-and released it under the [MIT License](LICENSE).
-
 <p align="center">
   <strong>A local-first desktop calendar and Synology task manager for Windows.</strong><br>
   Google Calendar, Microsoft 365, and CalDAV in one window, with Chinese lunar dates and lunar-year anniversaries.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.2.0.5-5865F2?style=flat-square" alt="Version 1.2.0.5">
+  <img src="https://img.shields.io/badge/version-1.2.0.6-5865F2?style=flat-square" alt="Version 1.2.0.6">
   <img src="https://img.shields.io/badge/Windows-10%2F11-1A73E8?style=flat-square" alt="Windows">
   <img src="https://img.shields.io/badge/Electron-44-47848F?style=flat-square" alt="Electron">
   <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square" alt="React">
@@ -23,11 +19,11 @@ and released it under the [MIT License](LICENSE).
 </p>
 
 <p align="center">
-  <img src="docs/assets/screenshots/month-dark.png" alt="imokecal month view in the dark theme: lunar day numbers in every cell, ISO week numbers, holidays, and calendars from this computer, a Google account and a Nextcloud server in the sidebar" width="880">
+  <img src="site/screenshots/month-and-tasks.png" alt="Month view with lunar dates, events and the task sidebar" width="880">
 </p>
 
 <p align="center">
-  <strong>English</strong> · <a href="README.md">简体中文</a>
+  <strong>English</strong> · <a href="https://immoke.github.io/imokecal-desktop/">Project website</a> · <a href="README.md">简体中文</a>
 </p>
 
 <p align="center">
@@ -96,42 +92,11 @@ The way imokecal looks and behaves follows One Calendar (Code Spark), which has 
 
 ## Screenshots
 
-<table>
-<tr>
-<td width="50%" valign="top">
-<img src="docs/assets/screenshots/week-light.png" alt="Week view in the light theme">
-<p align="center"><sub><strong>Week</strong> — light theme, the current-time line</sub></p>
-</td>
-<td width="50%" valign="top">
-<img src="docs/assets/screenshots/year.png" alt="Year view with twelve months on one page">
-<p align="center"><sub><strong>Year</strong> — twelve months on one page, each day tinted by its events, lunar dates under the numbers</sub></p>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-<img src="docs/assets/screenshots/event-editor.png" alt="Event editor docked beside the week">
-<p align="center"><sub><strong>Editor</strong> — docked beside the grid: calendar, colour, time zone, reminders, place, meeting link, guests</sub></p>
-</td>
-<td width="50%" valign="top">
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-</td>
-<td width="50%" valign="top">
-<img src="docs/assets/screenshots/search.png" alt="Search palette over the month view">
-<p align="center"><sub><strong>Search</strong> — opens with <code>/</code> or <code>Ctrl+K</code>; accents optional, so "cafe" finds "Café"</sub></p>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-<img src="docs/assets/screenshots/add-account.png" alt="Add account dialog listing Google, Microsoft, iCloud, CalDAV, a link, public holidays and this computer">
-<p align="center"><sub><strong>Add account</strong> — in a build from source, Google and Microsoft first ask for your own sign-in details</sub></p>
-</td>
-</tr>
-</table>
+| Week view in dark mode | Synology task editor |
+| --- | --- |
+| ![Week view in dark mode](site/screenshots/week-dark.png) | ![Synology task editor](site/screenshots/task-editor.png) |
 
-<sub>Made-up accounts and events, captured from the 0.2.0 code.</sub>
+Screenshots show the current Windows app with example events and tasks.
 
 ---
 
@@ -186,7 +151,7 @@ MICROSOFT_CLIENT_SECRET=
 
 For a packaged build of your own, put the same lines in `imokecal.env` inside the data directory (below). Everything else - local calendars, CalDAV, iCloud, subscriptions - works without them. Registering OAuth clients, and the secrets the release workflow builds with: [`docs/deployment-guide.md`](docs/deployment-guide.md).
 
-For Synology tasks, switch to **Tasks** and choose **Add task server**. Enter the Synology Calendar CalDAV URL and sign-in. Saved task servers are managed separately from calendar accounts.
+Open **Task servers** in the calendar sidebar and enter the Synology Calendar CalDAV address and credentials. You can configure task servers separately or reuse a connected Synology account.
 
 ### Where your data lives
 
@@ -271,7 +236,7 @@ If something goes wrong, **Settings → Show log file** opens the folder with `i
 
 ### Synology tasks
 
-- Switch between **Calendar** and **Tasks** from the top-left menu. The task sidebar filters by due date and category. Use `<<` and `>>` to collapse or expand it.
+- Use the **Categories**, **To do** and **Completed** tabs in the calendar sidebar. The next seven days of open tasks are shown first, sorted by earliest due date. Completed tasks show the latest date first. Calendar display for dated tasks can be changed in Settings.
 - Connect one or more Synology task servers. Sync all configured servers or choose one from the sync menu.
 - Overdue tasks stay under **To do** until completed. Click the circle or double-click a task row to complete or reopen it and sync its status to Synology.
 - Select **New task**, or use the task's **…** menu to edit or delete it. The form includes a title, category, due date and time, description, and reminders.
@@ -378,15 +343,9 @@ For a release, set the internal `version` and public `shortVersion` in `package.
 
 ---
 
-## Licence
+## Licence and contact
 
-Xernnn created the original project and released it under the [MIT License](LICENSE). This fork is maintained by immoke.
-
-The portable ZIP includes the project's MIT license and
-the [third-party notices](THIRD-PARTY-NOTICES.md) in the application's `resources`
-directory. The application uses MiSans Latin by Xiaomi.
-
----
+[MIT License](LICENSE) · [Third-party notices](THIRD-PARTY-NOTICES.md) · [Original project](https://github.com/Xernnn/xrncal-desktop) · [imoke@imoke.net](mailto:imoke@imoke.net)
 
 <p align="center">
   <sub>Electron · React · TypeScript · Tailwind · SQLite · Windows</sub>

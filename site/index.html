@@ -1,67 +1,76 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>imokecal-desktop</title>
-    <meta
-      name="description"
-      content="imokecal-desktop is a local-first calendar for Windows and Linux that syncs with Google Calendar, Microsoft 365 and CalDAV."
-    />
-    <link rel="icon" href="mark.svg" />
-    <link rel="stylesheet" href="style.css" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>imokecal-desktop｜Windows 桌面日历与群晖任务</title>
+    <meta name="description" content="Windows x64 绿色版桌面日历。支持中国农历、多个日历账户和群晖任务，日程保存在本机。">
+    <link rel="icon" href="mark.svg">
+    <link rel="stylesheet" href="style.css">
   </head>
   <body>
-    <main>
-      <header>
-        <img src="mark.svg" alt="imokecal-desktop" />
+    <main class="home">
+      <header class="site-header">
+        <a class="brand" href="./"><img src="mark.svg" alt="" width="40" height="40"><span>imokecal-desktop</span></a>
+        <nav aria-label="站点导航">
+          <a href="#screenshots">界面截图</a>
+          <a href="#install">安装</a>
+          <a href="https://github.com/immoke/imokecal-desktop">GitHub</a>
+        </nav>
       </header>
 
-      <h1>A calendar that keeps your data on your own machine.</h1>
-      <p class="lede">
-        imokecal-desktop is a calendar app for Windows and Linux. It stores everything in a local SQLite
-        database on your computer and syncs that database with the accounts you connect —
-        Google Calendar, Microsoft 365 or any CalDAV server.
-      </p>
+      <section class="hero">
+        <h1>Windows 桌面日历与群晖任务</h1>
+        <p class="lede">在一个窗口查看日程、中国农历和群晖待办。离线也能编辑日程，联网后再与已连接的账户同步。</p>
+        <div class="actions">
+          <a class="download" href="https://github.com/immoke/imokecal-desktop/releases/latest">下载 Windows x64 绿色版</a>
+          <a href="https://github.com/immoke/imokecal-desktop/blob/main/CHANGELOG.immoke.md">版本变化</a>
+        </div>
+      </section>
 
-      <h2>How it works</h2>
-      <ul>
-        <li>
-          <strong>Local first.</strong> The database on your computer is the source of truth. The app
-          reads and writes it directly and works offline; syncing pushes your changes out and pulls
-          other devices' changes in.
-        </li>
-        <li>
-          <strong>No servers in the middle.</strong> The app talks to your calendar providers
-          directly. There is no imokecal-desktop account, no imokecal-desktop backend, and no copy of your calendar
-          anywhere but your computer and your provider.
-        </li>
-        <li>
-          <strong>Credentials stay encrypted.</strong> Passwords and access tokens are encrypted
-          with a key the operating system keeps — Windows' data protection for your Windows account,
-          or the system keyring on Linux — and never written in plain text.
-        </li>
-      </ul>
+      <section id="screenshots" aria-label="界面截图">
+        <figure class="hero-shot">
+          <img src="screenshots/month-and-tasks.png" alt="月视图与侧栏待办，网格内同时显示公历、农历、日程和带日期的任务" width="1440" height="900">
+          <figcaption>月视图与未来 7 天的待办</figcaption>
+        </figure>
+        <div class="screenshot-grid">
+          <figure>
+            <img src="screenshots/week-dark.png" alt="深色周视图显示多日日程、时间格与侧栏待办" width="1440" height="900" loading="lazy">
+            <figcaption>深色周视图</figcaption>
+          </figure>
+          <figure>
+            <img src="screenshots/task-editor.png" alt="任务编辑窗口，包含标题、到期时间、分类、描述和提醒" width="1440" height="900" loading="lazy">
+            <figcaption>编辑群晖任务</figcaption>
+          </figure>
+        </div>
+        <p class="meta">截图使用示例日程与任务。</p>
+      </section>
 
-      <h2>Get it</h2>
-      <p>
-        Source, releases and installation instructions are on GitHub:
-        <a href="https://github.com/immoke/imokecal-desktop">github.com/immoke/imokecal-desktop</a>.
-      </p>
+      <section class="features" aria-label="主要功能">
+        <article>
+          <h2>日历与农历</h2>
+          <p>支持日、周、月、年和列表视图。可订阅中国节假日，也可添加按农历年份重复的纪念日。</p>
+        </article>
+        <article>
+          <h2>群晖任务</h2>
+          <p>在侧栏查看分类、待办和已完成。带日期的任务可显示在日历格中，完成状态可同步到群晖。</p>
+        </article>
+        <article>
+          <h2>多账户与本地数据</h2>
+          <p>可连接 Google 日历、Microsoft 365 和 CalDAV。日程保存在本机 SQLite 数据库，支持备份和恢复。</p>
+        </article>
+      </section>
 
-      <div class="card">
-        <p style="margin: 0">
-          <strong>Privacy:</strong> imokecal-desktop collects nothing. There is no analytics, no telemetry and
-          no crash reporting of any kind. The full policy is at
-          <a href="privacy.html">privacy.html</a>.
-        </p>
-      </div>
+      <section id="install">
+        <h2>安装</h2>
+        <p>适用于 Windows 10 和 11。将下载的 ZIP 完整解压到可写目录，运行包内的日历程序。升级时先退出应用，再解压新版并保留本地数据库。</p>
+        <p><a href="https://github.com/immoke/imokecal-desktop#安装">完整安装说明</a></p>
+      </section>
 
-      <footer>
-        <p>
-          imokecal-desktop is open source under the MIT licence. Questions:
-          <a href="mailto:alotin1000@gmail.com">alotin1000@gmail.com</a>
-        </p>
+      <footer class="site-footer">
+        <a href="privacy.html">隐私政策</a>
+        <a href="https://github.com/immoke/imokecal-desktop/blob/main/LICENSE">MIT 许可证</a>
+        <a href="mailto:imoke@imoke.net">imoke@imoke.net</a>
       </footer>
     </main>
   </body>

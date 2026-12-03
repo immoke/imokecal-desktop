@@ -4,15 +4,13 @@
 
 <h1 align="center">imokecal-desktop</h1>
 
-imokecal-desktop 由 immoke 维护，基于 Xernnn 创建的原项目，采用 MIT 许可证。[原项目](https://github.com/Xernnn/xrncal-desktop) · [许可证](LICENSE)
-
 <p align="center">
   <strong>面向 Windows 的本地优先桌面日历与群晖任务管理工具。</strong><br>
   在同一窗口使用 Google 日历、Microsoft 365 和 CalDAV，支持中国农历和按农历年份重复的纪念日。
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.2.0.5-5865F2?style=flat-square" alt="版本 1.2.0.5">
+  <img src="https://img.shields.io/badge/version-1.2.0.6-5865F2?style=flat-square" alt="版本 1.2.0.6">
   <img src="https://img.shields.io/badge/Windows-10%2F11-1A73E8?style=flat-square" alt="Windows">
   <img src="https://img.shields.io/badge/Electron-44-47848F?style=flat-square" alt="Electron">
   <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square" alt="React">
@@ -21,11 +19,11 @@ imokecal-desktop 由 immoke 维护，基于 Xernnn 创建的原项目，采用 M
 </p>
 
 <p align="center">
-  <img src="docs/assets/screenshots/month-dark.png" alt="深色月视图显示农历、ISO 周数和侧栏中的多个日历账户" width="880">
+  <img src="site/screenshots/month-and-tasks.png" alt="月视图显示农历、日程及侧栏待办" width="880">
 </p>
 
 <p align="center">
-  <strong>简体中文</strong> · <a href="README.en.md">English</a>
+  <strong>简体中文</strong> · <a href="README.en.md">English</a> · <a href="https://immoke.github.io/imokecal-desktop/">项目官网</a>
 </p>
 
 <p align="center">
@@ -80,42 +78,11 @@ OAuth 令牌与 CalDAV 密码通过 Electron `safeStorage` 加密保存。同步
 
 ## 界面截图
 
-<table>
-<tr>
-<td width="50%" valign="top">
-<img src="docs/assets/screenshots/week-light.png" alt="浅色周视图">
-<p align="center"><sub>浅色周视图和当前时间线。</sub></p>
-</td>
-<td width="50%" valign="top">
-<img src="docs/assets/screenshots/year.png" alt="同屏显示十二个月的年视图">
-<p align="center"><sub>年视图用日历颜色标记有日程的日期，日期下方显示农历。</sub></p>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-<img src="docs/assets/screenshots/event-editor.png" alt="在周视图旁打开的日程编辑器">
-<p align="center"><sub>日程编辑器可设置日历、颜色、时区、提醒、地点、会议链接和参与者。</sub></p>
-</td>
-<td width="50%" valign="top">
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-</td>
-<td width="50%" valign="top">
-<img src="docs/assets/screenshots/search.png" alt="月视图上方的搜索面板">
-<p align="center"><sub>按 <code>/</code> 或 <code>Ctrl+K</code> 打开搜索，支持忽略重音符号。</sub></p>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-<img src="docs/assets/screenshots/add-account.png" alt="列出各账户类型和订阅选项的添加账户窗口">
-<p align="center"><sub>添加账户可选择 Google、Microsoft、iCloud、CalDAV、订阅链接、节假日或本机日历。</sub></p>
-</td>
-</tr>
-</table>
+| 深色周视图 | 群晖任务编辑 |
+| --- | --- |
+| ![深色周视图](site/screenshots/week-dark.png) | ![群晖任务编辑](site/screenshots/task-editor.png) |
 
-<sub>截图来自 0.2.0 的示例账户和日程。</sub>
+截图来自当前 Windows 版，使用示例日程与任务。
 
 ---
 
@@ -162,7 +129,7 @@ MICROSOFT_CLIENT_ID=
 MICROSOFT_CLIENT_SECRET=
 ```
 
-从左上角切换到「任务」，点击「添加任务服务器」并填写群晖 Calendar 的 CalDAV 地址和账号。已添加的连接可在右上角「任务服务器」中管理。日历账户和任务服务器分别配置。
+在日历左侧的「任务」区域打开「任务服务器」，填写群晖 Calendar 的 CalDAV 地址和账号。日历账户和任务服务器可分别配置，也可复用已连接的群晖账户。
 
 在首次设置或「添加账户 → 节假日日历」中启用「中国日历（在线）」，即可订阅 ChinaCalendar。 [订阅来源](https://yangh9.github.io/ChinaCalendar/calendar.ics)
 
@@ -187,7 +154,7 @@ MICROSOFT_CLIENT_SECRET=
 - 月视图与侧栏小日历可下拉选择年份、月份，或点击「回到今天」。简体中文界面按年月顺序显示日期。
 - 点击空白时间段、日程或「新建」可打开编辑器。支持右键操作、拖拽、调整时长和拖选时间范围。
 - 可配置时间对齐步长、编辑器时间列表的步长和默认日程时长。拖选新建时使用选中范围的时长。
-- 编辑器支持标题表情，可从英语标题读取日期、时间和重复规则。保留原文时可取消解析。
+- 编辑器支持在标题中插入表情。
 - 可修改本次、本次及以后或整个重复系列，也可移动部分重复日程。支持撤销移动、缩放、复制和删除。
 - 通过设置菜单或 `Ctrl+P` 将当前周历或月历保存为 PNG。截图采用横向排版，包含设置中已开启的农历日期。
 
@@ -201,10 +168,10 @@ MICROSOFT_CLIENT_SECRET=
 
 ### 群晖任务
 
-- 左上角可在「日历」和「任务」之间切换，点击 `<<` 或 `>>` 收起或展开侧栏。任务侧栏上方按到期日筛选，下方按分类筛选。
+- 任务和日历在同一窗口。侧栏提供「分类」「待办」「已完成」三个选项卡。待办优先显示未来 7 天，默认按日期正序。已完成默认按日期倒序。可在设置中控制是否在日历格中显示有日期的任务。
 - 可配置多台群晖任务服务器。「立即同步」刷新全部服务器，也可从下拉菜单指定一台。
 - 「待办」保留未完成任务，包括逾期任务。点击任务前的圆圈或双击任务行，可在「待办」和「已完成」之间切换并同步到群晖。
-- 点击右上角「新建任务」，或从任务右侧「…」菜单选择编辑或删除。新建和编辑表单可填写标题、分类、到期日期和时间、描述与提醒。
+- 点击任务栏的「新建任务」按钮，或从任务右侧「…」菜单选择编辑或删除。新建和编辑表单可填写标题、分类、到期日期和时间、描述与提醒。
 - 编辑时，分类下拉默认选中当前分类。保存后可将任务移到同一服务器上的其他可写分类。侧栏可新建、改名、修改颜色或删除可编辑的分类。
 
 ### 桌面工作区
@@ -294,9 +261,9 @@ npm run build
 
 ---
 
-## 许可证
+## 许可证与联系
 
-Xernnn 创建了原项目并采用 MIT 许可证。本分支由 immoke 维护。发行包的 `resources` 目录保留原始版权声明、完整的 MIT 许可证和第三方许可声明。应用使用小米的 MiSans Latin 字体。 [MIT 许可证](LICENSE) · [第三方许可声明](THIRD-PARTY-NOTICES.md)
+[MIT 许可证](LICENSE) · [第三方许可声明](THIRD-PARTY-NOTICES.md) · [原项目](https://github.com/Xernnn/xrncal-desktop) · [imoke@imoke.net](mailto:imoke@imoke.net)
 
 <p align="center">
   <sub>Electron · React · TypeScript · Tailwind · SQLite · Windows</sub>

@@ -21,7 +21,7 @@ import { windowsShortDateFormat } from './system-date-format'
 import { IPC_CHANNELS } from '@shared/ipc-contract'
 import { applySavedSettingEffects } from './setting-effects'
 import { windowBackground } from './window-background'
-import { APP_NAME, WINDOWS_APP_ID, WINDOW_ICON, setWindowsTaskbarIdentity } from './app-icon'
+import { APP_NAME, WINDOW_ICON, registerWindowsShortcut, setWindowsProcessIdentity, setWindowsTaskbarIdentity } from './app-icon'
 import { START_HIDDEN_ARG } from './launch-at-login'
 import { noticeRunningInTray, settleExistingProfile } from './first-run'
 import { icsPathsIn, queueOpenedFiles, setOpenedFileNotifier } from './opened-ics-files'
@@ -58,7 +58,7 @@ if (!app.isPackaged && process.env.IMOKECAL_USER_DATA_DIR) app.setPath('userData
 
 // Match the Windows app identity used for window grouping and notifications.
 app.setName(APP_NAME)
-if (process.platform === 'win32') app.setAppUserModelId(WINDOWS_APP_ID)
+setWindowsProcessIdentity()
 
 // An installed build will not run with a debugging port or inspector open:
 // either would let any program running as the user drive the window that
@@ -208,6 +208,11 @@ if (!gotTheLock) {
       `imokecal-desktop ${releaseVersion()} starting (${process.platform} ${process.arch}, Electron ${process.versions.electron}${app.isPackaged ? '' : ', unpackaged'})`
     )
     logCrashes()
+    try {
+      registerWindowsShortcut()
+    } catch (err) {
+      log('warn', `Could not register the Windows Start menu shortcut: ${describeError(err)}`)
+    }
 
     try {
       adoptLegacyUserData(app.getPath('userData'), Boolean(portableExeDir))

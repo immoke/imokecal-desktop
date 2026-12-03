@@ -5,9 +5,10 @@
   --app: #191919;
   --surface: #202020;
   --primary: #e9e9e7;
-  --muted: #9b9a97;
+  --muted: #aeadaa;
   --hairline: #2f2f2f;
-  --accent: #1a73e8;
+  --accent: #8aafff;
+  --button: #2759c9;
 }
 
 @media (prefers-color-scheme: light) {
@@ -15,13 +16,13 @@
     --app: #ffffff;
     --surface: #f7f7f5;
     --primary: #37352f;
-    --muted: #787774;
+    --muted: #65645f;
     --hairline: #e9e9e7;
+    --accent: #204fad;
   }
 }
 
-/* MiSans Latin by Xiaomi, the official variable cut: the font every xrn app
-   uses, served from here so the page fetches nothing from anywhere else. */
+/* MiSans Latin by Xiaomi. The font is served with the site. */
 @font-face {
   font-family: 'MiSans Latin VF';
   src: url('fonts/MiSansLatinVF.woff2') format('woff2');
@@ -38,7 +39,7 @@ body {
   padding: 0 16px 72px;
   background: var(--app);
   color: var(--primary);
-  font: 16px/1.65 'MiSans Latin VF', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font: 16px/1.65 'MiSans Latin VF', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -54,10 +55,9 @@ header {
   padding: 40px 0 8px;
 }
 
-/* The tile is the name: no wordmark beside it. */
 header img {
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  height: 40px;
 }
 
 h1 {
@@ -104,21 +104,13 @@ li {
   margin: 6px 0;
 }
 
-/* Radius stays under 5px everywhere, per docs/design-guidelines.md. */
-.card {
-  background: var(--surface);
-  border: 1px solid var(--hairline);
-  border-radius: 4px;
-  padding: 16px 18px;
-  margin: 16px 0;
-}
-
 code {
   background: var(--surface);
   border: 1px solid var(--hairline);
   border-radius: 3px;
   padding: 1px 5px;
   font-size: 13.5px;
+  overflow-wrap: anywhere;
 }
 
 footer {
@@ -127,4 +119,101 @@ footer {
   padding-top: 16px;
   font-size: 14px;
   color: var(--muted);
+}
+
+.home {
+  max-width: 67rem;
+}
+
+.site-header, .brand, .site-header nav, .actions, .site-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px 22px;
+}
+
+.site-header {
+  justify-content: space-between;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.brand {
+  gap: 12px;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.hero {
+  padding: clamp(20px, 5vw, 62px) 0 28px;
+}
+
+.hero h1 {
+  font-size: clamp(29px, 5vw, 52px);
+  margin: 0 0 12px;
+  letter-spacing: 0;
+}
+
+.hero .lede {
+  max-width: 37rem;
+  font-size: 18px;
+}
+
+.download {
+  display: inline-block;
+  padding: 10px 16px;
+  border-radius: 4px;
+  color: white;
+  background: var(--button);
+  font-weight: 700;
+}
+
+.screenshot-grid, .features {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+figure {
+  margin: 0;
+}
+
+figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+}
+
+figcaption {
+  margin: 6px 0 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.features {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 32px 0;
+}
+
+.features article {
+  padding: 16px;
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.features h2 {
+  margin-top: 0;
+}
+
+.features p {
+  margin-bottom: 0;
+}
+
+@media (max-width: 640px) {
+  .screenshot-grid, .features {
+    grid-template-columns: 1fr;
+  }
 }

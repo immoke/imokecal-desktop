@@ -1,157 +1,62 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Privacy Policy — imokecal</title>
-    <meta
-      name="description"
-      content="How imokecal handles your calendar data: it stays on your computer, and the app talks only to the providers you connect."
-    />
-    <link rel="icon" href="mark.svg" />
-    <link rel="stylesheet" href="style.css" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>隐私政策｜imokecal-desktop</title>
+    <meta name="description" content="了解 imokecal-desktop 如何在本机处理日历、任务和账户数据。">
+    <link rel="icon" href="mark.svg">
+    <link rel="stylesheet" href="style.css">
   </head>
   <body>
-    <main>
-      <header>
-        <img src="mark.svg" alt="imokecal" />
+    <main class="policy">
+      <header class="site-header">
+        <a class="brand" href="./"><img src="mark.svg" alt="" width="40" height="40"><span>imokecal-desktop</span></a>
       </header>
+      <h1>隐私政策</h1>
+      <p class="meta">更新日期：2026 年 12 月 3 日</p>
+      <p class="lede">imokecal-desktop 是在你的 Windows 电脑上运行的日历与任务应用。应用直接与所配置的服务通信，开发者无需接收你的数据。</p>
 
-      <h1>Privacy Policy</h1>
-      <p class="meta">Last updated: 21 November 2026</p>
-
-      <p class="lede">
-        imokecal is a calendar application for Windows and Linux. It runs entirely on your computer.
-        The developer operates no servers, receives no data from the app, and has no way to see your
-        calendars or your account.
-      </p>
-
-      <h2>What the app handles</h2>
+      <h2>应用处理的数据</h2>
       <ul>
-        <li>
-          <strong>Calendar data</strong> — the calendars, events, attendees and reminders belonging
-          to the accounts you connect, so that the app can display and edit them.
-        </li>
-        <li>
-          <strong>Basic account identity</strong> — the email address and display name of each
-          connected account, used to label that account in the interface.
-        </li>
-        <li>
-          <strong>Credentials</strong> — the OAuth tokens (or, for CalDAV, the username and
-          password) needed to reach your provider, and the OAuth client ID and secret if you enter
-          your own in the app.
-        </li>
-        <li>
-          <strong>Settings</strong> — your preferences, and the time zones this computer has been
-          set to, so that an event opens in the zone you were in on its date.
-        </li>
+        <li>日历、日程、参与者、提醒和群晖任务，用于显示、编辑和同步。</li>
+        <li>已连接账户的电子邮件地址、显示名称和服务器地址，用于区分账户。</li>
+        <li>同步所需的 OAuth 令牌或服务器凭据，以及你自行填写的 OAuth 客户端配置。</li>
+        <li>语言、默认时区、日历视图及其他本机设置。</li>
       </ul>
 
-      <h2>Where it is kept</h2>
-      <p>
-        All of it is stored locally, in a SQLite database inside the application's own profile
-        directory on your computer. In the same directory the app keeps its automatic backups of
-        that database (one a week, the last four, unless you turn them off, and a copy taken before
-        you restore one) and a small log file of startup, sync failures, backups and update errors,
-        which never holds event text or passwords. Nothing is uploaded anywhere by the app.
-      </p>
-      <p>
-        Credentials are encrypted before they are written, with Electron's <code>safeStorage</code>,
-        and only the encrypted form is kept in the database. The key stays with the operating
-        system: on Windows, its data protection API (DPAPI), tied to your Windows account; on Linux,
-        the system keyring — GNOME Keyring, KeePassXC or another Secret Service, or KDE Wallet. A
-        copy of the database alone therefore does not reveal them. If a Linux system has no keyring
-        available, the app refuses to store the credential rather than fall back to plain text or
-        to the fixed key built into Chromium.
-      </p>
+      <h2>本地存储</h2>
+      <p>应用将数据保存在本机 SQLite 数据库。同步凭据使用 Electron <code>safeStorage</code> 加密，由当前 Windows 用户的系统密钥保护。应用可以在本机备份数据库，并记录启动、同步和更新等运行信息。</p>
 
-      <h2>What leaves your computer</h2>
-      <p>The app makes network requests to these destinations only:</p>
+      <h2>联网用途</h2>
       <ul>
-        <li>Google's OAuth and Calendar API endpoints, if you connect a Google account.</li>
-        <li>Microsoft's identity and Microsoft Graph endpoints, if you connect a Microsoft account.</li>
-        <li>The CalDAV server whose address you enter, if you connect a CalDAV or iCloud account.</li>
-        <li>The address of a calendar you subscribe to by link, to refresh it.</li>
-        <li>
-          GitHub, to check for a new version of the app and download it. The requests carry no
-          calendar data and nothing about you, and <em>Check for updates</em> in Settings turns them
-          off.
-        </li>
+        <li>连接 Google、Microsoft、CalDAV 或群晖时，与对应的登录和同步服务交换完成操作所需的数据。</li>
+        <li>刷新订阅时，访问用户所选的在线日历地址，包括启用的中国日历订阅。</li>
+        <li>检查更新时访问 GitHub。此选项可在设置中关闭。</li>
       </ul>
-      <p>
-        There are no other outbound requests. The app contains no analytics, no telemetry, no crash
-        reporting, no advertising and no third-party trackers; its fonts are part of the app rather
-        than loaded from the web. Holiday calendars are generated on your computer rather than fetched
-        from anywhere.
-      </p>
+      <p>应用未集成遥测、广告、第三方跟踪或自动崩溃报告。</p>
 
-      <h2>Google user data</h2>
-      <p>
-        imokecal's use and transfer of information received from Google APIs adheres to the
-        <a href="https://developers.google.com/terms/api-services-user-data-policy"
-          >Google API Services User Data Policy</a
-        >, including the Limited Use requirements.
-      </p>
-      <p>The app requests these scopes, and only these:</p>
+      <h2>Google 用户数据</h2>
+      <p>应用使用和传输从 Google API 获取的信息时，遵守 <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API 服务用户数据政策</a>，包括其中的“有限使用”要求。</p>
       <ul>
-        <li>
-          <code>https://www.googleapis.com/auth/calendar</code> — to read your calendars and events
-          and to save the changes you make. This is what the application does; a calendar that could
-          not write would not be usable.
-        </li>
-        <li>
-          <code>openid</code>, <code>email</code>, <code>profile</code> — to show which account is
-          connected, so that you can tell two connected accounts apart.
-        </li>
+        <li><code>https://www.googleapis.com/auth/calendar</code> 用于读取日历与日程、保存你发起的日历更改。</li>
+        <li><code>openid</code>、<code>email</code> 和 <code>profile</code> 用于识别并显示已连接的 Google 账户。</li>
       </ul>
-      <p>
-        Google data is used solely to provide the calendar features you see in the app. It is never
-        transferred to anyone, never used for advertising, never sold, and never used to train any
-        model. No human, including the developer, has access to it.
-      </p>
+      <p>Google 数据仅用于应用提供的日历功能。开发者不会接收或人工查看这些数据，也不会将其出售、用于广告、用于训练模型或交给第三方。</p>
 
-      <h2>Removing your data</h2>
+      <h2>移除数据</h2>
       <ul>
-        <li>
-          Removing an account in the app deletes its stored credentials from your computer. You
-          choose whether its calendars stay in imokecal as calendars on this computer or are deleted
-          with it; neither changes anything at the provider.
-        </li>
-        <li>
-          To withdraw the app's access at Google independently of the app, visit
-          <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>
-          and remove imokecal. Removing the account inside the app deletes the credential locally but
-          does not by itself revoke the grant on Google's side.
-        </li>
-        <li>
-          Uninstalling the app and deleting its profile directory removes everything the app has
-          stored, its automatic backups included; a backup you saved elsewhere yourself stays where
-          you put it. Because the developer holds no copy, there is nothing left to request the
-          deletion of.
-        </li>
+        <li>移除已连接的账户时，应用删除本机保存的凭据。你可选择保留该账户的本地日历副本。</li>
+        <li>若要撤销 Google 授权，可在 <a href="https://myaccount.google.com/permissions">Google 账户的第三方连接</a> 中移除此应用。</li>
+        <li>退出应用并删除绿色版目录和另外保存的备份，可移除相应的本机数据。</li>
       </ul>
 
-      <h2>Children</h2>
-      <p>
-        The app is not directed at children under 13 and collects no information from anyone,
-        including children.
-      </p>
+      <h2>儿童隐私</h2>
+      <p>应用面向普通日历使用场景，未针对 13 岁以下儿童提供服务。</p>
 
-      <h2>Changes</h2>
-      <p>
-        If this policy changes, the revised version will be posted on this page with a new date
-        above.
-      </p>
-
-      <h2>Contact</h2>
-      <p>
-        Questions about this policy:
-        <a href="mailto:alotin1000@gmail.com">alotin1000@gmail.com</a>
-      </p>
-
-      <footer>
-        <p><a href="index.html">← imokecal</a></p>
-      </footer>
+      <h2>政策更新和联系</h2>
+      <p>如有变更，将在此页公布并更新日期。如有隐私问题，请通过 <a href="mailto:imoke@imoke.net">imoke@imoke.net</a> 联系维护者。</p>
+      <footer><a href="./">返回项目首页</a></footer>
     </main>
   </body>
 </html>
