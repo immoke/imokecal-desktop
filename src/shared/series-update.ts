@@ -2,6 +2,11 @@ import { DateTime } from 'luxon'
 import type { CalendarEvent, EventException, UpdateEventInput } from './event-model'
 import { ianaZoneFor } from './windows-time-zones'
 
+/** A change from the first date onwards covers the whole series. */
+export function fromSeriesStart(series: CalendarEvent, scope: string, originalStartUtc: string): boolean {
+  return scope === 'future' && Date.parse(originalStartUtc) <= Date.parse(series.dtStartUtc)
+}
+
 /** The zone a series repeats in - the one its occurrences are expanded in (see expandOccurrences). */
 export function seriesZone(allDay: boolean, tzid: string | undefined): string {
   return allDay || !tzid ? 'utc' : (ianaZoneFor(tzid) ?? 'local')

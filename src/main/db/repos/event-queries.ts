@@ -190,18 +190,18 @@ export class EventQueries {
         AND calendar_id NOT IN (${MISSING_CALDAV_CALENDARS} UNION ALL ${RETIRED_HOLIDAY_CALENDARS})
         AND (
           (rrule IS NULL AND lunar_rule IS NULL AND dtstart_utc <= ? AND dtend_utc >= ?)
-          -- A recurrence cannot produce an occurrence before its own DTSTART, so
-          -- series starting after the window are skipped rather than loaded and
-          -- expanded to nothing. (An UNTIL/COUNT bound lives inside the RRULE
-          -- text and can't be filtered in SQL; expandOccurrences handles that.)
-          OR (rrule IS NOT NULL AND dtstart_utc <= ?)
+          -- A series starting after the window can still have a date moved into it.
+          OR (rrule IS NOT NULL AND (dtstart_utc <= ? OR EXISTS (
+            SELECT 1 FROM event_exceptions ex
+            WHERE ex.master_event_id = events.id AND ex.is_cancelled = 0 AND ex.dtstart_utc <= ?
+          )))
           OR (lunar_rule IS NOT NULL)
         )
     `
 
     const rows = this.db
       .prepare(sql)
-      .all<EventRow>(...calendarIds, endUtc, startUtc, endUtc)
+      .all<EventRow>(...calendarIds, endUtc, startUtc, endUtc, endUtc)
 
     const occurrences: ExpandedOccurrence[] = []
 

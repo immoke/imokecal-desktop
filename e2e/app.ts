@@ -1,5 +1,5 @@
 import { _electron as electron, type ElectronApplication, type Page } from '@playwright/test'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -21,14 +21,28 @@ export interface RunningApp {
  * own `profile` (from `newProfile()`), which closing leaves for it to remove.
  */
 export async function launchApp(
-  options: { welcome?: boolean; args?: string[]; profile?: string; useDefaultView?: boolean } = {}
+  options: { welcome?: boolean; args?: string[]; profile?: string; useDefaultView?: boolean; observeTray?: boolean } = {}
 ): Promise<RunningApp> {
   const profile = options.profile ?? newProfile()
+  let entry = join(__dirname, '..', 'out', 'main', 'index.js')
+  if (options.observeTray) {
+    const capture = join(profile, 'observe-tray.cjs')
+    writeFileSync(capture, `
+      const { Tray } = require('electron');
+      const original = Tray.prototype.setToolTip;
+      Tray.prototype.setToolTip = function(label) {
+        globalThis.imokecalTestTray = this;
+        return original.call(this, label);
+      };
+      require(${JSON.stringify(entry)});
+    `)
+    entry = capture
+  }
   const app = await electron.launch({
     // CI runners cannot start Chromium's OS sandbox for an unpacked Electron
     // (no setuid helper, user namespaces restricted); the window sandboxes stay.
     args: [
-      join(__dirname, '..', 'out', 'main', 'index.js'),
+      entry,
       ...(process.env.CI && process.platform === 'linux' ? ['--no-sandbox'] : []),
       // Command-line arguments as the OS would pass them, e.g. a file to open.
       ...(options.args ?? [])

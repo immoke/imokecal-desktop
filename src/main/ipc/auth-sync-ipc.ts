@@ -136,7 +136,7 @@ export function registerAuthSyncIpcHandlers(): void {
 
       const result = await googleOAuth.startAuthFlow(client.clientId, client.clientSecret)
       if (syncWorkerInstance) {
-        syncWorkerInstance.triggerSync().catch(() => {})
+        syncWorkerInstance.syncChange().catch(() => {})
       }
       return { success: true, account: result.account }
     } catch (err) {
@@ -161,7 +161,7 @@ export function registerAuthSyncIpcHandlers(): void {
 
       const result = await msOAuth.startAuthFlow(client.clientId, client.clientSecret)
       if (syncWorkerInstance) {
-        syncWorkerInstance.triggerSync().catch(() => {})
+        syncWorkerInstance.syncChange().catch(() => {})
       }
       return { success: true, account: result.account }
     } catch (err) {
@@ -215,7 +215,7 @@ export function registerAuthSyncIpcHandlers(): void {
       return saved
     })()
     if (reused) syncWorkerInstance?.syncNow(accountId).catch(() => {})
-    else syncWorkerInstance?.triggerSync().catch(() => {})
+    else syncWorkerInstance?.syncChange().catch(() => {})
     return account
   }
 

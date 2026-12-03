@@ -7,6 +7,14 @@ export const resources = {
   en: {
     translation: {
       appName: 'imokecal-desktop',
+      tray: {
+        title: 'Upcoming', menu: 'Calendar tray menu', open: 'Open calendar',
+        openFull: 'Open full calendar', quit: 'Quit', sync: 'Sync now',
+        syncing: 'Syncing…', synced: 'Synced', failed: 'Sync failed. Try again.',
+        empty: 'No events or open tasks in the next 7 days.', loading: 'Loading…',
+        eventsFailed: 'Could not load events.', tasksFailed: 'Some task lists could not be loaded.',
+        taskFailed: 'Could not mark this task complete.', allDay: 'All day', continued: 'Continues'
+      },
       tasks: {
         categories: 'Categories',
         showOnCalendar: 'Show tasks on calendar',

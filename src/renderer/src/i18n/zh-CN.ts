@@ -1,4 +1,12 @@
 export const zhCN = {
+  tray: {
+    title: '最近日程', menu: '日历托盘菜单', open: '查看日历',
+    openFull: '查看完整日历', quit: '退出', sync: '立即同步',
+    syncing: '正在同步…', synced: '已同步', failed: '同步失败，请重试。',
+    empty: '未来 7 天没有日程或待办任务。', loading: '正在读取…',
+    eventsFailed: '无法读取日程。', tasksFailed: '部分任务清单读取失败。',
+    taskFailed: '无法将此任务标记为完成。', allDay: '全天', continued: '跨日'
+  },
   tasks: {
     categories: '分类',
     showOnCalendar: '在日历中显示任务',

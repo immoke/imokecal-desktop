@@ -42,6 +42,7 @@ describe('IPC Channels and Contracts', () => {
         showLogFile: async () => true,
         quit: async () => {}
       },
+      tray: { action: async () => {} },
       settings: {
         getAll: async () => ({
           locale: 'en',
@@ -143,6 +144,7 @@ describe('IPC Channels and Contracts', () => {
         update: async () => ({ status: 'changed' }),
         delete: async () => 'deleted',
         setCompleted: async () => ({ status: 'changed' }),
+        onCompletionChanged: () => () => {},
         changeList: async () => {}
       },
       events: {

@@ -7,14 +7,16 @@ import './styles/index.css'
 import './i18n'
 import App from './App'
 import ErrorBoundary from './components/ErrorBoundary'
+import TrayPanel from './components/TrayPanel'
 
 const rootElement = document.getElementById('root')
+const trayView = new URLSearchParams(window.location.search).get('tray')
 
 if (rootElement) {
   ReactDOM.createRoot(rootElement).render(
     <React.StrictMode>
       <ErrorBoundary>
-        <App />
+        {trayView === 'agenda' || trayView === 'menu' ? <TrayPanel view={trayView} /> : <App />}
       </ErrorBoundary>
     </React.StrictMode>
   )

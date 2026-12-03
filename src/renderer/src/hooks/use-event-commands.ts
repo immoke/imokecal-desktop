@@ -15,7 +15,7 @@ import type { EventEditorInitialData } from '../editor/EventEditorDialog'
 import type { PendingDropAction } from '../dnd/DropActionPopover'
 import { singleDayRange } from '../dnd/drop-target'
 import { defaultCalendarFor } from '../lib/new-event'
-import { seriesWideUpdate } from '@shared/series-update'
+import { fromSeriesStart, seriesWideUpdate } from '@shared/series-update'
 import { isStaleEventError, showFriendlyError, toast } from '../components/ui'
 import type { UndoStack } from './use-undo-stack'
 
@@ -84,14 +84,14 @@ function recurringMove(
 }
 
 /** The inverse of deleting one, this-and-future, or all occurrences of a series. */
-function undoForScopedDelete(
+export function undoForScopedDelete(
   events: ImokecalAPI['events'],
   snapshot: { event: CalendarEvent; exceptions: EventException[] },
   originalStartUtc: string,
   scope: RecurringEditScope
 ): () => Promise<unknown> {
   const master = snapshot.event
-  if (scope === 'all') return () => events.restore(snapshot)
+  if (scope === 'all' || fromSeriesStart(master, scope, originalStartUtc)) return () => events.restore(snapshot)
   // The series was capped with UNTIL; give it its old rule back.
   if (scope === 'future') return () => events.update(master.id, { rrule: master.rrule })
   // One occurrence was cancelled. The repo knows whether that has reached
@@ -314,13 +314,14 @@ export function useEventCommands(deps: EventCommandDeps) {
       if (pendingScope.action === 'edit' && pendingScope.input) {
         // The input describes the occurrence it was made on; for the whole
         // series its times are carried over to the first date (seriesWideUpdate).
-        const series = scope === 'all' ? await events.getById(pendingScope.eventId) : null
+        const snapshot = scope === 'this' ? null : await events.getById(pendingScope.eventId)
+        const all = scope === 'all' || (snapshot && fromSeriesStart(snapshot.event, scope, pendingScope.occurrenceStartUtc))
         await events.updateScope({
           masterEventId: pendingScope.eventId,
           originalStartUtc: pendingScope.occurrenceStartUtc,
-          scope,
-          updateInput: series
-            ? seriesWideUpdate(pendingScope.input, pendingScope.occurrenceStartUtc, series)
+          scope: all ? 'all' : scope,
+          updateInput: all && snapshot
+            ? seriesWideUpdate(pendingScope.input, pendingScope.occurrenceStartUtc, snapshot)
             : pendingScope.input
         })
       } else if (pendingScope.action === 'delete') {

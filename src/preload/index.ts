@@ -14,6 +14,9 @@ const imokecalApi: ImokecalAPI = {
     showLogFile: () => ipcRenderer.invoke(IPC_CHANNELS.APP.SHOW_LOG_FILE),
     quit: () => ipcRenderer.invoke(IPC_CHANNELS.APP.QUIT)
   },
+  tray: {
+    action: (action) => ipcRenderer.invoke(IPC_CHANNELS.TRAY.ACTION, action)
+  },
   settings: {
     getAll: () => ipcRenderer.invoke(IPC_CHANNELS.SETTINGS.GET_ALL),
     get: (key) => ipcRenderer.invoke(IPC_CHANNELS.SETTINGS.GET, key),
@@ -81,6 +84,11 @@ const imokecalApi: ImokecalAPI = {
     update: (accountId, id, input) => ipcRenderer.invoke(IPC_CHANNELS.TASKS.UPDATE, accountId, id, input),
     delete: (accountId, id) => ipcRenderer.invoke(IPC_CHANNELS.TASKS.DELETE, accountId, id),
     setCompleted: (accountId, id, completed) => ipcRenderer.invoke(IPC_CHANNELS.TASKS.SET_COMPLETED, accountId, id, completed),
+    onCompletionChanged: (callback) => {
+      const listener = (_event: unknown, accountId: string): void => callback(accountId)
+      ipcRenderer.on(IPC_CHANNELS.TASKS.COMPLETION_CHANGED, listener)
+      return () => ipcRenderer.removeListener(IPC_CHANNELS.TASKS.COMPLETION_CHANGED, listener)
+    },
     changeList: (accountId, change) => ipcRenderer.invoke(IPC_CHANNELS.TASKS.CHANGE_LIST, accountId, change)
   },
   events: {

@@ -92,6 +92,9 @@ export const IPC_CHANNELS = {
     DELETE: 'imokecal:calendar:delete',
     EVENT_COUNT: 'imokecal:calendar:event-count'
   },
+  TRAY: {
+    ACTION: 'imokecal:tray:action'
+  },
   TASKS: {
     SERVERS: 'imokecal:tasks:servers',
     SAVE_SERVER: 'imokecal:tasks:save-server',
@@ -101,7 +104,8 @@ export const IPC_CHANNELS = {
     UPDATE: 'imokecal:tasks:update',
     DELETE: 'imokecal:tasks:delete',
     SET_COMPLETED: 'imokecal:tasks:set-completed',
-    CHANGE_LIST: 'imokecal:tasks:change-list'
+    CHANGE_LIST: 'imokecal:tasks:change-list',
+    COMPLETION_CHANGED: 'imokecal:tasks:completion-changed'
   },
   EVENT: {
     QUERY_RANGE: 'imokecal:event:query-range',
@@ -250,6 +254,8 @@ export interface ReusableConnection {
   host: string
 }
 
+export type TrayAction = 'agenda' | 'calendar' | 'quit' | 'dismiss'
+
 export interface ImokecalAPI {
   app: {
     getVersion: () => Promise<string>
@@ -268,6 +274,9 @@ export interface ImokecalAPI {
     showLogFile: () => Promise<boolean>
     /** Quit for real - closing the window only hides imokecal in the tray. */
     quit: () => Promise<void>
+  }
+  tray: {
+    action: (action: TrayAction) => Promise<void>
   }
   settings: {
     getAll: () => Promise<AppSettings>
@@ -332,6 +341,7 @@ export interface ImokecalAPI {
     update: (accountId: string, id: string, input: UpdateTaskInput) => Promise<TaskUpdateResult>
     delete: (accountId: string, id: string) => Promise<TaskDeleteResult>
     setCompleted: (accountId: string, id: string, completed: boolean) => Promise<TaskUpdateResult>
+    onCompletionChanged: (callback: (accountId: string) => void) => () => void
     changeList: (accountId: string, change: CalDavTaskListChange) => Promise<void>
   }
   events: {

@@ -175,10 +175,11 @@ export class CalDavSyncEngine {
     creds: CalDavCredentials,
     /** The account's address, to find its own entry in each guest list. */
     selfEmail?: string
-  ): Promise<{ pulledCount: number }> {
+  ): Promise<{ pulledCount: number; complete: boolean }> {
     const adapter = new CalDavAdapter(creds)
     const { items: rawIcsList, unchanged, missing } = await this.downloadChanged(adapter, calendarId)
     let pulledCount = 0
+    let unreadable = missing
 
     // An event created here keeps its own id, and one pulled before its href was
     // recorded is keyed by its UID, so looking a pulled event up by id alone
@@ -219,7 +220,6 @@ export class CalDavSyncEngine {
     this.db.transaction(() => {
       const listedIds = new Set<string>()
       // A resource that went between the listing and the download proves nothing either way.
-      let unreadable = missing
 
       // Resources listed with the etag they were last read at are left as they are.
       if (unchanged.size > 0) {
@@ -348,7 +348,7 @@ export class CalDavSyncEngine {
       }
     })()
 
-    return { pulledCount }
+    return { pulledCount, complete: unreadable === 0 }
   }
 
   /**
@@ -368,7 +368,8 @@ export class CalDavSyncEngine {
     calendarId: string
   ): Promise<{ items: CalDavItem[]; unchanged: Set<string>; missing: number }> {
     if (this.syncStateRepo.getSyncToken(calendarId) === null) {
-      return { items: (await adapter.pullCalendarEvents(calendarId)).rawIcsList, unchanged: new Set(), missing: 0 }
+      const whole = await adapter.pullCalendarEvents(calendarId)
+      return { items: whole.rawIcsList, unchanged: new Set(), missing: whole.withoutData }
     }
 
     const stored = new Map<string, string | null>()
@@ -399,11 +400,12 @@ export class CalDavSyncEngine {
 
     // Too many to name one by one, or a server without multiget: the whole
     // calendar, written only where it changed.
-    const all = (await adapter.pullCalendarEvents(calendarId)).rawIcsList
+    const whole = await adapter.pullCalendarEvents(calendarId)
+    const all = whole.rawIcsList
     return {
       items: all.filter((i) => !isUnchanged(i)),
       unchanged: new Set(all.filter(isUnchanged).map((i) => i.href)),
-      missing: 0
+      missing: whole.withoutData
     }
   }
 
@@ -868,6 +870,7 @@ export class CalDavSyncEngine {
 
             const pullRes = await this.pullCalendarEvents(calId, creds, acc.email || creds.username)
             totalPulled += pullRes.pulledCount
+            if (!pullRes.complete) throw new Error('CalDAV returned an incomplete event listing')
             // Without a ctag every poll pulls, but the stored state still lets
             // that pull download only what changed.
             this.syncStateRepo.saveSyncToken(calId, pulledAt ?? PULLED_WITHOUT_CTAG)

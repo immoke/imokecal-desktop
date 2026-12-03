@@ -18,7 +18,7 @@ import { calendarMoveBlock, invitationSelf } from '@shared/event-model'
 import { serializeReminders } from '@shared/reminders'
 import { resolveCalendarLunarOccurrence } from '@shared/lunar-calendar'
 import { expandOccurrences } from '@shared/expand-occurrences'
-import { namedDays, occurrenceShift, ruleForMovedStart, ruleWithMovedEnd, seriesZone, wallTime } from '@shared/series-update'
+import { fromSeriesStart, namedDays, occurrenceShift, ruleForMovedStart, ruleWithMovedEnd, seriesZone, wallTime } from '@shared/series-update'
 import { DateTime } from 'luxon'
 import { MISSING_CALDAV_CALENDARS } from './sync-state-repo'
 import { mapRowToException, type ExceptionRow } from './event-rows'
@@ -1334,12 +1334,14 @@ export class EventsRepo extends EventQueries {
     return copied!.event
   }
 
-  updateRecurringScope(input: UpdateRecurringScopeInput): boolean {
-    const master = this.getEventById(input.masterEventId)
+  updateRecurringScope(request: UpdateRecurringScopeInput): boolean {
+    const master = this.getEventById(request.masterEventId)
     if (!master) {
-      throw new Error(`Master event not found: ${input.masterEventId}`)
+      throw new Error(`Master event not found: ${request.masterEventId}`)
     }
     this.checkReadOnlyCalendar(master.event.calendarId)
+    const input = fromSeriesStart(master.event, request.scope, request.originalStartUtc)
+      ? { ...request, scope: 'all' as const } : request
 
     // A calendar lives on the event row, and one occurrence is an exception
     // row of its series: there is nowhere to record "this date belongs to
@@ -1525,12 +1527,14 @@ export class EventsRepo extends EventQueries {
     return false
   }
 
-  deleteRecurringScope(input: DeleteRecurringScopeInput): boolean {
-    const master = this.getEventById(input.masterEventId)
+  deleteRecurringScope(request: DeleteRecurringScopeInput): boolean {
+    const master = this.getEventById(request.masterEventId)
     if (!master) {
-      throw new Error(`Master event not found: ${input.masterEventId}`)
+      throw new Error(`Master event not found: ${request.masterEventId}`)
     }
     this.checkReadOnlyCalendar(master.event.calendarId)
+    const input = fromSeriesStart(master.event, request.scope, request.originalStartUtc)
+      ? { ...request, scope: 'all' as const } : request
 
     if (input.scope === 'all') {
       return this.deleteEvent(input.masterEventId)

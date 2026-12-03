@@ -19,6 +19,7 @@ export function useTaskWorkspace(enabled: boolean) {
   const [syncing, setSyncing] = useState(false)
   const [saving, setSaving] = useState(false)
   const pending = useRef(false)
+  const reads = useRef(new Map<string, number>())
   const account = sources.find((item) => item.id === selectedServer) ?? sources[0]
   const id = account?.id
   const snapshot = id ? snapshots[id] : undefined
@@ -44,30 +45,46 @@ export function useTaskWorkspace(enabled: boolean) {
   }, [api, enabled])
 
   const readServers = useCallback(async (ids: string[]) => {
-    if (!api) return
-    await Promise.all(ids.map(async (accountId) => {
+    if (!api) return false
+    const results = await Promise.all(ids.map(async (accountId) => {
+      const version = (reads.current.get(accountId) ?? 0) + 1
+      reads.current.set(accountId, version)
       try {
         const lists = await api.list(accountId)
-        setSnapshots((current) => ({ ...current, [accountId]: { lists } }))
+        if (reads.current.get(accountId) === version) {
+          setSnapshots((current) => ({ ...current, [accountId]: { lists } }))
+        }
+        return true
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error)
-        setSnapshots((current) => ({
-          ...current, [accountId]: { lists: current[accountId]?.lists ?? [], error: message }
-        }))
+        if (reads.current.get(accountId) === version) {
+          setSnapshots((current) => ({
+            ...current, [accountId]: { lists: current[accountId]?.lists ?? [], error: message }
+          }))
+        }
+        return false
       }
     }))
+    return results.every(Boolean)
   }, [api])
 
+  useEffect(() => {
+    if (!enabled) return
+    return api?.onCompletionChanged((accountId) => {
+      if (sources.some((source) => source.id === accountId)) void readServers([accountId])
+    })
+  }, [api, enabled, readServers, sources])
+
   const sync = useCallback(async (sourceId?: string, select = true) => {
-    if (!api || pending.current) return
+    if (!api || pending.current) return false
     const ids = sourceId ? sources.filter((source) => source.id === sourceId).map((source) => source.id)
       : sources.map((source) => source.id)
-    if (ids.length === 0) return
+    if (ids.length === 0) return true
     pending.current = true
     if (sourceId && select && sourceId !== id) selectServer(sourceId)
     setSyncing(true)
     try {
-      await readServers(ids)
+      return await readServers(ids)
     } finally {
       pending.current = false
       setSyncing(false)

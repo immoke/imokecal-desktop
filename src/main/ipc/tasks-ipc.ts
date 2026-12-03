@@ -1,4 +1,4 @@
-import { ipcMain } from 'electron'
+import { BrowserWindow, ipcMain } from 'electron'
 import { DateTime } from 'luxon'
 import { IPC_CHANNELS } from '@shared/ipc-contract'
 import { MAX_REMINDER_MINUTES } from '@shared/reminders'
@@ -116,12 +116,20 @@ export function registerTasksIpcHandlers(): void {
     const { adapter, url } = connectedAdapter(accountId)
     return session.deleteTask(accountId, adapter, url.origin, id)
   })
-  ipcMain.handle(SET_COMPLETED, (_event, accountId: unknown, id: unknown, completed: unknown) => {
+  ipcMain.handle(SET_COMPLETED, async (event, accountId: unknown, id: unknown, completed: unknown) => {
     if (typeof accountId !== 'string' || typeof id !== 'string' || typeof completed !== 'boolean') {
       throw new Error('Invalid task update')
     }
     const { adapter, url } = connectedAdapter(accountId)
-    return session.setCompleted(accountId, adapter, url.origin, id, completed)
+    const result = await session.setCompleted(accountId, adapter, url.origin, id, completed)
+    if (result.status === 'saved') {
+      for (const win of BrowserWindow.getAllWindows()) {
+        if (!win.isDestroyed() && win.webContents !== event?.sender) {
+          win.webContents.send(IPC_CHANNELS.TASKS.COMPLETION_CHANGED, accountId)
+        }
+      }
+    }
+    return result
   })
   ipcMain.handle(CHANGE_LIST, async (_event, accountId: unknown, input: unknown) => {
     if (typeof accountId !== 'string') throw new Error('Invalid CalDAV account')

@@ -224,11 +224,14 @@ export class CalDavAdapter {
   }
 
   /**
-   * Pull all ICS events from a calendar collection via CalDAV REPORT
+   * Pull ICS events and count resources whose calendar data was not supplied.
    */
-  async pullCalendarEvents(calendarUrl: string): Promise<{ rawIcsList: (CalDavItem & { ics: string })[] }> {
+  async pullCalendarEvents(
+    calendarUrl: string
+  ): Promise<{ rawIcsList: (CalDavItem & { ics: string })[]; withoutData: number }> {
     const items = await this.calendarQuery(calendarUrl, true, 'VEVENT')
-    return { rawIcsList: items.filter((i): i is CalDavItem & { ics: string } => Boolean(i.ics)) }
+    const rawIcsList = items.filter((i): i is CalDavItem & { ics: string } => Boolean(i.ics))
+    return { rawIcsList, withoutData: items.length - rawIcsList.length }
   }
 
   async pullCalendarTasks(calendarUrl: string): Promise<CalDavItem[]> {
@@ -289,7 +292,7 @@ ${refs.join('\n')}
       }
       const xml = await readTextWithin(res, calendarUrl, MAX_REPORT_BYTES, REPORT_BODY_TIMEOUT_MS)
       // As in eventQuery: no multistatus, no word on any resource asked for.
-      if (!isMultistatus(xml)) {
+      if (res.status === 206 || !isMultistatus(xml)) {
         throw new Error(`CalDAV multiget got HTTP ${res.status} without a multistatus answer`)
       }
       items.push(...parseCalendarItems(xml, res.url || calendarUrl).filter((item) => item.ics))
@@ -329,7 +332,7 @@ ${refs.join('\n')}
     // A 2xx that is not a multistatus - a captive portal's page, a proxy's, a
     // server answering empty on a fault - listed no events, and the pull took
     // that as every event deleted on the server and removed them all here.
-    if (!isMultistatus(xml)) {
+    if (res.status === 206 || !isMultistatus(xml)) {
       throw new Error(`CalDAV ${component === 'VEVENT' ? 'event' : 'task'} query got HTTP ${res.status} without a multistatus answer`)
     }
     return parseCalendarItems(xml, res.url || calendarUrl)
@@ -518,10 +521,14 @@ function resourceNameFor(uid: string): string {
   return usable ? encodeURIComponent(uid) : createHash('sha256').update(uid, 'utf8').digest('hex').slice(0, 40)
 }
 
-/** The `response` elements of a REPORT multistatus, with absolute hrefs so they can be stored and PUT or DELETEd as-is. */
-/** Whether a WebDAV body is a multistatus at all (an empty one included). */
+/** Use a listing for reconciliation only when its root is complete and the server did not report a limit. */
 function isMultistatus(xml: string): boolean {
-  return /<(?:[a-zA-Z0-9_-]+:)?multistatus[\s/>]/.test(xml)
+  const body = xml.trim()
+  const selfClosed = /^(?:<\?xml[^?]*\?>\s*)?<(?:[\w.-]+:)?multistatus(?:\s[^<>]*)?\s*\/>$/i
+  const open = /^(?:<\?xml[^?]*\?>\s*)?<((?:[\w.-]+:)?multistatus)(?:\s[^<>]*)?>/i.exec(body)
+  if (selfClosed.test(body)) return true
+  if (!open || !body.toLowerCase().endsWith(`</${open[1].toLowerCase()}>`)) return false
+  return !/<(?:[\w.-]+:)?status\s*>\s*HTTP\/\S+\s+(?:206|507)(?:\s|<)/i.test(body)
 }
 
 function parseCalendarItems(xml: string, baseUrl: string): CalDavItem[] {

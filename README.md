@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.2.0.6-5865F2?style=flat-square" alt="版本 1.2.0.6">
+  <img src="https://img.shields.io/badge/version-1.2.0.7-5865F2?style=flat-square" alt="版本 1.2.0.7">
   <img src="https://img.shields.io/badge/Windows-10%2F11-1A73E8?style=flat-square" alt="Windows">
   <img src="https://img.shields.io/badge/Electron-44-47848F?style=flat-square" alt="Electron">
   <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square" alt="React">
@@ -176,7 +176,8 @@ MICROSOFT_CLIENT_SECRET=
 
 ### 桌面工作区
 
-- 关闭窗口后可继续在托盘运行，支持开机启动、置顶迷你窗口和提醒。提醒支持稍后提醒、直接加入会议，并可在重启后恢复。
+- 关闭窗口后可继续在托盘运行。点击托盘图标可查看今天起未来 7 天的日程和待办，可在面板内同步、勾选完成任务或打开完整日历。右键菜单提供「最近日程」「查看日历」和「退出」。
+- 支持开机启动和提醒。提醒支持稍后提醒、直接加入会议，并可在重启后恢复。
 - 支持浅色、深色和系统主题，可设置强调色、壁纸、模糊和暗度。
 - 搜索可忽略重音符号，标题和地点可从历史日程获得建议。
 - 每条日程可保留自己的时区和颜色，随 CalDAV 同步或 ICS 导出。支持导入、导出 ICS、备份及恢复 SQLite，也可断开账户并保留本地日程。
@@ -214,7 +215,7 @@ flowchart LR
   subgraph main [主进程]
     DB[(SQLite · WAL)]
     Sync[Google · Graph · CalDAV]
-    OS[托盘 · 迷你窗口 · 通知]
+    OS[托盘 · 最近日程 · 通知]
   end
   UI -->|"contextBridge"| Bridge
   Bridge -->|"ipcMain"| main

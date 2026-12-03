@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.2.0.6-5865F2?style=flat-square" alt="Version 1.2.0.6">
+  <img src="https://img.shields.io/badge/version-1.2.0.7-5865F2?style=flat-square" alt="Version 1.2.0.7">
   <img src="https://img.shields.io/badge/Windows-10%2F11-1A73E8?style=flat-square" alt="Windows">
   <img src="https://img.shields.io/badge/Electron-44-47848F?style=flat-square" alt="Electron">
   <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square" alt="React">
@@ -221,6 +221,7 @@ If something goes wrong, **Settings → Show log file** opens the folder with `i
 
 **Workspace**
 - Keeps running in the tray when the window is closed, and can start when you sign in, so reminders always ring (Ctrl+Q quits)
+- Click the tray icon for seven days of events and open tasks. The panel can sync, complete a task, or open the full calendar. The tray menu also has direct calendar and quit actions.
 - Reminders per event (all-day ones too), with snooze and a Join button; snoozes and the cards on screen survive a restart
 - Light / dark / system theme, an accent colour, and a wallpaper (four ship with the app, or your own picture) with blur and darkness
 - Search that ignores accents ("cafe" finds "Café"), title suggestions from your own history

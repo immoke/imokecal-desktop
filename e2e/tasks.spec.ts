@@ -275,6 +275,107 @@ test('reuses saved Synology connections in either workspace on confirmation', as
   }
 })
 
+test('opens the Windows tray agenda, completes a task and syncs without opening the calendar', async ({ request: web }, testInfo) => {
+  test.skip(process.platform !== 'win32', 'Windows tray interaction')
+  const today = DateTime.local().setZone('Asia/Bangkok').startOf('day')
+  let taskBody = initial.replace('20220901\r\nSUMMARY', `${today.toFormat('yyyyMMdd')}\r\nSUMMARY`)
+  let revision = 1
+  let reads = 0
+  const server = createServer(async (request, response) => {
+    if (request.headers.authorization !== auth) {
+      response.writeHead(401).end()
+      return
+    }
+    if (request.method === 'PROPFIND') {
+      xml(response, collection(list, 'Tray fixture inbox', 'VTODO'))
+    } else if (request.method === 'REPORT') {
+      reads++
+      xml(response, resource(href, `"${revision}"`, taskBody))
+    } else if (request.method === 'GET' && request.url === href) {
+      response.writeHead(200, { 'Content-Type': 'text/calendar', ETag: `"${revision}"` }).end(taskBody)
+    } else if (request.method === 'PUT' && request.url === href && request.headers['if-match'] === `"${revision}"`) {
+      const chunks: Buffer[] = []
+      for await (const chunk of request) chunks.push(Buffer.from(chunk))
+      taskBody = Buffer.concat(chunks).toString()
+      response.writeHead(204, { ETag: `"${++revision}"` }).end()
+    } else response.writeHead(412).end()
+  })
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  const address = server.address()
+  if (!address || typeof address === 'string') throw new Error('Missing tray fixture address')
+  try {
+    const running = await launchApp({ observeTray: true })
+    try {
+      const { app, page } = running
+      await page.evaluate(async ({ url, date }) => {
+        const api = window.imokecal
+        await api.settings.set('closeToTray', true)
+        await api.settings.set('locale', 'zh-CN')
+        await api.tasks.saveServer({ name: 'Tray fixture', serverUrl: url, username: 'task-test', password: 'fixture-only' })
+        const now = new Date(date)
+        for (const [days, title] of [[0, 'Today meeting'], [6, 'Day seven review'], [7, 'Next week meeting']] as const) {
+          const start = new Date(now.getTime() + days * 86_400_000)
+          await api.events.create({
+            calendarId: 'calendar-local-default', title, dtStartUtc: start.toISOString(),
+            dtEndUtc: new Date(start.getTime() + 3_600_000).toISOString(), tzid: 'Asia/Bangkok'
+          })
+        }
+      }, { url: `http://127.0.0.1:${address.port}${home}`, date: today.plus({ hours: 11 }).toISO()! })
+      await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].close())
+      await expect.poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)).toBe(0)
+
+      async function clickTray(type: 'click' | 'right-click') {
+        const opened = app.waitForEvent('window')
+        await app.evaluate((_electron, eventType) => {
+          const tray = (globalThis as typeof globalThis & { imokecalTestTray: import('electron').Tray }).imokecalTestTray
+          tray.emit(eventType, {}, { x: 120, y: 650, width: 16, height: 16 })
+        }, type)
+        return opened
+      }
+
+      const agenda = await clickTray('click')
+      await expect(agenda.getByRole('heading', { name: '最近日程' })).toBeVisible()
+      await expect(agenda.getByText('Today meeting')).toBeVisible()
+      await expect(agenda.getByText('Day seven review')).toBeVisible()
+      await expect(agenda.getByText('Next week meeting')).toHaveCount(0)
+      await expect.poll(() => app.evaluate(({ BrowserWindow }) =>
+        BrowserWindow.getAllWindows().map((win) => win.webContents.getURL().split('?')[1]))).toEqual(['tray=agenda'])
+
+      const complete = agenda.getByRole('button', { name: '标记完成 Existing NAS task' })
+      await expect(complete).toBeEnabled()
+      const readsBefore = reads
+      await agenda.getByRole('button', { name: '立即同步' }).click()
+      await expect(agenda.getByRole('status')).toHaveText('已同步')
+      expect(reads).toBeGreaterThan(readsBefore)
+      await agenda.screenshot({ path: testInfo.outputPath('tray-agenda.png') })
+      await complete.click()
+      await expect(complete).toHaveCount(0)
+      const saved = await web.get(`http://127.0.0.1:${address.port}${href}`, { headers: { Authorization: auth } })
+      expect(await saved.text()).toContain('STATUS:COMPLETED')
+      expect(taskBody).toContain('PERCENT-COMPLETE:100')
+      await agenda.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })))
+      await expect.poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)).toBe(0)
+
+      const menu = await clickTray('right-click')
+      const items = menu.getByRole('menuitem')
+      await expect(items).toHaveText(['最近日程', '查看日历', '退出'])
+      await expect(items.first()).toHaveCSS('font-weight', '700')
+      const nextAgenda = app.waitForEvent('window')
+      await items.first().click()
+      const openedAgenda = await nextAgenda
+      const reopenedCalendar = app.waitForEvent('window')
+      await openedAgenda.getByRole('button', { name: '查看完整日历' }).click()
+      await expect((await reopenedCalendar).getByRole('banner').getByRole('button', { name: '立即同步' })).toBeVisible()
+      await expect.poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)).toBe(1)
+    } finally {
+      await running.close()
+    }
+  } finally {
+    await new Promise<void>((done) => server.close(() => done()))
+  }
+})
+
 test('reads an existing task and confirms complete and reopen through CalDAV', async ({ request: web }, testInfo) => {
   let ics = initial
   let revision = 1

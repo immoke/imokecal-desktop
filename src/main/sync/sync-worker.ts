@@ -49,6 +49,7 @@ export class SyncWorker {
    *  fires a sync against a database the app is in the middle of closing. */
   private startupTimer: NodeJS.Timeout | null = null
   private activeSync: Promise<SyncResult> | null = null
+  private changedDuringSync = false
   private lastSyncTime?: string
   private lastError?: string
   /** Accounts the last sync could not reach, by id, and why. */
@@ -109,6 +110,7 @@ export class SyncWorker {
   }
 
   stop(): void {
+    this.changedDuringSync = false
     if (this.timer) {
       clearInterval(this.timer)
       this.timer = null
@@ -141,9 +143,25 @@ export class SyncWorker {
     return this.startSync()
   }
 
+  /** Coalesce saves during a round into the next full round. */
+  syncChange(): Promise<SyncResult> {
+    if (!this.activeSync) return this.startSync()
+    this.changedDuringSync = true
+    return this.activeSync
+  }
+
   private startSync(manual?: { sourceId?: string }): Promise<SyncResult> {
-    this.activeSync = this.runSync(manual).finally(() => {
-      this.activeSync = null
+    this.activeSync = Promise.resolve().then(async () => {
+      try {
+        const result = await this.runSync(manual)
+        while (this.changedDuringSync) {
+          this.changedDuringSync = false
+          await this.runSync()
+        }
+        return result
+      } finally {
+        this.activeSync = null
+      }
     })
     return this.activeSync
   }
