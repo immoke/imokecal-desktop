@@ -271,7 +271,10 @@ test('unifies the task agenda and manages local and Synology calendars from the 
       await deleteDialog.getByRole('button', { name: 'Cancel', exact: true }).click()
       expect(server.deletedCalendars).toHaveLength(1)
 
-      await sidebar.getByRole('button', { name: 'Use for Tasks' }).click()
+      await sidebar.getByRole('button', { name: 'Add task server', exact: true }).click()
+      const taskServer = page.getByRole('dialog', { name: 'Add task server', exact: true })
+      await taskServer.getByRole('button', { name: 'Use for Tasks', exact: true }).click()
+      await expect(taskServer).toBeHidden()
       await showCategories(page)
       await expect(sidebar.getByRole('button', { name: 'Synology fixture inbox', exact: true })).toBeVisible()
       await expect(sidebar.getByLabel('Sort tasks')).toHaveCount(0)

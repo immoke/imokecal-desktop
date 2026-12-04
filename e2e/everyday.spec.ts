@@ -406,14 +406,15 @@ test('the default time zone applies to a new event and to an event without a zon
     const settings = page.getByRole('dialog', { name: 'Settings' })
     await expect(settings.getByText('Theme', { exact: true })).toHaveCount(0)
     await settings.getByRole('button', { name: 'General', exact: true }).click()
-    await expect(settings.getByText('Default time zone', { exact: true })).toBeVisible()
-    await expect(settings.getByText('Where you were', { exact: true })).toHaveCount(0)
-    await expect(settings.getByText('GitHub Releases · immoke/imokecal-desktop')).toBeVisible()
     const sidebarToggle = settings.getByRole('button', { name: 'Show sidebar' })
     await sidebarToggle.click()
     await expect(page.getByRole('complementary')).toHaveCount(0)
     await sidebarToggle.click()
     await expect(page.getByRole('complementary')).toBeVisible()
+    await settings.getByRole('button', { name: 'Back', exact: true }).click()
+    await settings.getByRole('button', { name: 'Calendar', exact: true }).click()
+    await expect(settings.getByText('Default time zone', { exact: true })).toBeVisible()
+    await expect(settings.getByText('Where you were', { exact: true })).toHaveCount(0)
     await settings.getByRole('button', { name: 'Close' }).click()
 
     const open = async (title: string): Promise<void> => {
