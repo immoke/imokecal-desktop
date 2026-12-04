@@ -4,12 +4,13 @@
 
 import type { EventReminder } from './reminders'
 import type { HolidayCalendarType } from './holiday-calendars'
+import type { CalendarSyncIntervalKey } from './settings-contract'
 
 export type { EventReminder }
 
 type AccountType = 'local' | 'google' | 'graph' | 'caldav'
 
-export interface CalendarAccount {
+export interface CalendarAccount extends Partial<Record<CalendarSyncIntervalKey, number>> {
   id: string
   type: AccountType
   name: string

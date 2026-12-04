@@ -41,10 +41,12 @@ export const CalendarRow: React.FC<{
   onToggle: () => void
   trailing?: React.ReactNode
   dense?: boolean
-}> = ({ calendar, onToggle, trailing, dense = false }) => {
+  onContextMenu?: React.MouseEventHandler<HTMLDivElement>
+}> = ({ calendar, onToggle, trailing, dense = false, onContextMenu }) => {
   const { t } = useTranslation()
   return (
     <div
+      onContextMenu={onContextMenu}
       className={`group relative flex items-center gap-2 transition-colors hover:bg-hover ${dense ? 'px-1.5 py-1' : 'px-2 py-1.5'}`}
       style={{ borderRadius: 'var(--radius-control)' }}
     >

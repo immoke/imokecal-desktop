@@ -8,11 +8,7 @@ import { toast } from './ui'
 import { WALLPAPER_PRESETS, presetSetting, wallpaperPreset, wallpaperUrl } from '../lib/wallpapers'
 
 /**
- * Everything that changes how the app looks, in one panel.
- *
- * This used to be a standalone modal reachable from the menu while the
- * light/dark toggle lived in Settings, so "change the appearance" meant two
- * different dialogs. It is now the Appearance tab of Settings.
+ * Appearance controls in General settings.
  */
 const ACCENT_COLORS = [
   { hex: '#2383E2', name: 'Notion Blue' },

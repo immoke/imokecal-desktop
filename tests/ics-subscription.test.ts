@@ -123,7 +123,7 @@ describe('calendar subscriptions', () => {
     vi.stubGlobal('fetch', vi.fn(async () => textResponse(body)))
     const cal = await addSubscription(db, 'https://example.com/f.ics')
     db.prepare("UPDATE events SET dtstart_utc = '2026-04-01T18:00:00.000Z' WHERE calendar_id = ?").run(cal.id)
-    db.exec('DELETE FROM schema_migrations WHERE version = 34')
+    db.exec('DELETE FROM schema_migrations WHERE version >= 34')
 
     runMigrations(db)
     expect(await refreshDueSubscriptions(db)).toEqual({ pulledCount: 1, errorCount: 0 })

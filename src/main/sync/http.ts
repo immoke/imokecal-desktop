@@ -151,7 +151,16 @@ export async function readTextWithin(
   maxBytes: number,
   timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS
 ): Promise<string> {
-  if (!res.body) return ''
+  return new TextDecoder('utf-8').decode(await readBytesWithin(res, url, maxBytes, timeoutMs))
+}
+
+export async function readBytesWithin(
+  res: Response,
+  url: string,
+  maxBytes: number,
+  timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS
+): Promise<Uint8Array> {
+  if (!res.body) return new Uint8Array()
   const reader = res.body.getReader()
   const chunks: Uint8Array[] = []
   let total = 0
@@ -181,7 +190,7 @@ export async function readTextWithin(
     bytes.set(chunk, offset)
     offset += chunk.byteLength
   }
-  return new TextDecoder('utf-8').decode(bytes)
+  return bytes
 }
 
 /**

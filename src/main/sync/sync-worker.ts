@@ -1,6 +1,7 @@
 import type { ISqliteDatabase } from '../db/sqlite-driver'
 import { AccountsRepo } from '../db/repos/accounts-repo'
 import { CalendarsRepo } from '../db/repos/calendars-repo'
+import { SettingsRepo } from '../db/repos/settings-repo'
 import { SyncStateRepo } from '../db/repos/sync-state-repo'
 import { GoogleSyncEngine } from './google-sync-engine'
 import { MicrosoftSyncEngine } from './microsoft-sync-engine'
@@ -15,11 +16,12 @@ import { IPC_CHANNELS } from '@shared/ipc-contract'
 import { log, type LogLevel } from '../log'
 import { describeError } from './http'
 
+const MS_PER_MINUTE = 60_000
+
 /**
  * What changed in the accounts' sync errors since the last round, as log
  * lines: an account that started failing, failed differently, or recovered.
- * Polls run every 20 s, so an account that stays offline is logged once, not
- * thrice a minute.
+ * An account that stays offline is logged once even across repeated polls.
  */
 export function accountErrorChanges(
   before: Record<string, string>,
@@ -39,6 +41,16 @@ export interface SyncOAuthClients {
   google: OAuthClient | null
   microsoft: OAuthClient | null
 }
+
+type ScheduledSync = { accountIds: ReadonlySet<string>; feeds: boolean }
+type SyncRequest = { sourceId?: string } | ScheduledSync
+
+interface PollDeadline {
+  intervalMs: number
+  dueAt: number
+}
+
+const emptyRound: SyncResult = { success: true, pulledCount: 0, pushedCount: 0, errorCount: 0 }
 
 export class SyncWorker {
   private googleEngine: GoogleSyncEngine
@@ -60,7 +72,10 @@ export class SyncWorker {
    *  changes or ends rather than on every poll. */
   private loggedFailures: Record<string, string> = {}
 
-  private currentIntervalMs = 5 * 60 * 1000
+  // A null key is the independent poll for online calendar subscriptions.
+  private deadlines = new Map<string | null, PollDeadline>()
+  private polling = false
+  private isFocused = false
 
   /** `oauthClients` is asked on every sync, so details saved in the app apply without a restart. */
   constructor(
@@ -75,10 +90,9 @@ export class SyncWorker {
   /**
    * Start periodic background sync with adaptive polling
    */
-  start(intervalMs = 5 * 60 * 1000): void {
-    this.currentIntervalMs = intervalMs
-    if (this.timer) clearInterval(this.timer)
-
+  start(): void {
+    this.polling = true
+    this.reloadPollingIntervals()
     // Initial sync
     if (this.startupTimer) clearTimeout(this.startupTimer)
     this.startupTimer = setTimeout(() => {
@@ -86,33 +100,63 @@ export class SyncWorker {
       this.triggerSync().catch(() => {})
     }, 3000)
 
-    this.timer = setInterval(() => {
-      this.triggerSync().catch(() => {})
-    }, this.currentIntervalMs)
   }
 
-  /**
-   * Adaptive polling policy: 20s when focused (near-instant pulls without hammering provider
-   * APIs — true push notifications would need a public HTTPS webhook endpoint, which a desktop
-   * app doesn't have), 5m when background/tray
-   */
   setFocusState(isFocused: boolean): void {
-    const nextInterval = isFocused ? 20 * 1000 : 5 * 60 * 1000
-    if (this.currentIntervalMs !== nextInterval) {
-      this.currentIntervalMs = nextInterval
-      if (this.timer) {
-        clearInterval(this.timer)
-        this.timer = setInterval(() => {
-          this.triggerSync().catch(() => {})
-        }, this.currentIntervalMs)
-      }
+    if (this.isFocused === isFocused) return
+    this.isFocused = isFocused
+    this.reloadPollingIntervals()
+  }
+
+  reloadPollingIntervals(): void {
+    if (!this.polling) return
+    const key = this.isFocused ? 'calendarForegroundSyncIntervalMinutes' : 'calendarBackgroundSyncIntervalMinutes'
+    const fallback = new SettingsRepo(this.db).getSetting(key)
+    const now = Date.now()
+    const deadlines = new Map<string | null, PollDeadline>()
+    const setDeadline = (id: string | null, minutes: number): void => {
+      const intervalMs = minutes * MS_PER_MINUTE
+      const previous = this.deadlines.get(id)
+      deadlines.set(id, previous?.intervalMs === intervalMs ? previous : { intervalMs, dueAt: now + intervalMs })
     }
+    setDeadline(null, fallback)
+    for (const account of new AccountsRepo(this.db).listActive()) {
+      if (account.type !== 'local') setDeadline(account.id, account[key] ?? fallback)
+    }
+    this.deadlines = deadlines
+    this.schedulePoll()
+  }
+
+  private schedulePoll(): void {
+    if (this.timer) clearTimeout(this.timer)
+    this.timer = null
+    if (!this.polling || this.activeSync) return
+    const next = Math.min(...Array.from(this.deadlines.values(), ({ dueAt }) => dueAt))
+    this.timer = setTimeout(() => this.poll(), Math.max(0, next - Date.now()))
+  }
+
+  private poll(): void {
+    this.timer = null
+    if (this.activeSync) return // Its completion re-arms the scheduler.
+    const now = Date.now()
+    const accountIds = new Set<string>()
+    let feeds = false
+    for (const [id, deadline] of this.deadlines) {
+      if (deadline.dueAt > now) continue
+      deadline.dueAt = now + deadline.intervalMs
+      if (id === null) feeds = true
+      else accountIds.add(id)
+    }
+    if (feeds || accountIds.size) void this.startSync({ accountIds, feeds })
+    else this.schedulePoll()
   }
 
   stop(): void {
+    this.polling = false
     this.changedDuringSync = false
+    this.deadlines.clear()
     if (this.timer) {
-      clearInterval(this.timer)
+      clearTimeout(this.timer)
       this.timer = null
     }
     if (this.startupTimer) {
@@ -150,10 +194,10 @@ export class SyncWorker {
     return this.activeSync
   }
 
-  private startSync(manual?: { sourceId?: string }): Promise<SyncResult> {
+  private startSync(request?: SyncRequest): Promise<SyncResult> {
     this.activeSync = Promise.resolve().then(async () => {
       try {
-        const result = await this.runSync(manual)
+        const result = await this.runSync(request)
         while (this.changedDuringSync) {
           this.changedDuringSync = false
           await this.runSync()
@@ -161,6 +205,7 @@ export class SyncWorker {
         return result
       } finally {
         this.activeSync = null
+        this.reloadPollingIntervals()
       }
     })
     return this.activeSync
@@ -194,23 +239,35 @@ export class SyncWorker {
     return { ...result, message: result.accountErrors?.[account.id] }
   }
 
-  private async syncAll(forceSubscriptions: boolean): Promise<SyncResult> {
-    this.engineErrors = {}
+  private async syncAll(forceSubscriptions: boolean, scheduled?: ScheduledSync): Promise<SyncResult> {
+    const accountIds = scheduled?.accountIds
+    const providerTypes = scheduled && new Set(new AccountsRepo(this.db).listActive(undefined, accountIds).map(({ type }) => type))
+    const runEngine = (provider: string, type: 'google' | 'graph' | 'caldav', run: () => Promise<SyncResult>) => {
+      if (providerTypes && !providerTypes.has(type)) return emptyRound
+      delete this.engineErrors[`${provider} engine`]
+      return run().catch((err) => this.engineFailure(provider, err))
+    }
     // A slow or failing provider must not block the others from starting.
     const { google, microsoft } = this.oauthClients()
     const [googleRes, msRes, caldavRes, feedsRes] = await Promise.all([
-      this.googleEngine.syncAll(google?.clientId, google?.clientSecret).catch((err) => this.engineFailure('Google', err)),
-      this.microsoftEngine.syncAll(microsoft?.clientId, microsoft?.clientSecret).catch((err) => this.engineFailure('Microsoft', err)),
-      this.caldavEngine.syncAll().catch((err) => this.engineFailure('CalDAV', err)),
-      refreshDueSubscriptions(this.db, undefined, { force: forceSubscriptions }).catch(() => ({ pulledCount: 0, errorCount: 1 }))
+      runEngine('Google', 'google', () => this.googleEngine.syncAll(google?.clientId, google?.clientSecret, accountIds)),
+      runEngine('Microsoft', 'graph', () => this.microsoftEngine.syncAll(microsoft?.clientId, microsoft?.clientSecret, accountIds)),
+      runEngine('CalDAV', 'caldav', () => this.caldavEngine.syncAll(accountIds)),
+      !scheduled || scheduled.feeds
+        ? refreshDueSubscriptions(this.db, undefined, { force: forceSubscriptions }).catch(() => ({ pulledCount: 0, errorCount: 1 }))
+        : emptyRound
     ])
 
     const pulledCount = googleRes.pulledCount + msRes.pulledCount + caldavRes.pulledCount + feedsRes.pulledCount
     const pushedCount = googleRes.pushedCount + msRes.pushedCount + caldavRes.pushedCount
     const errorCount = googleRes.errorCount + msRes.errorCount + caldavRes.errorCount + feedsRes.errorCount
-    this.lastError = errorCount > 0 ? `Sync completed with ${errorCount} errors` : undefined
-    this.accountErrors = { ...googleRes.accountErrors, ...msRes.accountErrors, ...caldavRes.accountErrors }
+    const previousErrors = accountIds
+      ? Object.fromEntries(Object.entries(this.accountErrors).filter(([id]) => !accountIds.has(id)))
+      : {}
+    this.accountErrors = { ...previousErrors, ...googleRes.accountErrors, ...msRes.accountErrors, ...caldavRes.accountErrors }
     const failures = { ...this.accountErrors, ...this.engineErrors }
+    const failureCount = scheduled ? Math.max(errorCount, Object.keys(failures).length) : errorCount
+    this.lastError = failureCount > 0 ? `Sync completed with ${failureCount} errors` : undefined
     for (const line of accountErrorChanges(this.loggedFailures, failures)) log(line.level, line.message)
     this.loggedFailures = failures
     return {
@@ -222,17 +279,19 @@ export class SyncWorker {
     }
   }
 
-  private async runSync(manual?: { sourceId?: string }): Promise<SyncResult> {
+  private async runSync(request?: SyncRequest): Promise<SyncResult> {
+    const scheduled = request && 'accountIds' in request ? request : undefined
+    const manual = request && 'sourceId' in request ? request : undefined
     try {
       const result = manual?.sourceId === undefined
-        ? await this.syncAll(manual !== undefined)
+        ? await this.syncAll(request !== undefined && !scheduled, scheduled)
         : await this.syncSource(manual.sourceId)
       this.lastSyncTime = new Date().toISOString()
 
       // Sync may discover calendars or change event IDs and subscriptions can
       // change to an empty feed. Reload the windows after each manual round.
       const defaultMoved = settleDefaultCalendar(this.db)
-      if (manual || result.pulledCount > 0 || result.pushedCount > 0 || result.calendarListChanged || defaultMoved) {
+      if ((request && !scheduled) || result.pulledCount > 0 || result.pushedCount > 0 || result.calendarListChanged || defaultMoved) {
         for (const win of BrowserWindow.getAllWindows()) {
           if (!win.isDestroyed()) win.webContents.send(IPC_CHANNELS.SYNC.CHANGED)
         }

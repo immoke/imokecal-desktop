@@ -4,6 +4,9 @@ node_modules/
 # Build outputs
 out/
 dist/
+.update-signing/
+site/updates/latest.json
+site/updates/[0-9]*/
 *.tsbuildinfo
 
 # Test coverage and tool caches

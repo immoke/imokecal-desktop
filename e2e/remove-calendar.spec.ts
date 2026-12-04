@@ -32,25 +32,35 @@ test('removes the Personal Calendar after moving its events, and keeps the last 
   })
   await page.reload()
 
+  const sidebar = page.getByRole('complementary')
+  await sidebar.getByRole('button', { name: 'Trips', exact: true }).click({ button: 'right' })
+  await page.getByRole('menuitem', { name: 'Rename calendar', exact: true }).click()
+  const rename = page.getByRole('dialog', { name: 'Rename calendar', exact: true })
+  await rename.getByLabel('Calendar name').fill('Travel')
+  await rename.getByRole('button', { name: 'Save name' }).click()
+  await expect(sidebar.getByRole('button', { name: 'Travel', exact: true })).toBeVisible()
+
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
-  await page.getByRole('button', { name: /Calendars & accounts/ }).click()
+  const settings = page.getByRole('dialog', { name: 'Settings' })
+  await settings.getByRole('button', { name: 'Calendar', exact: true }).click()
+  await settings.getByRole('button', { name: 'Calendar accounts', exact: true }).click()
   const dialog = page.locator('.gc-dialog')
   await dialog.getByRole('button', { name: /On this computer/ }).click()
   await dialog.locator('div.group', { hasText: 'Personal Calendar' }).getByRole('button', { name: 'Delete calendar' }).click()
 
   await expect(dialog.getByText('What should happen to the event in Personal Calendar?')).toBeVisible()
   await expect(dialog.getByRole('radio', { name: 'Move to another calendar' })).toBeChecked()
-  await expect(dialog.getByRole('button', { name: /Trips/ })).toBeVisible()
+  await expect(dialog.getByRole('button', { name: /Travel/ })).toBeVisible()
   await dialog.getByRole('button', { name: 'Delete calendar' }).click()
 
-  await expect(page.getByText('1 event moved to Trips')).toBeVisible()
+  await expect(page.getByText('1 event moved to Travel')).toBeVisible()
   await expect
     .poll(async () => page.evaluate(async () => (await window.imokecal.calendars.list()).map((c) => [c.name, c.isDefault])))
-    .toEqual([['Trips', true]])
+    .toEqual([['Travel', true]])
   expect(await page.evaluate(async (id) => (await window.imokecal.events.getById(id))?.event.calendarId, eventId)).toBe(tripsId)
 
-  // Trips is all that is left to write to.
-  await expect(dialog.locator('div.group', { hasText: 'Trips' })).toBeVisible()
+  // Travel is all that is left to write to.
+  await expect(dialog.locator('div.group', { hasText: 'Travel' })).toBeVisible()
   await expect(dialog.getByRole('button', { name: 'Delete calendar' })).toHaveCount(0)
   expect(errors).toEqual([])
 })

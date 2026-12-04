@@ -771,6 +771,14 @@ UPDATE calendars SET subscription_refreshed_at = NULL
 WHERE subscription_url IS NOT NULL;
 `
 
+const MIGRATION_035_SQL = `
+CREATE TABLE IF NOT EXISTS account_sync_intervals (
+  account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+  sync_foreground_minutes INTEGER,
+  sync_background_minutes INTEGER
+);
+`
+
 /** Every migration in order: the one at index i is version i + 1. */
 const MIGRATIONS: readonly string[] = [
   MIGRATION_001_SQL,
@@ -806,7 +814,8 @@ const MIGRATIONS: readonly string[] = [
   MIGRATION_031_SQL,
   MIGRATION_032_SQL,
   MIGRATION_033_SQL,
-  MIGRATION_034_SQL
+  MIGRATION_034_SQL,
+  MIGRATION_035_SQL
 ]
 
 /** The newest migration this build knows: a restore refuses a backup made by

@@ -6,7 +6,8 @@ import { AccountsRepo } from '../src/main/db/repos/accounts-repo'
 import { CalendarsRepo } from '../src/main/db/repos/calendars-repo'
 import { EventsRepo } from '../src/main/db/repos/events-repo'
 import { CalDavSyncEngine } from '../src/main/sync/caldav-sync-engine'
-import type { CalDavCredentials } from '../src/main/sync/caldav-adapter'
+import { CalDavAdapter, type CalDavCredentials } from '../src/main/sync/caldav-adapter'
+import { parseIcsContent } from '../src/main/ics/parse-ics'
 import { SecureStore } from '../src/main/secure-store'
 import { SyncStateRepo } from '../src/main/db/repos/sync-state-repo'
 
@@ -194,6 +195,29 @@ describe('CalDAV sync', () => {
       .prepare('SELECT id, uid, title, provider_event_id FROM events WHERE calendar_id = ? ORDER BY id')
       .all<{ id: string; uid: string; title: string; provider_event_id: string | null }>(CAL)
 
+  it('reads, replaces and clears Synology event colour without losing other calendar properties', async () => {
+    const calendar = new CalendarsRepo(db).getCalendarById(CAL)!
+    const event = repo.createEvent({
+      calendarId: CAL, title: 'Coloured event', color: '#16A34A',
+      dtStartUtc: '2026-10-10T10:00:00Z', dtEndUtc: '2026-10-10T11:00:00Z'
+    })
+    const ics = vevent(event.uid!, event.title).replace('END:VEVENT', [
+      'COLOR:#FFEEDD', 'X-SYNO-EVT-COLOR:#4A90E2', 'X-SYNO-FIXTURE:keep', 'END:VEVENT'
+    ].join('\r\n'))
+    const serverCopy = { ics, keepAttendees: false }
+    expect(parseIcsContent(ics, CAL).events[0]?.color).toBe('#4A90E2')
+
+    stubServer([])
+    const adapter = new CalDavAdapter({ ...CREDS, provider: 'synology' })
+    expect((await adapter.pushEvent(calendar, event, [], serverCopy)).success).toBe(true)
+    expect(putBodies[0].match(/^X-SYNO-EVT-COLOR:.*$/gm)).toEqual(['X-SYNO-EVT-COLOR:#16A34A'])
+    expect(putBodies[0]).toContain('X-SYNO-FIXTURE:keep')
+
+    expect((await adapter.pushEvent(calendar, { ...event, color: '' }, [], serverCopy)).success).toBe(true)
+    expect(putBodies[1]).not.toMatch(/^(?:COLOR|X-SYNO-EVT-COLOR):/m)
+    expect(putBodies[1]).toContain('X-SYNO-FIXTURE:keep')
+  })
+
   describe('reconciling CalDAV collections', () => {
     const accountId = 'account-caldav-reimport'
     const subscriptionId = 'sub-china-calendar'
@@ -370,7 +394,7 @@ describe('CalDAV sync', () => {
     db.exec(`
       UPDATE events SET dtstart_utc = strftime('%Y-%m-%dT%H:%M:%fZ', dtstart_utc, '+8 hours'),
                         dtend_utc = strftime('%Y-%m-%dT%H:%M:%fZ', dtend_utc, '+8 hours');
-      DELETE FROM schema_migrations WHERE version = 34;
+      DELETE FROM schema_migrations WHERE version >= 34;
     `)
     expect(await engine.syncAll(accountId)).toMatchObject({ success: true, pulledCount: 0 })
 

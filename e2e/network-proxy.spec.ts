@@ -151,7 +151,7 @@ test('saves HTTP credentials in Network settings and actually routes requests th
     const testButton = page.getByRole('button', { name: 'Test connection', exact: true })
     await expect(customTest).not.toBeChecked()
     await expect(testUrl).not.toBeVisible()
-    await expect(page.getByText('Default test URL https://connect.rom.miui.com/generate_204')).toBeVisible()
+    await expect(page.getByText('Default test URL https://connect.rom.miui.com/generate_204')).toHaveCount(0)
     await customTest.check()
     await testUrl.fill(`http://${fixtureHost}/unavailable`)
     await testButton.click()

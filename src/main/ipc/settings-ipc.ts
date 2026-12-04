@@ -1,7 +1,7 @@
 import { IANAZone } from 'luxon'
 import { ipcMain } from 'electron'
 import { IPC_CHANNELS } from '@shared/ipc-contract'
-import { isAppLocale, isAppSettingKey, type AppSettings } from '@shared/settings-contract'
+import { isAppLocale, isAppSettingKey, isCalendarSyncIntervalKey, isCalendarSyncIntervalMinutes, type AppSettings } from '@shared/settings-contract'
 import { isCalendarView } from '@shared/visible-range'
 import { SettingsRepo } from '../db/repos/settings-repo'
 import { getDatabase } from '../db/database'
@@ -37,6 +37,7 @@ export function registerSettingsIpcHandlers(): void {
     if (key === 'defaultTimeZone' && value !== '' && (typeof value !== 'string' || !IANAZone.isValidZone(value))) {
       throw new Error('Invalid default time zone')
     }
+    if (isCalendarSyncIntervalKey(key) && !isCalendarSyncIntervalMinutes(value)) throw new Error('Invalid calendar sync interval')
     const saved = settingsRepo.setSetting(key, value as AppSettings[typeof key])
     applySettingEffect(key, value as AppSettings[typeof key])
     return saved

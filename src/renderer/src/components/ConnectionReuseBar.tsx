@@ -3,11 +3,12 @@ import { Link2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { ConnectionWorkspace, ReusableConnection } from '@shared/ipc-contract'
 
-export default function ConnectionReuseBar({ target, refreshKey, onReuse, compact = false }: {
+export default function ConnectionReuseBar({ target, refreshKey, onReuse, compact = false, disabled = false }: {
   target: ConnectionWorkspace
   refreshKey: string
   onReuse: (sourceId: string) => Promise<void>
   compact?: boolean
+  disabled?: boolean
 }) {
   const { t } = useTranslation()
   const api = window.imokecal?.connections
@@ -52,11 +53,11 @@ export default function ConnectionReuseBar({ target, refreshKey, onReuse, compac
         <span className="text-sm font-medium text-primary">{heading}</span>
         {sources.length === 1 ? <span className="min-w-0 truncate text-xs text-secondary" title={label(selected)}>{label(selected)}</span> : (
           <select aria-label={heading} className="gc-input max-w-full px-2 py-1 text-xs"
-            disabled={busy} value={selected.id} onChange={(event) => { setSelectedId(event.target.value); setFailed(false) }}>
+            disabled={busy || disabled} value={selected.id} onChange={(event) => { setSelectedId(event.target.value); setFailed(false) }}>
             {sources.map((source) => <option key={source.id} value={source.id}>{label(source)}</option>)}
           </select>
         )}
-        <button type="button" className="gc-btn ml-auto" disabled={busy} onClick={() => void reuse(selected.id)}>
+        <button type="button" className="gc-btn ml-auto" disabled={busy || disabled} onClick={() => void reuse(selected.id)}>
           {t(busy ? 'connectionReuse.connecting' : target === 'tasks' ? 'connectionReuse.addToTasks' : 'connectionReuse.addToCalendar')}
         </button>
       </div>

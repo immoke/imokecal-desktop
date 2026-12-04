@@ -23,7 +23,7 @@
 </p>
 
 <p align="center">
-  <strong>简体中文</strong> · <a href="README.en.md">English</a> · <a href="https://immoke.github.io/imokecal-desktop/">项目官网</a>
+  <strong>简体中文</strong> · <a href="README.en.md">English</a> · <a href="https://imokecal.imoke.org/">项目官网</a>
 </p>
 
 <p align="center">
@@ -249,7 +249,7 @@ npm run build
 - `dev` 启用热重载，`typecheck` 检查主进程和渲染进程，`lint` 运行 ESLint，`build` 将生产构建输出到 `out/`。
 - 单元测试使用 Vitest。可用 `npx vitest run tests/expand-occurrences.test.ts` 运行单个文件，或用 `-t "<名称>"` 筛选测试。
 - 桌面端到端测试使用 Playwright，需要可用的显示环境。CalDAV 集成测试使用独立的 Radicale，可通过 `IMOKECAL_RADICALE` 指定其可执行文件。
-- 发行需要更新 `package.json` 中的 `version` 与 `shortVersion`，并使用 `v<shortVersion>` 标签触发 GitHub Actions 打包。项目主页和隐私政策位于 `site/`。 [发行工作流](.github/workflows/release.yml) · [项目站点](https://immoke.github.io/imokecal-desktop/)
+- 完整绿色版通过版本标签触发 GitHub Actions 打包。在线增量包可直接生成并上传到自建站点。 [在线更新与站点部署](docs/online-updates.md) · [完整包工作流](.github/workflows/release.yml)
 
 | 文档 | 内容 |
 | --- | --- |

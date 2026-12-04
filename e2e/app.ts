@@ -21,19 +21,29 @@ export interface RunningApp {
  * own `profile` (from `newProfile()`), which closing leaves for it to remove.
  */
 export async function launchApp(
-  options: { welcome?: boolean; args?: string[]; profile?: string; useDefaultView?: boolean; observeTray?: boolean } = {}
+  options: { welcome?: boolean; args?: string[]; profile?: string; useDefaultView?: boolean; observeTray?: boolean; relaunchDuringStartup?: boolean } = {}
 ): Promise<RunningApp> {
   const profile = options.profile ?? newProfile()
   let entry = join(__dirname, '..', 'out', 'main', 'index.js')
-  if (options.observeTray) {
-    const capture = join(profile, 'observe-tray.cjs')
-    writeFileSync(capture, `
-      const { Tray } = require('electron');
+  if (options.observeTray || options.relaunchDuringStartup) {
+    const capture = join(profile, 'observe-app.cjs')
+    const observeTray = options.observeTray ? `
       const original = Tray.prototype.setToolTip;
       Tray.prototype.setToolTip = function(label) {
         globalThis.imokecalTestTray = this;
         return original.call(this, label);
       };
+    ` : ''
+    const relaunch = options.relaunchDuringStartup ? `
+      const whenReady = app.whenReady.bind(app);
+      app.whenReady = () => whenReady().then(() => {
+        for (let i = 0; i < 3; i++) app.emit('second-instance', {}, [process.execPath], process.cwd(), {});
+      });
+    ` : ''
+    writeFileSync(capture, `
+      const { app, Tray } = require('electron');
+      ${observeTray}
+      ${relaunch}
       require(${JSON.stringify(entry)});
     `)
     entry = capture

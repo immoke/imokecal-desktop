@@ -16,7 +16,7 @@ test('the default view starts at Month and survives a restart after changing it'
     const { page } = running
     await expect(page.getByRole('button', { name: 'Month', exact: true })).toBeVisible()
     await page.getByRole('button', { name: 'Settings', exact: true }).click()
-    await page.getByRole('button', { name: 'Calendar view', exact: true }).click()
+    await page.getByRole('dialog', { name: 'Settings' }).getByRole('button', { name: 'Calendar', exact: true }).click()
     await expect(page.getByRole('button', { name: 'Month view', exact: true })).toHaveAttribute('aria-pressed', 'true')
     await page.getByRole('button', { name: 'Year view', exact: true }).click()
     await expect.poll(() => page.evaluate(() => window.imokecal.settings.get('defaultView'))).toBe('year')
@@ -28,6 +28,43 @@ test('the default view starts at Month and survives a restart after changing it'
   } finally {
     await running?.close()
     rmSync(profile, { recursive: true, force: true })
+  }
+})
+
+test('repeated launches reuse a single full calendar window during and after startup', async () => {
+  const running = await launchApp({ relaunchDuringStartup: true, observeTray: process.platform === 'win32' })
+  try {
+    const { app } = running
+    const firstWindow = await app.browserWindow(running.page)
+    const id = await firstWindow.evaluate((window) => window.id)
+    const mainWindows = () => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()
+      .filter((window) => !window.webContents.getURL().includes('?tray='))
+      .map((window) => window.id))
+    expect(await mainWindows()).toEqual([id])
+
+    await firstWindow.evaluate((window) => window.minimize())
+    await app.evaluate(({ app }) => {
+      for (let i = 0; i < 3; i++) app.emit('second-instance', {} as Electron.Event, [process.execPath], process.cwd(), {})
+    })
+    await expect.poll(() => firstWindow.evaluate((window) => window.isMinimized())).toBe(false)
+    expect(await mainWindows()).toEqual([id])
+
+    if (process.platform === 'win32') {
+      const opening = app.waitForEvent('window')
+      await app.evaluate(() => {
+        const tray = (globalThis as typeof globalThis & { imokecalTestTray: import('electron').Tray }).imokecalTestTray
+        tray.emit('click', {}, { x: 120, y: 650, width: 16, height: 16 })
+      })
+      const agenda = await opening
+      await agenda.waitForURL(/\?tray=agenda$/)
+      const trayWindow = await app.browserWindow(agenda)
+      await expect.poll(() => trayWindow.evaluate((window) => window.isVisible())).toBe(true)
+      expect(await firstWindow.evaluate((window) => window.isVisible() && !window.isMinimized())).toBe(true)
+      expect(await mainWindows()).toEqual([id])
+    }
+    expect(running.errors).toEqual([])
+  } finally {
+    await running.close()
   }
 })
 
@@ -44,6 +81,92 @@ test('a fresh profile opens on the welcome, which can be finished without an acc
     await welcome.getByRole('button', { name: 'Not now' }).click()
     await expect(welcome).toBeHidden()
     expect(await page.evaluate(() => window.imokecal.settings.get('welcomeDone'))).toBe(true)
+    expect(running.errors).toEqual([])
+  } finally {
+    await running.close()
+  }
+})
+
+test('settings group account management and actions under their matching sections', async () => {
+  const running = await launchApp()
+  try {
+    const { page } = running
+    const settings = page.getByRole('dialog', { name: 'Settings' })
+    const enter = (name: string) => settings.getByRole('button', { name, exact: true }).click()
+    const back = () => enter('Back')
+    await page.getByRole('button', { name: 'Settings', exact: true }).click()
+    await expect(settings.locator('header + div button')).toHaveText([
+      'General', 'Calendar', 'Tasks', 'Network', 'Backup and restore', /Calendar screenshot.*Ctrl\+P/,
+      'Show log file', 'Online update', 'Copyright'
+    ])
+    await running.app.evaluate(({ dialog }) => {
+      dialog.showMessageBox = async (windowOrOptions, options) => {
+        Object.assign(globalThis, { updateNotice: (options ?? windowOrOptions as Electron.MessageBoxOptions).message })
+        return { response: 0, checkboxChecked: false }
+      }
+    })
+    await enter('Online update')
+    await expect.poll(() => running.app.evaluate(() =>
+      (globalThis as { updateNotice?: string }).updateNotice
+    )).toBe('Online updates run in the Windows portable build.')
+    await enter('General')
+    await expect(settings.getByText('Language', { exact: true })).toBeVisible()
+    await expect(settings.getByRole('button', { name: 'Check for updates automatically' })).toBeVisible()
+    await expect(settings.getByText(/imokecal\.imoke\.(net|org)|Online update|Check now/)).toHaveCount(0)
+    const appearance = settings.getByRole('heading', { name: 'Appearance' })
+    await expect(appearance).toBeVisible()
+    expect(await appearance.evaluate((heading) => heading.closest('section')?.previousElementSibling === null)).toBe(true)
+    await expect(settings.getByRole('spinbutton', { name: /sync interval/ })).toHaveCount(0)
+    await enter('Keyboard shortcuts')
+    const shortcuts = page.getByRole('dialog', { name: 'Keyboard shortcuts' })
+    await expect(shortcuts).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(settings.getByRole('heading', { name: 'General' })).toBeVisible()
+    await back()
+
+    await enter('Calendar')
+    await expect(settings.getByRole('heading', { name: 'Calendar view' })).toBeVisible()
+    await expect(settings.getByRole('button', { name: 'Import .ics file…' })).toBeVisible()
+    await enter('Calendar accounts')
+    await page.getByRole('dialog', { name: 'Calendar accounts' }).getByRole('button', { name: 'Close' }).click()
+    await expect(settings.getByRole('heading', { name: 'Calendar', exact: true })).toBeVisible()
+    await back()
+
+    await enter('Tasks')
+    await expect(settings.getByRole('heading', { name: 'Task view' })).toBeVisible()
+    await enter('Task servers')
+    await page.getByRole('dialog', { name: 'Add task server' }).getByRole('button', { name: 'Close' }).click()
+    await expect(settings.getByRole('heading', { name: 'Tasks', exact: true })).toBeVisible()
+    await back()
+
+    await enter('Backup and restore')
+    await expect(settings.getByText('Back up automatically')).toBeVisible()
+    await expect(settings.getByRole('button', { name: 'Back up database…' })).toBeVisible()
+    await enter('Restore from backup…')
+    await expect(settings.getByRole('button', { name: 'Cancel' })).toBeVisible()
+    await back()
+
+    await enter('Copyright')
+    await expect(settings.getByText(/Windows desktop calendar maintained by immoke/)).toBeVisible()
+    await expect(settings.getByText(/Original project by/)).toHaveCount(0)
+    await expect(settings.getByText(/Third-party notices are in/)).toHaveCount(0)
+    await running.app.evaluate(({ shell }) => {
+      shell.openExternal = async (url: string) => {
+        ;(globalThis as { openedProjectHomepage?: string }).openedProjectHomepage = url
+      }
+    })
+    const project = settings.getByRole('link', { name: 'iMoke Calendar project website' })
+    const homepage = 'https://imokecal.imoke.org/'
+    await expect(settings.getByRole('link')).toHaveText(['iMoke Calendar project website', 'GitHub repository'])
+    await expect(project).toHaveAttribute('href', homepage)
+    await expect(settings.getByRole('link', { name: 'GitHub repository' }))
+      .toHaveAttribute('href', 'https://github.com/immoke/imokecal-desktop')
+    await project.click()
+    await expect.poll(() => running.app.evaluate(() =>
+      (globalThis as { openedProjectHomepage?: string }).openedProjectHomepage
+    )).toBe(homepage)
+    await settings.getByText('MIT License', { exact: true }).click()
+    await expect(settings.getByText('Copyright (c) 2026 Xernnn', { exact: false })).toBeVisible()
     expect(running.errors).toEqual([])
   } finally {
     await running.close()

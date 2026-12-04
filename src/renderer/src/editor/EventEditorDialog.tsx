@@ -16,6 +16,7 @@ import type {
 import { calendarMoveBlock, invitationSelf } from '@shared/event-model'
 import type { TitleSuggestion } from '@shared/title-suggestions'
 import { endDateForTimes, formatClockTime } from '@shared/time-format'
+import type { PastedDateTime } from '@shared/pasted-date-time'
 import { lunarRuleForDate, nextCalendarLunarOccurrences } from '@shared/lunar-calendar'
 import { DEFAULT_EVENT_COLOR } from '@shared/mini-calendar-grid'
 import { EVENT_COLORS } from '@shared/event-colors'
@@ -728,6 +729,29 @@ export const EventEditorDialog: React.FC<EventEditorDialogProps> = ({
     }
   }
 
+  const pasteStart = ({ date, time }: PastedDateTime): void => {
+    const timed = !allDay && !isLunarYearly
+    const clock = timed && time ? time : startTimeStr
+    setStartDateStr(date)
+    if (timed && time) setStartTimeStr(time)
+    setIsDirty(true)
+    if (!timed) {
+      if (date > endDateStr) setEndDateStr(date)
+      return
+    }
+    if (`${date}T${clock}` >= `${endDateStr}T${endTimeStr}`) {
+      const end = DateTime.fromISO(`${date}T${clock}`, { zone: 'utc' }).plus({ hours: 1 })
+      setEndDateStr(end.toISODate()!)
+      setEndTimeStr(end.toFormat('HH:mm'))
+    }
+  }
+
+  const pasteEnd = ({ date, time }: PastedDateTime): void => {
+    setEndDateStr(date)
+    if (!allDay && time) setEndTimeStr(time)
+    setIsDirty(true)
+  }
+
   const handleCloseAttempt = () => {
     if (isDirty) setDiscardAction('close')
     else onClose()
@@ -1235,13 +1259,15 @@ export const EventEditorDialog: React.FC<EventEditorDialogProps> = ({
                   <DatePicker
                     value={startDateStr}
                     onChange={handleStartDateChange}
+                    onPasteDateTime={pasteStart}
+                    ariaLabel={t('editor.startDate')}
                     placeholder={t('editor.startDate')}
                     clearable={false}
                   />
                 </div>
                 {!allDay && !isLunarYearly && (
                   <div className="shrink-0">
-                    <TimePicker value={startTimeStr} onChange={handleStartTimeChange} />
+                    <TimePicker value={startTimeStr} onChange={handleStartTimeChange} ariaLabel={t('editor.startTime')} />
                   </div>
                 )}
               </div>
@@ -1254,6 +1280,8 @@ export const EventEditorDialog: React.FC<EventEditorDialogProps> = ({
                     <DatePicker
                       value={endDateStr}
                       onChange={(val) => handleFieldChange(setEndDateStr, val)}
+                      onPasteDateTime={pasteEnd}
+                      ariaLabel={t('editor.endDate')}
                       minDate={startDateStr}
                       placeholder={t('editor.endDate')}
                       clearable={false}
@@ -1264,6 +1292,7 @@ export const EventEditorDialog: React.FC<EventEditorDialogProps> = ({
                       <TimePicker
                         value={endTimeStr}
                         onChange={handleEndTimeChange}
+                        ariaLabel={t('editor.endTime')}
                         startTime={startDateStr === endDateStr ? startTimeStr : undefined}
                         align="right"
                       />

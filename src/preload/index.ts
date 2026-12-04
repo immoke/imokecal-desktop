@@ -10,6 +10,7 @@ const imokecalApi: ImokecalAPI = {
   },
   app: {
     getVersion: () => ipcRenderer.invoke(IPC_CHANNELS.APP.GET_VERSION),
+    checkUpdate: () => ipcRenderer.invoke(IPC_CHANNELS.APP.CHECK_UPDATE),
     getLocale: () => ipcRenderer.invoke(IPC_CHANNELS.APP.GET_LOCALE),
     setLocale: (locale: AppLocale) => ipcRenderer.invoke(IPC_CHANNELS.APP.SET_LOCALE, locale),
     getPlatform: () => ipcRenderer.invoke(IPC_CHANNELS.APP.GET_PLATFORM),
@@ -35,6 +36,7 @@ const imokecalApi: ImokecalAPI = {
     connectCalDav: (input) => ipcRenderer.invoke(IPC_CHANNELS.AUTH.CONNECT_CALDAV, input),
     disconnectCalDav: (accountId) => ipcRenderer.invoke(IPC_CHANNELS.AUTH.DISCONNECT_CALDAV, accountId),
     listAccounts: () => ipcRenderer.invoke(IPC_CHANNELS.AUTH.LIST_ACCOUNTS),
+    setSyncInterval: (accountId, key, minutes) => ipcRenderer.invoke(IPC_CHANNELS.AUTH.SET_SYNC_INTERVAL, accountId, key, minutes),
     detachAccount: (accountId: string) =>
       ipcRenderer.invoke(IPC_CHANNELS.AUTH.DETACH_ACCOUNT, accountId),
     providerStatus: () => ipcRenderer.invoke(IPC_CHANNELS.AUTH.PROVIDER_STATUS),
@@ -74,6 +76,7 @@ const imokecalApi: ImokecalAPI = {
       ipcRenderer.invoke(IPC_CHANNELS.CALENDAR.CREATE, data),
     synologyAccounts: () => ipcRenderer.invoke(IPC_CHANNELS.CALENDAR.SYNOLOGY_ACCOUNTS),
     createSynology: (accountId, data) => ipcRenderer.invoke(IPC_CHANNELS.CALENDAR.CREATE_SYNOLOGY, accountId, data),
+    renameSynology: (id, name) => ipcRenderer.invoke(IPC_CHANNELS.CALENDAR.RENAME_SYNOLOGY, id, name),
     deleteSynology: (id) => ipcRenderer.invoke(IPC_CHANNELS.CALENDAR.DELETE_SYNOLOGY, id),
     update: (id: string, data: Partial<Pick<Calendar, 'name' | 'color' | 'isVisible'>>) =>
       ipcRenderer.invoke(IPC_CHANNELS.CALENDAR.UPDATE, id, data),

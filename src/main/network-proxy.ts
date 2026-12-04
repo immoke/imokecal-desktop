@@ -6,7 +6,7 @@ import {
   type NetworkProxyProblem, type NetworkProxySaveResult, type NetworkProxyState, type NetworkProxyTestResult
 } from '@shared/network-proxy'
 import type { ISqliteDatabase } from './db/sqlite-driver'
-import { releaseVersion } from './release-version'
+import { appUserAgent } from './release-version'
 import { EncryptionUnavailableError, SecureStore } from './secure-store'
 import type { HttpTransport } from './sync/http'
 
@@ -175,7 +175,7 @@ export class NetworkProxy {
       const start = performance.now()
       const response = await route.fetch(testUrl ?? DEFAULT_NETWORK_TEST_URL, {
         method: 'GET', redirect: 'manual', credentials: 'omit', cache: 'no-store', signal,
-        headers: { 'User-Agent': `Mozilla/5.0 (iMoke-Calendar/${releaseVersion()})` }
+        headers: { 'User-Agent': appUserAgent() }
       })
       const elapsedMs = Math.round(performance.now() - start)
       await response.body?.cancel().catch(() => {})

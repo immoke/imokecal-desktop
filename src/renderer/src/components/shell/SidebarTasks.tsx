@@ -2,21 +2,18 @@ import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Plus, RefreshCw, Server } from 'lucide-react'
 import type { useTaskWorkspace } from '../../hooks/use-task-workspace'
-import ConnectionReuseBar from '../ConnectionReuseBar'
 import { SidebarTaskAgenda } from './SidebarTaskAgenda'
 import { SidebarTaskLists } from './SidebarTaskLists'
 
 interface Props extends Pick<ComponentProps<typeof SidebarTaskAgenda>, 'sources' | 'tab' | 'onTabChange' | 'error' | 'onToggle' | 'entries'> {
   workspace: ReturnType<typeof useTaskWorkspace>
   canCreate: boolean
-  allowReuse: boolean
-  connectionRefreshKey: string
   onCreate: () => void
   onSync: () => void
   onOpenServers: () => void
 }
 
-export function SidebarTasks({ workspace, canCreate, allowReuse, connectionRefreshKey, onCreate, onSync, onOpenServers, ...agenda }: Props) {
+export function SidebarTasks({ workspace, canCreate, onCreate, onSync, onOpenServers, ...agenda }: Props) {
   const { t } = useTranslation()
   const hasSources = workspace.sources.length > 0
 
@@ -41,9 +38,6 @@ export function SidebarTasks({ workspace, canCreate, allowReuse, connectionRefre
           <Server className="h-3.5 w-3.5" />
         </button>
       </div>
-      {allowReuse && workspace.serversReady && (
-        <ConnectionReuseBar target="tasks" compact refreshKey={connectionRefreshKey} onReuse={workspace.reuseServer} />
-      )}
       {hasSources ? (
         <SidebarTaskAgenda {...agenda} busy={workspace.busy} loading={workspace.loading}
           categories={<SidebarTaskLists workspace={workspace} onSelectCategory={() => agenda.onTabChange('pending')} />}

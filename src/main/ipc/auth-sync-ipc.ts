@@ -18,8 +18,9 @@ import { removeCalendar } from '../db/repos/remove-calendar'
 import { settleDefaultCalendar } from '../db/repos/default-calendar'
 import { SyncStateRepo } from '../db/repos/sync-state-repo'
 import type { CalendarAccount } from '@shared/event-model'
+import { isCalendarSyncIntervalKey, isCalendarSyncIntervalMinutes } from '@shared/settings-contract'
 import { listTaskServerSignIns, saveTaskServer } from '../task-servers'
-import { createSynologyEventCalendar, deleteSynologyEventCalendar } from '../sync/synology-calendars'
+import { createSynologyEventCalendar, deleteSynologyEventCalendar, updateSynologyEventCalendar } from '../sync/synology-calendars'
 
 let syncWorkerInstance: SyncWorker | null = null
 
@@ -112,6 +113,7 @@ export function registerAuthSyncIpcHandlers(): void {
   ipcMain.removeHandler(IPC_CHANNELS.AUTH.CONNECT_CALDAV)
   ipcMain.removeHandler(IPC_CHANNELS.AUTH.DISCONNECT_CALDAV)
   ipcMain.removeHandler(IPC_CHANNELS.AUTH.LIST_ACCOUNTS)
+  ipcMain.removeHandler(IPC_CHANNELS.AUTH.SET_SYNC_INTERVAL)
   ipcMain.removeHandler(IPC_CHANNELS.AUTH.DETACH_ACCOUNT)
   ipcMain.removeHandler(IPC_CHANNELS.AUTH.PROVIDER_STATUS)
   ipcMain.removeHandler(IPC_CHANNELS.AUTH.GET_OAUTH_CLIENT)
@@ -119,6 +121,7 @@ export function registerAuthSyncIpcHandlers(): void {
   ipcMain.removeHandler(IPC_CHANNELS.AUTH.CLEAR_OAUTH_CLIENT)
   ipcMain.removeHandler(IPC_CHANNELS.CALENDAR.SYNOLOGY_ACCOUNTS)
   ipcMain.removeHandler(IPC_CHANNELS.CALENDAR.CREATE_SYNOLOGY)
+  ipcMain.removeHandler(IPC_CHANNELS.CALENDAR.RENAME_SYNOLOGY)
   ipcMain.removeHandler(IPC_CHANNELS.CALENDAR.DELETE_SYNOLOGY)
   for (const channel of Object.values(IPC_CHANNELS.CONNECTIONS)) ipcMain.removeHandler(channel)
   ipcMain.removeHandler(IPC_CHANNELS.SYNC.TRIGGER_NOW)
@@ -291,6 +294,13 @@ export function registerAuthSyncIpcHandlers(): void {
 
   // Accounts & Sync
   ipcMain.handle(IPC_CHANNELS.AUTH.LIST_ACCOUNTS, (): CalendarAccount[] => accounts.list())
+  ipcMain.handle(IPC_CHANNELS.AUTH.SET_SYNC_INTERVAL, (_event, id: unknown, key: unknown, minutes: unknown) => {
+    if (typeof id !== 'string' || !isCalendarSyncIntervalKey(key) || !isCalendarSyncIntervalMinutes(minutes)) {
+      throw new Error('Invalid calendar sync interval')
+    }
+    if (!accounts.setSyncInterval(id, key, minutes)) throw new Error('Calendar account is unavailable')
+    syncWorkerInstance?.reloadPollingIntervals()
+  })
   ipcMain.handle(IPC_CHANNELS.CALENDAR.SYNOLOGY_ACCOUNTS, () =>
     calendarConnections().filter((connection) => connection.synology)
       .map(({ id, name, username }) => ({ id, name, email: username }))
@@ -313,15 +323,34 @@ export function registerAuthSyncIpcHandlers(): void {
     syncWorkerInstance?.syncNow(accountId).catch(() => {})
   })
 
-  ipcMain.handle(IPC_CHANNELS.CALENDAR.DELETE_SYNOLOGY, async (_event, id: unknown) => {
+  function requireSynologyCalendar(id: unknown) {
     const calendar = typeof id === 'string' ? calendarsRepo.getCalendarById(id) : null
     if (!calendar || calendar.isReadOnly || calendar.subscriptionUrl || calendar.holidayType) {
-      throw new Error('This calendar cannot be deleted on Synology')
+      throw new Error('This calendar cannot be managed on Synology')
     }
     const connection = calendarConnections().find((item) => item.synology && item.id === calendar.accountId)
     if (!connection || connectionAddress(calendar.id)?.origin !== connection.address.origin) {
       throw new Error('The Synology calendar does not belong to a connected account')
     }
+    return { calendar, connection }
+  }
+
+  ipcMain.handle(IPC_CHANNELS.CALENDAR.RENAME_SYNOLOGY, async (_event, id: unknown, value: unknown) => {
+    const name = typeof value === 'string' ? value.trim() : ''
+    if (!name || name.length > 120) throw new Error('Invalid calendar name')
+    const { calendar, connection } = requireSynologyCalendar(id)
+    const { address, username, password } = connection
+    if (await updateSynologyEventCalendar({ url: address.href, username, password }, calendar.id, { name }) === 'refused') {
+      throw new Error('Synology did not identify a calendar this account can rename')
+    }
+    await syncWorkerInstance?.syncNow(connection.id).catch(() => {})
+    if (calendarsRepo.getCalendarById(calendar.id)?.accountId === connection.id) {
+      calendarsRepo.updateCalendar(calendar.id, { name })
+    }
+  })
+
+  ipcMain.handle(IPC_CHANNELS.CALENDAR.DELETE_SYNOLOGY, async (_event, id: unknown) => {
+    const { calendar, connection } = requireSynologyCalendar(id)
     if (deletingCalendars.has(calendar.id)) throw new Error('This calendar is already being deleted')
     deletingCalendars.add(calendar.id)
     try {

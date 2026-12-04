@@ -1,7 +1,16 @@
 import type { CalendarAccount } from '@shared/event-model'
+import { isCalendarSyncIntervalMinutes, type CalendarSyncIntervalKey } from '@shared/settings-contract'
 import type { ISqliteDatabase } from '../sqlite-driver'
 
 type AccountType = CalendarAccount['type']
+export type AccountFilter = string | ReadonlySet<string>
+
+const INTERVAL_COLUMN = {
+  calendarForegroundSyncIntervalMinutes: 'sync_foreground_minutes',
+  calendarBackgroundSyncIntervalMinutes: 'sync_background_minutes'
+} as const
+const SELECT_ACCOUNT = `SELECT a.*, i.sync_foreground_minutes, i.sync_background_minutes
+  FROM accounts a LEFT JOIN account_sync_intervals i ON i.account_id = a.id`
 
 interface AccountRow {
   id: string
@@ -11,6 +20,8 @@ interface AccountRow {
   is_active: number
   created_at: string
   updated_at: string
+  sync_foreground_minutes: number | null
+  sync_background_minutes: number | null
 }
 
 export interface AccountUpsert {
@@ -28,7 +39,13 @@ function toAccount(row: AccountRow): CalendarAccount {
     email: row.email ?? undefined,
     isActive: row.is_active === 1,
     createdAt: row.created_at,
-    updatedAt: row.updated_at
+    updatedAt: row.updated_at,
+    ...(isCalendarSyncIntervalMinutes(row.sync_foreground_minutes) && {
+      calendarForegroundSyncIntervalMinutes: row.sync_foreground_minutes
+    }),
+    ...(isCalendarSyncIntervalMinutes(row.sync_background_minutes) && {
+      calendarBackgroundSyncIntervalMinutes: row.sync_background_minutes
+    })
   }
 }
 
@@ -38,19 +55,21 @@ export class AccountsRepo {
   constructor(private db: ISqliteDatabase) {}
 
   list(): CalendarAccount[] {
-    return this.db.prepare('SELECT * FROM accounts ORDER BY created_at, id').all<AccountRow>().map(toAccount)
+    return this.db.prepare(`${SELECT_ACCOUNT} ORDER BY a.created_at, a.id`).all<AccountRow>().map(toAccount)
   }
 
   /** Connected accounts, of one provider when `type` is given. */
-  listActive(type?: AccountType): CalendarAccount[] {
+  listActive(type?: AccountType, filter?: AccountFilter): CalendarAccount[] {
     const rows = type
-      ? this.db.prepare('SELECT * FROM accounts WHERE is_active = 1 AND type = ? ORDER BY created_at, id').all<AccountRow>(type)
-      : this.db.prepare('SELECT * FROM accounts WHERE is_active = 1 ORDER BY created_at, id').all<AccountRow>()
+      ? this.db.prepare(`${SELECT_ACCOUNT} WHERE a.is_active = 1 AND a.type = ? ORDER BY a.created_at, a.id`).all<AccountRow>(type)
+      : this.db.prepare(`${SELECT_ACCOUNT} WHERE a.is_active = 1 ORDER BY a.created_at, a.id`).all<AccountRow>()
+    if (typeof filter === 'string' && filter) return rows.filter(({ id }) => id === filter).map(toAccount)
+    if (filter && typeof filter !== 'string') return rows.filter(({ id }) => filter.has(id)).map(toAccount)
     return rows.map(toAccount)
   }
 
   get(id: string): CalendarAccount | undefined {
-    const row = this.db.prepare('SELECT * FROM accounts WHERE id = ?').get<AccountRow>(id)
+    const row = this.db.prepare(`${SELECT_ACCOUNT} WHERE a.id = ?`).get<AccountRow>(id)
     return row ? toAccount(row) : undefined
   }
 
@@ -70,6 +89,14 @@ export class AccountsRepo {
   /** Stop syncing the account; its calendars stay where they are. */
   deactivate(id: string, now = new Date().toISOString()): void {
     this.db.prepare('UPDATE accounts SET is_active = 0, updated_at = ? WHERE id = ?').run(now, id)
+  }
+
+  setSyncInterval(id: string, key: CalendarSyncIntervalKey, minutes: number): boolean {
+    const column = INTERVAL_COLUMN[key]
+    const result = this.db.prepare(`INSERT INTO account_sync_intervals (account_id, ${column})
+      SELECT id, ? FROM accounts WHERE id = ? AND type <> 'local'
+      ON CONFLICT(account_id) DO UPDATE SET ${column} = excluded.${column}`).run(minutes, id)
+    return result.changes > 0
   }
 
   /** Which CalDAV account holds each of these calendars, for those one does

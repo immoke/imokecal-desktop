@@ -25,7 +25,7 @@ import type {
 } from './event-model'
 import type { SuggestTitlesOptions, TitleSuggestion } from './title-suggestions'
 import type { LocationSuggestion } from './location-suggestions'
-import type { AppLocale, AppSettings } from './settings-contract'
+import type { AppLocale, AppSettings, CalendarSyncIntervalKey } from './settings-contract'
 import type { OAuthClientForm, OAuthClientInfo, OAuthProvider } from './oauth-client'
 import type { HolidayCalendarOption } from './holiday-calendars'
 import type { NetworkProxyInput, NetworkProxySaveResult, NetworkProxyState, NetworkProxyTestResult } from './network-proxy'
@@ -37,6 +37,7 @@ import type {
 export const IPC_CHANNELS = {
   APP: {
     GET_VERSION: 'imokecal:app:get-version',
+    CHECK_UPDATE: 'imokecal:app:check-update',
     GET_LOCALE: 'imokecal:app:get-locale',
     SET_LOCALE: 'imokecal:app:set-locale',
     GET_PLATFORM: 'imokecal:app:get-platform',
@@ -64,6 +65,7 @@ export const IPC_CHANNELS = {
     CONNECT_CALDAV: 'imokecal:auth:connect-caldav',
     DISCONNECT_CALDAV: 'imokecal:auth:disconnect-caldav',
     LIST_ACCOUNTS: 'imokecal:auth:list-accounts',
+    SET_SYNC_INTERVAL: 'imokecal:auth:set-sync-interval',
     DETACH_ACCOUNT: 'imokecal:auth:detach-account',
     PROVIDER_STATUS: 'imokecal:auth:provider-status',
     GET_OAUTH_CLIENT: 'imokecal:auth:get-oauth-client',
@@ -95,6 +97,7 @@ export const IPC_CHANNELS = {
     CREATE: 'imokecal:calendar:create',
     SYNOLOGY_ACCOUNTS: 'imokecal:calendar:synology-accounts',
     CREATE_SYNOLOGY: 'imokecal:calendar:create-synology',
+    RENAME_SYNOLOGY: 'imokecal:calendar:rename-synology',
     DELETE_SYNOLOGY: 'imokecal:calendar:delete-synology',
     UPDATE: 'imokecal:calendar:update',
     DELETE: 'imokecal:calendar:delete',
@@ -272,6 +275,7 @@ export interface ImokecalAPI {
   }
   app: {
     getVersion: () => Promise<string>
+    checkUpdate: () => Promise<void>
     getLocale: () => Promise<AppLocale>
     setLocale: (locale: AppLocale) => Promise<boolean>
     getPlatform: () => Promise<string>
@@ -304,6 +308,7 @@ export interface ImokecalAPI {
     connectCalDav: (input: ConnectCalDavInput) => Promise<{ success: boolean; account?: CalendarAccount; message?: string }>
     disconnectCalDav: (accountId: string) => Promise<boolean>
     listAccounts: () => Promise<CalendarAccount[]>
+    setSyncInterval: (accountId: string, key: CalendarSyncIntervalKey, minutes: number) => Promise<void>
     /** Keep this account's calendars and events but sever the provider link,
      *  turning them into ordinary local data. */
     detachAccount: (accountId: string) => Promise<DetachAccountResult>
@@ -337,6 +342,7 @@ export interface ImokecalAPI {
     create: (data: { name: string; color: string }) => Promise<Calendar>
     synologyAccounts: () => Promise<Pick<CalendarAccount, 'id' | 'name' | 'email'>[]>
     createSynology: (accountId: string, data: { name: string; color: string }) => Promise<void>
+    renameSynology: (id: string, name: string) => Promise<void>
     deleteSynology: (id: string) => Promise<SynologyCalendarDeleteResult>
     update: (id: string, data: Partial<Pick<Calendar, 'name' | 'color' | 'isVisible'>>) => Promise<Calendar>
     /** Remove a calendar and its events, or with `moveEventsTo`, after moving

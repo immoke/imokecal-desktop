@@ -20,6 +20,7 @@ import { logDirectory, logFilePath } from './log'
 import { describeError } from './sync/http'
 import { backgroundImageDataUrl } from './background-image'
 import { releaseVersion } from './release-version'
+import { checkForPortableUpdate } from './portable-update'
 
 let currentLocale: AppLocale = 'en'
 
@@ -29,6 +30,7 @@ export function registerIpcHandlers(): void {
 
   // Clear any existing handlers to allow safe re-registration during dev reload
   ipcMain.removeHandler(IPC_CHANNELS.APP.GET_VERSION)
+  ipcMain.removeHandler(IPC_CHANNELS.APP.CHECK_UPDATE)
   ipcMain.removeHandler(IPC_CHANNELS.APP.GET_LOCALE)
   ipcMain.removeHandler(IPC_CHANNELS.APP.SET_LOCALE)
   ipcMain.removeHandler(IPC_CHANNELS.APP.GET_PLATFORM)
@@ -40,6 +42,7 @@ export function registerIpcHandlers(): void {
 
   // Return current application version
   ipcMain.handle(IPC_CHANNELS.APP.GET_VERSION, releaseVersion)
+  ipcMain.handle(IPC_CHANNELS.APP.CHECK_UPDATE, () => checkForPortableUpdate(true))
 
   // Return current app locale
   ipcMain.handle(IPC_CHANNELS.APP.GET_LOCALE, () => {

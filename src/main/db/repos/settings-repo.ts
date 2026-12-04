@@ -1,6 +1,14 @@
 import { IANAZone } from 'luxon'
 import type { ISqliteDatabase } from '../sqlite-driver'
-import { DEFAULT_APP_SETTINGS, isAppLocale, isAppSettingKey, type AppSettings } from '@shared/settings-contract'
+import {
+  CALENDAR_SYNC_INTERVAL_KEYS,
+  DEFAULT_APP_SETTINGS,
+  isAppLocale,
+  isAppSettingKey,
+  isCalendarSyncIntervalKey,
+  isCalendarSyncIntervalMinutes,
+  type AppSettings
+} from '@shared/settings-contract'
 import type { SystemDefaults } from '@shared/locale-defaults'
 
 /**
@@ -57,6 +65,9 @@ export class SettingsRepo {
     }
 
     if (!isAppLocale(settings.locale)) settings.locale = 'en'
+    for (const key of CALENDAR_SYNC_INTERVAL_KEYS) {
+      if (!isCalendarSyncIntervalMinutes(settings[key])) settings[key] = DEFAULT_APP_SETTINGS[key]
+    }
     return settings
   }
 
@@ -72,9 +83,11 @@ export class SettingsRepo {
     try {
       const value: unknown = JSON.parse(row.value)
       if (key === 'locale' && !isAppLocale(value)) return 'en' as AppSettings[K]
+      if (isCalendarSyncIntervalKey(key) && !isCalendarSyncIntervalMinutes(value)) return DEFAULT_APP_SETTINGS[key]
       return value as AppSettings[K]
     } catch {
       if (key === 'locale') return (isAppLocale(row.value) ? row.value : 'en') as AppSettings[K]
+      if (isCalendarSyncIntervalKey(key)) return DEFAULT_APP_SETTINGS[key]
       return row.value as unknown as AppSettings[K]
     }
   }

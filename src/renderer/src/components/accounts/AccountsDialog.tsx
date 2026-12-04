@@ -9,6 +9,7 @@ import {
   AccountDetailView,
   AccountListView,
   NewCalendarView,
+  RenameCalendarView,
   RemoveAccountView,
   RemoveCalendarView
 } from './AccountViews'
@@ -96,7 +97,9 @@ export const AccountsDialog: React.FC<AccountsDialogProps> = (props) => {
           view.accountId === LOCAL_ACCOUNT_ID
           ? t('calendarList.thisComputer')
           : t('accounts.account')
-        : view.name === 'remove'
+        : view.name === 'renameCalendar'
+          ? t('accounts.renameCalendar')
+          : view.name === 'remove'
           ? t('accounts.removeTitle')
           : view.name === 'removeCalendar'
             ? t('accounts.deleteCalendar')
@@ -141,6 +144,9 @@ export const AccountsDialog: React.FC<AccountsDialogProps> = (props) => {
           {view.name === 'remove' && <RemoveAccountView {...page} accountId={view.accountId} />}
           {view.name === 'removeCalendar' && (
             <RemoveCalendarView key={view.calendarId} {...page} calendarId={view.calendarId} eventCount={view.eventCount} synology={view.synology} />
+          )}
+          {view.name === 'renameCalendar' && (
+            <RenameCalendarView key={view.calendarId} {...page} calendarId={view.calendarId} synology={view.synology} />
           )}
           {view.name === 'add' && <ProviderPickView {...page} />}
           {view.name === 'connect' && (

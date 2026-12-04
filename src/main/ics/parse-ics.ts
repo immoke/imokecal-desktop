@@ -203,11 +203,13 @@ export function unescapeTextEscapes(url: string): string {
   }
 }
 
-/** COLOR (RFC 7986) may be a CSS colour name from another client; only the hex
- *  colours this app writes are kept. */
+/** Synology publishes its event colour in an extension. COLOR is used by other clients. */
 function parseColor(vEvent: ICAL.Component): string | undefined {
-  const raw = vEvent.getFirstPropertyValue('color')
-  return typeof raw === 'string' && /^#[0-9a-f]{3,8}$/i.test(raw.trim()) ? raw.trim() : undefined
+  for (const property of ['x-syno-evt-color', 'color']) {
+    const raw = vEvent.getFirstPropertyValue(property)
+    if (typeof raw === 'string' && /^#[0-9a-f]{3,8}$/i.test(raw.trim())) return raw.trim()
+  }
+  return undefined
 }
 
 export function parseIcsContent(icsContent: string, targetCalendarId: string): ParsedIcsData {

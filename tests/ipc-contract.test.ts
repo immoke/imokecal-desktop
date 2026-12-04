@@ -34,6 +34,7 @@ describe('IPC Channels and Contracts', () => {
       },
       app: {
         getVersion: async () => '0.1.0',
+        checkUpdate: async () => {},
         getLocale: async () => mockLocale,
         setLocale: async (loc: AppLocale) => {
           if (loc === 'zh-CN' || loc === 'en') {
@@ -73,6 +74,8 @@ describe('IPC Channels and Contracts', () => {
           defaultReminderMinutes: 10,
           defaultAllDayReminderMinutes: null,
           checkForUpdates: true,
+          calendarForegroundSyncIntervalMinutes: 1,
+          calendarBackgroundSyncIntervalMinutes: 5,
           autoBackup: true,
           closeToTray: true,
           launchAtLogin: false,
@@ -90,6 +93,7 @@ describe('IPC Channels and Contracts', () => {
         connectCalDav: async () => ({ success: true }),
         disconnectCalDav: async () => true,
         listAccounts: async () => [],
+        setSyncInterval: async () => {},
         detachAccount: async () => ({ success: true, calendarCount: 0, eventCount: 0 }),
         providerStatus: async () => ({ google: true, microsoft: true }),
         oauthClient: async () => ({ source: 'none', hasSecret: false, canSave: true }),
@@ -114,6 +118,7 @@ describe('IPC Channels and Contracts', () => {
       calendars: {
         synologyAccounts: async () => [],
         createSynology: async () => {},
+        renameSynology: async () => {},
         deleteSynology: async () => ({ success: true }),
         list: async () => [],
         create: async (d) => ({

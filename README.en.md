@@ -23,7 +23,7 @@
 </p>
 
 <p align="center">
-  <strong>English</strong> · <a href="https://immoke.github.io/imokecal-desktop/">Project website</a> · <a href="README.md">简体中文</a>
+  <strong>English</strong> · <a href="https://imokecal.imoke.org/">Project website</a> · <a href="README.md">简体中文</a>
 </p>
 
 <p align="center">

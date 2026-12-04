@@ -1,13 +1,13 @@
 {
   "name": "imokecal-desktop",
   "productName": "imokecal-desktop",
-  "version": "1.2.8",
-  "shortVersion": "1.2.0.8",
+  "version": "1.2.9",
+  "shortVersion": "1.2.0.9",
   "description": "Desktop Calendar for Windows with modern UX and multi-provider sync",
   "private": true,
   "license": "MIT",
   "author": "immoke",
-  "homepage": "https://immoke.github.io/imokecal-desktop/",
+  "homepage": "https://imokecal.imoke.org/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/immoke/imokecal-desktop.git"

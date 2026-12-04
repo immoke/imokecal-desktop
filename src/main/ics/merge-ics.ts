@@ -26,6 +26,8 @@ export interface ServerCopyOptions {
   reminders?: readonly EventReminder[]
   /** The guest list was never read here and so was not sent: the server's stays. */
   keepAttendees?: boolean
+  /** For Synology, resetting colour must also remove its previous iCalendar extension. */
+  synologyEventColors?: boolean
 }
 
 /** Decided by the generated copy; the server's are dropped. */
@@ -171,7 +173,7 @@ function sameRecurrence(value: unknown, iso: string): boolean {
 function carryOver(ev: ICAL.Component, src: ICAL.Component, options: ServerCopyOptions): void {
   const decided = new Set(ev.getAllProperties().map((p) => p.name))
   for (const prop of src.getAllProperties()) {
-    if (OWNED.has(prop.name) || decided.has(prop.name)) continue
+    if (OWNED.has(prop.name) || decided.has(prop.name) || (options.synologyEventColors && prop.name === 'x-syno-evt-color')) continue
     const tiedTo = TIED[prop.name]
     if (tiedTo && textOf(ev, tiedTo) !== textOf(src, tiedTo)) continue
     ev.addProperty(cloneProperty(prop))

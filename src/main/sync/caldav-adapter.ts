@@ -6,6 +6,7 @@ import {
   parseCalDavMultistatus,
   extractXmlText,
   extractPropHref,
+  isSynologyCalDav,
   mayCarryCredentials,
   multistatusResponses,
   normalizeCalendarColor,
@@ -353,14 +354,16 @@ ${refs.join('\n')}
     // A CalDAV series lives in one resource, so per-occurrence overrides and
     // cancellations have to travel with the master as RECURRENCE-ID components;
     // omitting them silently strips the occurrence edit from the push.
-    const generated = generateIcs(calendar, [event], exceptions)
+    const synologyEventColors = isSynologyCalDav(new URL(this.creds.url), this.creds.username, this.creds.provider)
+    const generated = generateIcs(calendar, [event], exceptions, { synologyEventColors })
     let icsContent = generated.replace('\r\nMETHOD:PUBLISH\r\n', '\r\n')
     if (serverCopy) {
       try {
         icsContent = mergeServerCopy(generated, serverCopy.ics, {
           tzid: event.tzid,
           reminders: event.reminders,
-          keepAttendees: serverCopy.keepAttendees
+          keepAttendees: serverCopy.keepAttendees,
+          synologyEventColors
         })
       } catch {
         // A copy that will not parse is no reason to hold the edit back.

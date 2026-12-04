@@ -19,6 +19,7 @@ interface AppSidebarProps {
   onOpenAccount: (accountId: string | null) => void
   onAddCalendar: (accountId?: string) => void
   onDeleteCalendar: (calendar: Calendar, synology: boolean) => void
+  onRenameCalendar: (calendar: Calendar, synology: boolean) => void
   afterCalendars?: React.ReactNode
 }
 
@@ -37,6 +38,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
   onOpenAccount,
   onAddCalendar,
   onDeleteCalendar,
+  onRenameCalendar,
   afterCalendars
 }) => {
   return (
@@ -58,6 +60,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         onOpenAccount={onOpenAccount}
         onAddCalendar={onAddCalendar}
         onDeleteCalendar={onDeleteCalendar}
+        onRenameCalendar={onRenameCalendar}
       />
       {afterCalendars}
     </aside>

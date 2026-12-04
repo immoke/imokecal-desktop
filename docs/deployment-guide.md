@@ -148,7 +148,7 @@ git tag v1.2.0.6
 git push origin main v1.2.0.6
 ```
 
-The Windows portable build checks the latest GitHub release at startup and every six hours. The update notification opens the release page, where users can download and extract the ZIP. Control the check in General settings.
+The Windows portable build checks the signed update manifest on the project website at startup and every six hours. For compatible updates, it stages the verified archive and hands installation to the standalone Windows updater. See [self-hosted online updates](online-updates.md) for building the update directory and hosting the website.
 
 ### OAuth for an official build
 

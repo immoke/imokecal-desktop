@@ -2,7 +2,7 @@ import { LEGACY_SLUG } from '@shared/app-identity'
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { AlertTriangle, ChevronDown, ChevronRight, Download, Eye, MoreHorizontal, Plus, RefreshCw, Settings2, Focus, Trash2 } from 'lucide-react'
+import { AlertTriangle, ChevronDown, ChevronRight, Download, Eye, MoreHorizontal, Pencil, Plus, RefreshCw, Settings2, Focus, Trash2 } from 'lucide-react'
 import type { Calendar, CalendarAccount } from '@shared/event-model'
 import {
   canRemoveLocalCalendar,
@@ -29,6 +29,7 @@ interface SidebarCalendarsProps {
   onOpenAccount: (accountId: string | null) => void
   onAddCalendar: (accountId?: string) => void
   onDeleteCalendar: (calendar: Calendar, synology: boolean) => void
+  onRenameCalendar: (calendar: Calendar, synology: boolean) => void
 }
 
 const COLLAPSED_KEY = 'imokecal.sidebar.collapsedGroups'
@@ -54,7 +55,8 @@ export const SidebarCalendars: React.FC<SidebarCalendarsProps> = ({
   onChangeColor,
   onOpenAccount,
   onAddCalendar,
-  onDeleteCalendar
+  onDeleteCalendar,
+  onRenameCalendar
 }) => {
   const { t } = useTranslation()
   const [collapsed, setCollapsed] = useState<Set<string>>(readCollapsed)
@@ -158,12 +160,25 @@ export const SidebarCalendars: React.FC<SidebarCalendarsProps> = ({
                   calendar={cal}
                   dense
                   onToggle={() => onToggleVisibility(cal)}
+                  onContextMenu={(event) => {
+                    event.preventDefault()
+                    event.stopPropagation()
+                    setMenuFor(cal.id)
+                  }}
                   trailing={
                     <CalendarMenu
                       open={menuFor === cal.id}
                       onOpenChange={(open) => setMenuFor(open ? cal.id : null)}
                       label={t('calendarList.more', { name: cal.name })}
                     >
+                      {((group.kind === 'local' || synology) && isWritableCalendar(cal) || group.kind === 'subscription') && (
+                        <MenuItem icon={<Pencil className="h-3.5 w-3.5" />} onClick={() => {
+                          setMenuFor(null)
+                          onRenameCalendar(cal, synology)
+                        }}>
+                          {t('accounts.renameCalendar')}
+                        </MenuItem>
+                      )}
                       <MenuItem
                         icon={<Focus className="h-3.5 w-3.5" />}
                         onClick={() => {

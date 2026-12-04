@@ -165,7 +165,8 @@ function pushAttendeeLines(lines: string[], attendees: Attendee[] | undefined): 
 export function generateIcs(
   calendar: Calendar,
   events: CalendarEvent[],
-  exceptions: EventException[] = []
+  exceptions: EventException[] = [],
+  options: { synologyEventColors?: boolean } = {}
 ): string {
   const lines: string[] = [
     'BEGIN:VCALENDAR',
@@ -177,6 +178,11 @@ export function generateIcs(
   ]
 
   const exceptionsByMaster = new Map<string, EventException[]>()
+  const pushColor = (color: string | undefined): void => {
+    if (!color) return
+    lines.push(`COLOR:${escapeIcsText(color)}`)
+    if (options.synologyEventColors && /^#[0-9a-f]{6}$/i.test(color)) lines.push(`X-SYNO-EVT-COLOR:${color.toUpperCase()}`)
+  }
   for (const ex of exceptions) {
     const list = exceptionsByMaster.get(ex.masterEventId) || []
     list.push(ex)
@@ -235,9 +241,7 @@ export function generateIcs(
       // backslashes, which no reader takes out again - this one included.
       lines.push(`URL:${event.meetingUrl.replace(LINE_BREAK, '')}`)
     }
-    if (event.color) {
-      lines.push(`COLOR:${escapeIcsText(event.color)}`)
-    }
+    pushColor(event.color)
     if (event.rrule) {
       lines.push(`RRULE:${zone ? utcUntil(event.rrule, zone) : event.rrule}`)
     }
@@ -316,6 +320,7 @@ export function generateIcs(
       if (location) {
         lines.push(`LOCATION:${escapeIcsText(location)}`)
       }
+      pushColor(ex.color ?? event.color)
       pushAttendeeLines(lines, event.attendees)
       pushAlarmLines(lines, event.reminders, ex.title || event.title)
 

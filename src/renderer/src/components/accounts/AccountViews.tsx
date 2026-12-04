@@ -3,6 +3,13 @@ import { useTranslation } from 'react-i18next'
 import { DateTime } from 'luxon'
 import { AlertTriangle, ChevronRight, Loader2, Palette, Plus, RotateCw, Trash2 } from 'lucide-react'
 import type { Calendar, CalendarAccount, SyncStatus } from '@shared/event-model'
+import {
+  CALENDAR_SYNC_INTERVAL_KEYS,
+  MAX_CALENDAR_SYNC_INTERVAL_MINUTES,
+  isCalendarSyncIntervalMinutes,
+  type CalendarSyncIntervalKey
+} from '@shared/settings-contract'
+import { useSettings } from '../../context/SettingsContext'
 import { CALENDAR_COLOR_PALETTE } from '../../lib/calendar-colors'
 import {
   canRemoveLocalCalendar,
@@ -186,6 +193,54 @@ const SyncFooter: React.FC<{
 
 /* --------------------------------------------------------------- account */
 
+function AccountSyncIntervals({ account, refresh }: { account: CalendarAccount; refresh: () => Promise<void> }) {
+  const { t } = useTranslation()
+  const { settings } = useSettings()
+
+  async function save(key: CalendarSyncIntervalKey, input: HTMLInputElement, previous: number) {
+    const minutes = input.valueAsNumber
+    if (!isCalendarSyncIntervalMinutes(minutes)) {
+      input.value = String(previous)
+      toast.error(t('settings.calendarSyncIntervalInvalid', { max: MAX_CALENDAR_SYNC_INTERVAL_MINUTES }))
+      return
+    }
+    input.value = String(minutes)
+    if (minutes === previous) return
+    try {
+      const api = window.imokecal?.auth
+      if (!api) throw new Error('Calendar accounts are unavailable')
+      await api.setSyncInterval(account.id, key, minutes)
+      await refresh()
+    } catch (err) {
+      if (input.isConnected && input.value === String(minutes)) input.value = String(previous)
+      showFriendlyError(err, t('toast.settingFailed'))
+    }
+  }
+
+  return (
+    <section className="grid gap-2 border-y border-hairline py-3">
+      <h3 className="text-xs font-semibold text-muted">{t('accounts.automaticSync')}</h3>
+      {CALENDAR_SYNC_INTERVAL_KEYS.map((key) => {
+        const minutes = account[key] ?? settings[key]
+        return (
+          <label key={key} className="flex items-center justify-between gap-3 text-sm text-primary">
+            {t(`settings.${key}`)}
+            <input key={minutes} type="number" min={1} max={MAX_CALENDAR_SYNC_INTERVAL_MINUTES} step={1}
+              className="gc-input w-20 px-2 py-1 text-sm" defaultValue={minutes}
+              onBlur={(event) => void save(key, event.currentTarget, minutes)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault()
+                  event.currentTarget.blur()
+                }
+              }} />
+          </label>
+        )
+      })}
+    </section>
+  )
+}
+
 export const AccountDetailView: React.FC<AccountsPageProps & { accountId: string }> = (props) => {
   const { t } = useTranslation()
   const label = useProviderLabel()
@@ -203,7 +258,7 @@ export const AccountDetailView: React.FC<AccountsPageProps & { accountId: string
   const syncNow = async () => {
     setSyncing(true)
     try {
-      await window.imokecal?.sync?.triggerNow()
+      await window.imokecal?.sync?.triggerNow(props.accountId)
       await props.refresh()
     } catch (err) {
       showFriendlyError(err, t('accounts.syncFailed'))
@@ -259,6 +314,8 @@ export const AccountDetailView: React.FC<AccountsPageProps & { accountId: string
           </span>
         </div>
       )}
+
+      {account && !isLocal && <AccountSyncIntervals key={account.id} account={account} refresh={props.refresh} />}
 
       <div>
         <div className="mb-1 px-2 text-[11px] font-medium text-muted">{t('calendarList.title')}</div>
@@ -520,6 +577,45 @@ export const RemoveCalendarView: React.FC<AccountsPageProps & { calendarId: stri
 }
 
 /* ----------------------------------------------------------- new local */
+
+export const RenameCalendarView: React.FC<AccountsPageProps & { calendarId: string; synology: boolean }> = (props) => {
+  const { t } = useTranslation()
+  const calendar = props.calendars.find((item) => item.id === props.calendarId)
+  const [name, setName] = useState(calendar?.name ?? '')
+  const [busy, setBusy] = useState(false)
+  if (!calendar) return null
+  const trimmed = name.trim()
+
+  async function save(event: React.FormEvent) {
+    event.preventDefault()
+    const api = window.imokecal?.calendars
+    if (!api || !calendar || !trimmed || trimmed === calendar.name || busy) return
+    setBusy(true)
+    try {
+      if (props.synology) await api.renameSynology(calendar.id, trimmed)
+      else await api.update(calendar.id, { name: trimmed })
+      await props.refresh()
+      props.back()
+    } catch (error) {
+      showFriendlyError(error, t('accounts.renameCalendarFailed'))
+      setBusy(false)
+    }
+  }
+
+  return (
+    <form className="flex flex-col gap-3" onSubmit={save}>
+      <TextInput variant="boxed" label={t('addAccount.local.name')} value={name} onChange={setName}
+        maxLength={120} disabled={busy} autoFocus />
+      <div className="flex justify-end gap-2">
+        <button type="button" className="gc-btn" onClick={props.back} disabled={busy}>{t('common.cancel')}</button>
+        <button type="submit" className="gc-btn-primary" disabled={busy || !trimmed || trimmed === calendar.name}>
+          {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+          {t('accounts.renameCalendarSave')}
+        </button>
+      </div>
+    </form>
+  )
+}
 
 export const NewCalendarView: React.FC<AccountsPageProps & { chooseAccount: boolean; fixedAccountId?: string }> = (props) => {
   const { t } = useTranslation()

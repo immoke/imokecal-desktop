@@ -11,11 +11,14 @@ interface TimePickerProps {
   onChange: (value: string) => void
   placeholder?: string
   label?: string
+  ariaLabel?: string
   stepMinutes?: 15 | 30 | 60
   startTime?: string // Optional reference start time to display duration hints
   disabled?: boolean
   className?: string
   align?: 'left' | 'right'
+  clearable?: boolean
+  boxed?: boolean
 }
 
 const MINUTES_IN_DAY = 24 * 60
@@ -126,11 +129,14 @@ export const TimePicker: React.FC<TimePickerProps> = ({
   onChange,
   placeholder = 'HH:mm',
   label,
+  ariaLabel,
   stepMinutes,
   startTime,
   disabled = false,
   className = '',
-  align = 'left'
+  align = 'left',
+  clearable = false,
+  boxed = false
 }) => {
   const { timeFormat, timePickerStepMinutes } = useDisplayPreferences()
   // Its own setting, not the drag step: some want a short list here and fine
@@ -212,10 +218,10 @@ export const TimePicker: React.FC<TimePickerProps> = ({
   }, [isOpen, updateCoords])
 
   const commitInput = () => {
-    const parsed = parseSmartTime(inputValue)
-    if (parsed) {
-      onChange(parsed)
-      setInputValue(formatClockTimeStr(parsed, timeFormat))
+    const parsed = clearable && !inputValue.trim() ? '' : parseSmartTime(inputValue)
+    if (parsed !== null) {
+      if (parsed !== value) onChange(parsed)
+      setInputValue(parsed ? formatClockTimeStr(parsed, timeFormat) : '')
     } else {
       setInputValue(value ? formatClockTimeStr(value, timeFormat) : '')
     }
@@ -293,7 +299,30 @@ export const TimePicker: React.FC<TimePickerProps> = ({
   }
 
   const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    const input = e.currentTarget
+    const caret = input.selectionStart
+    const clock = /^\d{1,2}:\d{2}(?:\s[AP]M)?$/i.exec(input.value)
+    if (clock && caret !== null && caret === input.selectionEnd && /^\d$/.test(e.key) &&
+      !e.altKey && !e.ctrlKey && !e.metaKey && !e.nativeEvent.isComposing) {
+      e.preventDefault()
+      const index = input.value[caret] === ':' ? caret + 1 : caret
+      if (/^\d$/.test(input.value.charAt(index))) {
+        input.setRangeText(e.key, index, index + 1, 'end')
+        if (input.value[index + 1] === ':') input.setSelectionRange(index + 2, index + 2)
+        setInputValue(input.value)
+        setActiveIndex(-1)
+      }
+      return
+    }
     switch (e.key) {
+      case 'Escape':
+        if (isOpen) {
+          e.preventDefault()
+          e.stopPropagation()
+          setInputValue(shown)
+          setIsOpen(false)
+        }
+        break
       case 'Enter':
         e.preventDefault()
         // Typing beats the highlight: any keystroke clears the active slot, so
@@ -361,6 +390,7 @@ export const TimePicker: React.FC<TimePickerProps> = ({
                     key={slot}
                     type="button"
                     ref={isActive || (activeIndex < 0 && isSelected) ? activeItemRef : undefined}
+                    onMouseDown={(event) => event.preventDefault()}
                     onClick={() => handleSelectSlot(slot)}
                     onMouseEnter={() => setActiveIndex(idx)}
                     className={`flex w-full items-center justify-between px-2.5 py-1.5 text-xs font-mono tabular-nums transition-colors cursor-pointer ${
@@ -401,7 +431,7 @@ export const TimePicker: React.FC<TimePickerProps> = ({
       <div
         onClick={() => !disabled && openList()}
         className={`gc-focus-ring flex items-center justify-between gap-1 w-full text-left select-none cursor-pointer overflow-hidden transition-colors duration-100 bg-transparent border ${
-          isOpen ? 'border-accent bg-hover/50' : 'border-transparent hover:border-hairline hover:bg-hover/30'
+          isOpen ? 'border-accent bg-hover/50' : boxed ? 'border-hairline' : 'border-transparent hover:border-hairline hover:bg-hover/30'
         } px-2.5 py-1.5 text-xs ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
         style={{ borderRadius: 'var(--radius-control)' }}
       >
@@ -413,6 +443,7 @@ export const TimePicker: React.FC<TimePickerProps> = ({
           />
           <input
             type="text"
+            aria-label={ariaLabel ?? label}
             disabled={disabled}
             value={inputValue}
             placeholder={placeholder}
@@ -421,7 +452,11 @@ export const TimePicker: React.FC<TimePickerProps> = ({
               setInputValue(e.target.value)
               setActiveIndex(-1)
             }}
-            onBlur={commitInput}
+            onBlur={(event) => {
+              if (popoverRef.current?.contains(event.relatedTarget)) return
+              commitInput()
+              setIsOpen(false)
+            }}
             onKeyDown={handleInputKeyDown}
             // As wide as the longest time it shows ("12:30 PM"), so the field
             // takes the room its text needs and never clips it.

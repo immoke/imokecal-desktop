@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AlignLeft, Bell, Clock, Inbox, Minus, Plus, Type, X, type LucideIcon } from 'lucide-react'
 import { TIMED_REMINDER_PRESETS } from '@shared/reminders'
+import { parsePastedDateTime } from '@shared/pasted-date-time'
 import {
   MAX_TASK_DESCRIPTION_LENGTH, MAX_TASK_REMINDERS, MAX_TASK_TITLE_LENGTH,
   type CalDavTask, type CalDavTaskList, type CreateTaskInput, type TaskDetails, type UpdateTaskInput
@@ -9,6 +10,7 @@ import {
 import { useDisplayPreferences } from '../context/DisplayPreferencesContext'
 import { useDialogFocus } from '../hooks/use-dialog-focus'
 import { reminderLabel } from '../lib/reminder-labels'
+import { TimePicker } from './ui'
 
 const fieldClass = 'gc-input w-full min-w-0 px-2.5 py-1.5 scheme-light dark:scheme-dark'
 
@@ -27,7 +29,7 @@ type TaskEditorDialogProps = {
 
 export function TaskEditorDialog(props: TaskEditorDialogProps) {
   const { t } = useTranslation()
-  const { timeFormat } = useDisplayPreferences()
+  const { timeFormat, dateFormat } = useDisplayPreferences()
   const { ref: formRef, onKeyDown: trapTab } = useDialogFocus<HTMLFormElement>()
   const [requestId] = useState(() => crypto.randomUUID())
   const initial = props.mode === 'create' ? props.copyFrom : props.task
@@ -109,9 +111,17 @@ export function TaskEditorDialog(props: TaskEditorDialogProps) {
               <TaskField icon={Clock}>
                 <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-2">
                   <input type="date" className={fieldClass} aria-label={t('tasks.taskDueDate')} value={dueDate}
-                    disabled={submitting || seriesTextOnly} onChange={(event) => changeDate(event.target.value)} />
-                  <input type="time" className={fieldClass} aria-label={t('tasks.taskDueTime')} value={dueTime}
-                    disabled={submitting || seriesTextOnly || !dueDate} onChange={(event) => setDueTime(event.target.value)} />
+                    disabled={submitting || seriesTextOnly} onChange={(event) => changeDate(event.target.value)}
+                    onPaste={(event) => {
+                      if (submitting || seriesTextOnly || readOnly) return
+                      const parsed = parsePastedDateTime(event.clipboardData.getData('text/plain'), dateFormat)
+                      if (!parsed) return
+                      event.preventDefault()
+                      changeDate(parsed.date)
+                      if (parsed.time) setDueTime(parsed.time)
+                    }} />
+                  <TimePicker ariaLabel={t('tasks.taskDueTime')} value={dueTime} onChange={setDueTime}
+                    disabled={submitting || seriesTextOnly || readOnly || !dueDate} clearable boxed align="right" />
                 </div>
               </TaskField>
               <TaskField icon={Inbox}>

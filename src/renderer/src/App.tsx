@@ -101,6 +101,7 @@ const CalendarApp: React.FC = () => {
   const [appInfo, setAppInfo] = useState({ version: '0.1.0', platform: 'win32' })
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
   const [settingsSection, setSettingsSection] = useState<SettingsSection | null>(null)
+  const [settingsReturn, setSettingsReturn] = useState<'calendar' | 'tasks' | 'general' | null>(null)
   // The pages the accounts dialog opens on; null while it is closed. Held in
   // state so the array keeps its identity while open - the dialog resets its
   // page stack whenever this changes.
@@ -454,6 +455,23 @@ const CalendarApp: React.FC = () => {
     Boolean(ics.files) ||
     welcomeOpen
 
+  const openFromSettings = (section: typeof settingsReturn, open: () => void) => {
+    setSettingsReturn(section)
+    setIsSettingsOpen(false)
+    open()
+  }
+
+  const closeSettingsChild = (section: typeof settingsReturn, close: () => void) => {
+    close()
+    if (settingsReturn === section) {
+      setSettingsReturn(null)
+      setSettingsSection(section)
+      setIsSettingsOpen(true)
+    }
+  }
+
+  const closeShortcuts = () => closeSettingsChild('general', () => setIsShortcutsModalOpen(false))
+
   const runKeyCommand = (command: KeyCommand): void => {
     switch (command.type) {
       case 'toggleSearch':
@@ -467,7 +485,7 @@ const CalendarApp: React.FC = () => {
         break
       case 'escape':
         if (commands.pendingScope) commands.cancelScope()
-        else if (isShortcutsModalOpen) setIsShortcutsModalOpen(false)
+        else if (isShortcutsModalOpen) closeShortcuts()
         else if (isScreenshotOpen) setIsScreenshotOpen(false)
         else if (isConflictsModalOpen) setIsConflictsModalOpen(false)
         else if (isSettingsOpen) setIsSettingsOpen(false)
@@ -520,7 +538,8 @@ const CalendarApp: React.FC = () => {
         setCurrentView(command.view)
         break
       case 'toggleShortcuts':
-        setIsShortcutsModalOpen((prev) => !prev)
+        if (isShortcutsModalOpen) closeShortcuts()
+        else setIsShortcutsModalOpen(true)
         break
       case 'openSettings':
         setSettingsSection(null)
@@ -659,13 +678,12 @@ const CalendarApp: React.FC = () => {
             }
             onAddCalendar={(accountId) => setAccountsDialog([{ name: 'newCalendar', accountId }])}
             onDeleteCalendar={(calendar, synology) => void requestCalendarDeletion(calendar, synology)}
+            onRenameCalendar={(calendar, synology) => setAccountsDialog([{ name: 'renameCalendar', calendarId: calendar.id, synology }])}
             afterCalendars={
               <SidebarTasks
                 workspace={taskWorkspace}
                 sources={taskSources}
                 canCreate={Boolean(calendarTaskServer)}
-                allowReuse={ready && !welcomeOpen}
-                connectionRefreshKey={connectionRefreshKey}
                 tab={taskTab}
                 onTabChange={setTaskTab}
                 error={taskError}
@@ -730,7 +748,10 @@ const CalendarApp: React.FC = () => {
         </div>
       </div>
 
-      {showTaskServers && <TaskServersDialog workspace={taskWorkspace} onClose={() => setShowTaskServers(false)} />}
+      {showTaskServers && (
+        <TaskServersDialog workspace={taskWorkspace} connectionRefreshKey={connectionRefreshKey}
+          onClose={() => closeSettingsChild('tasks', () => setShowTaskServers(false))} />
+      )}
       {calendarTaskEditor?.mode === 'create' && calendarTaskEditorList && (
         <TaskEditorDialog mode="create" copyFrom={calendarTaskEditor.copyFrom} lists={writableTaskLists}
           defaultDueDate={calendarTaskEditor.dueDate} defaultListId={calendarTaskEditorList.id}
@@ -779,7 +800,7 @@ const CalendarApp: React.FC = () => {
 
       <KeyboardShortcutsModal
         isOpen={isShortcutsModalOpen}
-        onClose={() => setIsShortcutsModalOpen(false)}
+        onClose={closeShortcuts}
       />
 
       {isScreenshotOpen && (
@@ -838,7 +859,7 @@ const CalendarApp: React.FC = () => {
         start={accountsDialog ?? ACCOUNTS_LIST}
         accounts={accounts}
         calendars={calendars}
-        onClose={() => setAccountsDialog(null)}
+        onClose={() => closeSettingsChild('calendar', () => setAccountsDialog(null))}
         onRefresh={reload}
         onToggleVisibility={data.toggleCalendarVisibility}
         onChangeColor={data.changeCalendarColor}
@@ -849,15 +870,9 @@ const CalendarApp: React.FC = () => {
         section={settingsSection}
         onSectionChange={setSettingsSection}
         onClose={() => setIsSettingsOpen(false)}
-        onManageAccounts={() => {
-          setIsSettingsOpen(false)
-          setAccountsDialog([{ name: 'list' }])
-        }}
-        onManageTaskServers={() => {
-          setIsSettingsOpen(false)
-          setShowTaskServers(true)
-        }}
-        onOpenShortcuts={() => setIsShortcutsModalOpen(true)}
+        onManageAccounts={() => openFromSettings('calendar', () => setAccountsDialog(ACCOUNTS_LIST))}
+        onManageTaskServers={() => openFromSettings('tasks', () => setShowTaskServers(true))}
+        onOpenShortcuts={() => openFromSettings('general', () => setIsShortcutsModalOpen(true))}
         onImportIcs={() => {
           setIsSettingsOpen(false)
           icsInputRef.current?.click()

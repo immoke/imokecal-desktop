@@ -1,15 +1,7 @@
 import { PRODUCT_NAME, REPOSITORY } from '@shared/app-identity'
-import { app, Notification, shell } from 'electron'
-import { getDatabase } from './db/database'
-import { SettingsRepo } from './db/repos/settings-repo'
-import { mt } from './i18n-main'
-import { log } from './log'
-import { releaseVersion } from './release-version'
-import { describeError, fetchWithTimeout, readTextWithin } from './sync/http'
+import { fetchWithTimeout, readTextWithin } from './sync/http'
 
-const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000
 const LATEST_URL = 'https://api.github.com/repos/' + REPOSITORY + '/releases/latest'
-let started = false
 
 function newerVersion(tag: unknown, current: string): string | undefined {
   if (typeof tag !== 'string' || !/^(?:\d+\.){3}\d+$/.test(current)) return
@@ -36,7 +28,7 @@ export function newerPortableRelease(data: unknown, current: string): string | u
   return assets.some((asset) => names.includes(asset?.name) && asset.state === 'uploaded') ? version : undefined
 }
 
-const RELEASES_PAGE = 'https://github.com/' + REPOSITORY + '/releases'
+export const RELEASES_PAGE = 'https://github.com/' + REPOSITORY + '/releases'
 
 /** The public release page still serves when the anonymous API limit is reached. */
 async function latestPortableFromWeb(current: string): Promise<string | undefined> {
@@ -54,7 +46,7 @@ async function latestPortableFromWeb(current: string): Promise<string | undefine
   return undefined
 }
 
-async function checkPublishedRelease(current: string): Promise<string | undefined> {
+export async function checkPublishedRelease(current: string): Promise<string | undefined> {
   const response = await fetchWithTimeout(LATEST_URL, {
     headers: { Accept: 'application/vnd.github+json', 'User-Agent': PRODUCT_NAME }
   }, 12_000)
@@ -62,29 +54,4 @@ async function checkPublishedRelease(current: string): Promise<string | undefine
   if (!response.ok) throw new Error('GitHub HTTP ' + response.status)
   const release: unknown = JSON.parse(await readTextWithin(response, LATEST_URL, 512_000))
   return newerPortableRelease(release, current)
-}
-
-/** Portable builds notify once per release in a running session and link to GitHub. */
-export function startAutoUpdates(): void {
-  if (started || !app.isPackaged || process.platform !== 'win32') return
-  started = true
-  let notifiedVersion: string | undefined
-
-  const check = async (): Promise<void> => {
-    try {
-      if (!new SettingsRepo(getDatabase()).getSetting('checkForUpdates')) return
-      const version = await checkPublishedRelease(releaseVersion())
-      if (!version || notifiedVersion === version || !Notification.isSupported()) return
-      notifiedVersion = version
-      const notice = new Notification({ title: mt('update.readyTitle', { version }), body: mt('update.portableBody') })
-      notice.on('click', () => {
-        void shell.openExternal(RELEASES_PAGE + '/tag/v' + version)
-      })
-      notice.show()
-    } catch (err) {
-      log('warn', 'Update check failed: ' + describeError(err))
-    }
-  }
-  void check()
-  setInterval(() => void check(), CHECK_INTERVAL_MS)
 }

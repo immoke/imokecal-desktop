@@ -16,7 +16,7 @@ import { registerReminderIpcHandlers } from './ipc/reminders-ipc'
 import { getSyncWorker } from './ipc/auth-sync-ipc'
 import { denyUnusedPermissions, devServerUrl, guardIpcSenders, lockDownContents } from './web-contents-guard'
 import { refreshHolidayCalendars } from './holidays/holiday-subscription'
-import { startAutoUpdates } from './updater'
+import { portableUpdateInProgress, startAutoUpdates } from './portable-update'
 import { defaultsForSystem } from '@shared/locale-defaults'
 import { windowsShortDateFormat } from './system-date-format'
 import { IPC_CHANNELS } from '@shared/ipc-contract'
@@ -27,13 +27,18 @@ import { START_HIDDEN_ARG } from './launch-at-login'
 import { noticeRunningInTray, settleExistingProfile } from './first-run'
 import { icsPathsIn, queueOpenedFiles, setOpenedFileNotifier } from './opened-ics-files'
 import { openDatabaseOrQuit } from './startup-database'
-import { setMainLocale } from './i18n-main'
+import { mt, setMainLocale } from './i18n-main'
 import { getPortableFolder } from './portable-folder'
 import { releaseVersion } from './release-version'
 
 // Set the portable profile before Electron creates a session.
 // Keep the existing profile and saved credentials under the stable storage name.
 const portableExeDir = getPortableFolder()
+if (portableExeDir && portableUpdateInProgress(process.resourcesPath)) {
+  setMainLocale(Intl.DateTimeFormat().resolvedOptions().locale.startsWith('zh') ? 'zh-CN' : 'en')
+  dialog.showErrorBox('iMoke Calendar', mt('update.inProgress'))
+  app.exit(0)
+}
 if (app.isPackaged && !portableExeDir) {
   const profile = packagedProfileDirectory(app.getPath('appData'))
   mkdirSync(profile, { recursive: true })
@@ -81,6 +86,9 @@ if (!gotTheLock) {
   app.quit()
 } else {
   let mainWindow: BrowserWindow | null = null
+  let mainWindowReady = false
+  let initializationComplete = false
+  let openRequestedDuringStartup = false
   // Set once a real quit has begun (tray menu, Ctrl+Q, an update), so the
   // window closing on the way out is not mistaken for "hide in the tray".
   let isQuitting = false
@@ -96,7 +104,7 @@ if (!gotTheLock) {
   }
 
   function createWindow(): void {
-    mainWindow = new BrowserWindow({
+    const window = new BrowserWindow({
       width: 1240,
       height: 820,
       minWidth: 860,
@@ -115,11 +123,15 @@ if (!gotTheLock) {
         webSecurity: true
       }
     })
+    mainWindow = window
+    mainWindowReady = false
 
-    setWindowsTaskbarIdentity(mainWindow)
+    setWindowsTaskbarIdentity(window)
 
-    mainWindow.on('ready-to-show', () => {
-      mainWindow?.show()
+    window.once('ready-to-show', () => {
+      if (mainWindow !== window || isQuitting) return
+      mainWindowReady = true
+      window.show()
     })
 
     // Closing the window destroys it (its memory goes with it), but the app
@@ -128,8 +140,10 @@ if (!gotTheLock) {
     // with the window shut. Forget the dead window so the next request builds a
     // new one instead of calling into a destroyed object. Without a tray, or
     // with the setting off, closing the window quits as it used to.
-    mainWindow.on('closed', () => {
+    window.on('closed', () => {
+      if (mainWindow !== window) return
       mainWindow = null
+      mainWindowReady = false
       if (isQuitting) return
       if (keepsRunningWhenClosed()) {
         try {
@@ -143,13 +157,13 @@ if (!gotTheLock) {
     })
 
     // Adaptive sync polling on focus/blur; also sync right away when the user comes back
-    mainWindow.on('focus', () => {
+    window.on('focus', () => {
       const worker = getSyncWorker()
       worker?.setFocusState(true)
       worker?.triggerSync().catch(() => {})
     })
 
-    mainWindow.on('blur', () => {
+    window.on('blur', () => {
       getSyncWorker()?.setFocusState(false)
     })
 
@@ -157,14 +171,14 @@ if (!gotTheLock) {
     // from providers, and openExternal launches whatever handles a scheme), and
     // nothing navigates the window away from the app, which would leave the
     // preload bridge in a page that is not ours.
-    lockDownContents(mainWindow.webContents)
+    lockDownContents(window.webContents)
 
     // Load URL in dev or index.html in production
     const devServer = devServerUrl()
     if (devServer) {
-      mainWindow.loadURL(devServer)
+      window.loadURL(devServer)
     } else {
-      mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
+      window.loadFile(join(__dirname, '../renderer/index.html'))
     }
   }
 
@@ -178,10 +192,18 @@ if (!gotTheLock) {
    * it was killed.
    */
   function showMainWindow(): void {
+    if (isQuitting) return
+    // A second launch can arrive after Electron is ready but while storage and
+    // IPC are still being initialized. Let the startup path open the window.
+    if (!initializationComplete) {
+      openRequestedDuringStartup = true
+      return
+    }
     if (!mainWindow || mainWindow.isDestroyed()) {
       createWindow()
       return // shown on ready-to-show
     }
+    if (!mainWindowReady) return
     if (mainWindow.isMinimized()) mainWindow.restore()
     mainWindow.show()
     mainWindow.focus()
@@ -264,7 +286,8 @@ if (!gotTheLock) {
     }
 
     // Start in the tray when requested and a tray icon is available.
-    if (!(process.argv.includes(START_HIDDEN_ARG) && hasTray())) createWindow()
+    initializationComplete = true
+    if (openRequestedDuringStartup || !(process.argv.includes(START_HIDDEN_ARG) && hasTray())) showMainWindow()
     queueOpenedFiles(icsPathsIn(process.argv.slice(1)))
 
     app.on('activate', () => showMainWindow())

@@ -11,7 +11,7 @@ import {
   type MicrosoftGraphApiEvent
 } from './microsoft-event-mapper'
 import { log } from '../log'
-import { AccountsRepo } from '../db/repos/accounts-repo'
+import { AccountsRepo, type AccountFilter } from '../db/repos/accounts-repo'
 import { EventsRepo, type EventRow } from '../db/repos/events-repo'
 import { mergePulledReminders, parseRemindersJson, serializeReminders } from '@shared/reminders'
 import { SyncStateRepo } from '../db/repos/sync-state-repo'
@@ -888,8 +888,8 @@ export class MicrosoftSyncEngine {
   /**
    * Sync all Microsoft Graph accounts
    */
-  async syncAll(clientId?: string, clientSecret?: string, accountId?: string): Promise<SyncResult> {
-    const activeAccounts = new AccountsRepo(this.db).listActive('graph').filter((acc) => !accountId || acc.id === accountId)
+  async syncAll(clientId?: string, clientSecret?: string, filter?: AccountFilter): Promise<SyncResult> {
+    const activeAccounts = new AccountsRepo(this.db).listActive('graph', filter)
 
     if (activeAccounts.length === 0) {
       return { success: true, pulledCount: 0, pushedCount: 0, errorCount: 0, message: 'No Microsoft accounts connected' }

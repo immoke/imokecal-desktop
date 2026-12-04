@@ -15,6 +15,24 @@ export function isAppLocale(value: unknown): value is AppLocale {
   return typeof value === 'string' && Object.hasOwn(APP_LANGUAGES, value)
 }
 
+// Node timers only support delays up to 2^31 - 1 milliseconds.
+export const MAX_CALENDAR_SYNC_INTERVAL_MINUTES = Math.floor(2_147_483_647 / 60_000)
+
+export const CALENDAR_SYNC_INTERVAL_KEYS = [
+  'calendarForegroundSyncIntervalMinutes',
+  'calendarBackgroundSyncIntervalMinutes'
+] as const
+
+export type CalendarSyncIntervalKey = typeof CALENDAR_SYNC_INTERVAL_KEYS[number]
+
+export function isCalendarSyncIntervalKey(key: unknown): key is CalendarSyncIntervalKey {
+  return CALENDAR_SYNC_INTERVAL_KEYS.some((intervalKey) => intervalKey === key)
+}
+
+export function isCalendarSyncIntervalMinutes(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= MAX_CALENDAR_SYNC_INTERVAL_MINUTES
+}
+
 export interface AppSettings {
   locale: AppLocale
   /** View to show when the calendar window opens. */
@@ -72,6 +90,9 @@ export interface AppSettings {
   /** Look for new releases on GitHub and install them on quit. The only
    *  request the app makes that is not to a calendar provider. */
   checkForUpdates: boolean
+  /** Minutes between calendar syncs while the main window is focused or in the background. */
+  calendarForegroundSyncIntervalMinutes: number
+  calendarBackgroundSyncIntervalMinutes: number
   /** Once a week, copy the database into the profile's `backups` folder,
    *  keeping the last four (`src/main/auto-backup.ts`). */
   autoBackup: boolean
@@ -125,6 +146,8 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   defaultReminderMinutes: 15,
   defaultAllDayReminderMinutes: 720,
   checkForUpdates: true,
+  calendarForegroundSyncIntervalMinutes: 1,
+  calendarBackgroundSyncIntervalMinutes: 5,
   autoBackup: true,
   closeToTray: true,
   launchAtLogin: false,

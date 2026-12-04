@@ -38,7 +38,9 @@ test.afterEach(async () => {
 async function openProvider(name: string): Promise<void> {
   const { page } = running
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
-  await page.getByRole('button', { name: /Calendars & accounts/ }).click()
+  const settings = page.getByRole('dialog', { name: 'Settings' })
+  await settings.getByRole('button', { name: 'Calendar', exact: true }).click()
+  await settings.getByRole('button', { name: 'Calendar accounts', exact: true }).click()
   await page.locator('.gc-dialog').getByRole('button', { name: /Add account/ }).click()
   const provider = page.getByRole('button', { name: new RegExp(`^${name}`) })
   if (name === 'Google') await expect(provider).toContainText('Needs setup')
@@ -91,7 +93,9 @@ test('saved details can be changed and removed, and the secret is kept unless re
     [GOOGLE_ID, SECRET]
   )
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
-  await page.getByRole('button', { name: /Calendars & accounts/ }).click()
+  const settings = page.getByRole('dialog', { name: 'Settings' })
+  await settings.getByRole('button', { name: 'Calendar', exact: true }).click()
+  await settings.getByRole('button', { name: 'Calendar accounts', exact: true }).click()
   await page.locator('.gc-dialog').getByRole('button', { name: /Add account/ }).click()
   await page.getByRole('button', { name: /^Google/ }).click()
 

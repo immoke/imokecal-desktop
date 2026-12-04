@@ -9,8 +9,7 @@ import { DEFAULT_APP_SETTINGS, type AppSettings } from '../src/shared/settings-c
 import { EVENT_LENGTH_OPTIONS } from '../src/shared/event-length'
 
 /**
- * Settings -> Calendar view offers the length of a new event beside the snap
- * step, and marks the one in use.
+ * Settings -> Calendar offers the length of a new event and marks the one in use.
  */
 describe('the "Length of a new event" setting', () => {
   const panel = (settings: AppSettings): string => {
@@ -26,7 +25,7 @@ describe('the "Length of a new event" setting', () => {
         { value },
         React.createElement(SettingsPanel, {
           isOpen: true,
-          section: 'view',
+          section: 'calendar',
           onSectionChange: () => {},
           onClose: () => {},
           onManageAccounts: () => {},

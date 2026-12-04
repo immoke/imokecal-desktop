@@ -6,13 +6,14 @@ import { LOCAL_ACCOUNT_ID } from '../db/repos/detach-account'
 import { describeError } from './http'
 import { parseIcsContent } from '../ics/parse-ics'
 import { answerOccurrences } from '../ics/merge-ics'
-import { AccountsRepo } from '../db/repos/accounts-repo'
+import { AccountsRepo, type AccountFilter } from '../db/repos/accounts-repo'
 import { EventsRepo, type EventRow } from '../db/repos/events-repo'
 import { CalendarsRepo } from '../db/repos/calendars-repo'
 import { MISSING_CALDAV_CALENDARS, SyncStateRepo } from '../db/repos/sync-state-repo'
 import type { Attendee, AttendeeResponseStatus, SyncResult } from '@shared/event-model'
 import { markSelfAttendee } from '@shared/event-model'
 import { mergePulledReminders, parseRemindersJson, serializeReminders } from '@shared/reminders'
+import { updateSynologyEventCalendar } from './synology-calendars'
 
 /**
  * Changed resources fetched by name (calendar-multiget) up to this many; past
@@ -146,12 +147,18 @@ export class CalDavSyncEngine {
     if (waiting.length === 0) return {}
 
     const adapter = new CalDavAdapter(creds)
+    const origin = new URL(creds.url)
+    const synology = isSynologyCalDav(origin, creds.username, creds.provider)
     let lastError: string | undefined
     for (const cal of waiting) {
       if (!calendarIds.has(cal.id)) continue
       try {
         // As in syncCalendarList: only a URL this account's password may go to.
-        const outcome = mayCarryCredentials(creds.url, cal.id) ? await adapter.setCalendarColor(cal.id, cal.color) : 'refused'
+        const address = URL.parse(cal.id)
+        const outcome = !address || !mayCarryCredentials(creds.url, cal.id) ? 'refused'
+          : synology && address.origin === origin.origin
+            ? await updateSynologyEventCalendar(creds, cal.id, { color: cal.color })
+            : await adapter.setCalendarColor(cal.id, cal.color)
         this.db.transaction(() => {
           const sent = this.db
             .prepare('DELETE FROM calendar_color_push WHERE calendar_id = ? AND color = ?')
@@ -818,8 +825,8 @@ export class CalDavSyncEngine {
   /**
    * Sync all connected CalDAV accounts
    */
-  async syncAll(accountId?: string): Promise<SyncResult> {
-    const activeAccounts = new AccountsRepo(this.db).listActive('caldav').filter((acc) => !accountId || acc.id === accountId)
+  async syncAll(filter?: AccountFilter): Promise<SyncResult> {
+    const activeAccounts = new AccountsRepo(this.db).listActive('caldav', filter)
 
     if (activeAccounts.length === 0) {
       return { success: true, pulledCount: 0, pushedCount: 0, errorCount: 0, message: 'No CalDAV accounts connected' }
@@ -845,7 +852,7 @@ export class CalDavSyncEngine {
         const { calendars } = list
         const colors = await this.pushCalendarColors(acc.id, creds, new Set(calendars.map(({ id }) => id)))
         let firstFailure = colors.lastError
-        if (firstFailure && accountId) totalErrors++
+        if (firstFailure && typeof filter === 'string') totalErrors++
         for (const { id: calId, ctag } of calendars) {
           // One calendar failing - a server error on one collection - no longer
           // skips the calendars after it.
@@ -856,7 +863,7 @@ export class CalDavSyncEngine {
             // Edits that cannot reach the server matter as much as a failed pull.
             if (pushRes.lastError) firstFailure ??= pushRes.lastError
 
-            // A pull downloads the whole calendar, and polls run every 20 s. An
+            // A pull downloads the whole calendar. An
             // unchanged ctag, with nothing pushed since it was read, means the
             // server has nothing new. The ctag stored is the one read before the
             // pull, so a change landing mid-pull is fetched again next time.

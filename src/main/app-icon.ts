@@ -16,15 +16,20 @@ export const APP_NAME = PRODUCT_NAME
 export const WINDOWS_APP_ID = 'app.imoke.calendar'
 export const WINDOW_ICON = process.platform === 'win32' ? APP_ICON_ICO : APP_ICON_PNG
 
+function isPortablePreview(): boolean {
+  return app.isPackaged && existsSync(join(dirname(app.getPath('exe')), 'portable-preview.flag'))
+}
+
 /** Match the Windows shell identity. Source runs must never claim the portable app's ID. */
 export function setWindowsProcessIdentity(): void {
   if (process.platform !== 'win32') return
-  app.setAppUserModelId(app.isPackaged ? WINDOWS_APP_ID : WINDOWS_APP_ID + '.dev')
+  const suffix = isPortablePreview() ? '.preview' : app.isPackaged ? '' : '.dev'
+  app.setAppUserModelId(WINDOWS_APP_ID + suffix)
 }
 
 /** The portable ZIP has no installer to register its Start menu entry. */
 export function registerWindowsShortcut(): void {
-  if (process.platform !== 'win32' || !app.isPackaged) return
+  if (process.platform !== 'win32' || !app.isPackaged || isPortablePreview()) return
   const exe = app.getPath('exe')
   const programs = join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs')
   const shortcut = join(programs, APP_NAME + '.lnk')
@@ -61,11 +66,12 @@ export function registerWindowsShortcut(): void {
 export function setWindowsTaskbarIdentity(window: BrowserWindow): void {
   if (process.platform !== 'win32' || !app.isPackaged) return
   const exe = app.getPath('exe')
+  const preview = isPortablePreview()
   window.setAppDetails({
-    appId: WINDOWS_APP_ID,
+    appId: preview ? WINDOWS_APP_ID + '.preview' : WINDOWS_APP_ID,
     appIconPath: exe,
     appIconIndex: 0,
     relaunchCommand: `"${exe}"`,
-    relaunchDisplayName: APP_NAME
+    relaunchDisplayName: preview ? APP_NAME + ' Preview' : APP_NAME
   })
 }

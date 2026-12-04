@@ -4,3 +4,7 @@ import { app } from 'electron'
 export function releaseVersion(): string {
   return (typeof __IMOKECAL_RELEASE_VERSION__ === 'string' && __IMOKECAL_RELEASE_VERSION__) || app.getVersion()
 }
+
+export function appUserAgent(): string {
+  return `Mozilla/5.0 (iMoke-Calendar/${releaseVersion()})`
+}

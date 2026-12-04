@@ -87,6 +87,7 @@ async function showCategories(page: Page) {
 async function listenForReuseTest(name: string, taskBodies?: string[]) {
   const requests = { events: 0, tasks: 0 }
   const createdCalendars: { name: string; color: string; href: string }[] = []
+  const calendarChanges: { name: string; color: string; id: string }[] = []
   const deletedCalendars: string[] = []
   const synologyId = (href: string) => href.replace(/^\/caldav\.php/, '')
   const server = createServer(async (request, response) => {
@@ -110,15 +111,29 @@ async function listenForReuseTest(name: string, taskBodies?: string[]) {
         createdCalendars.push({ name, color, href: `${home}created-${createdCalendars.length + 1}/` })
         payload = { success: true }
       } else if (authenticated && api === 'SYNO.Cal.Cal' && method === 'list' && params.get('cal_type') === '"all"') {
-        const ids = [`${home}calendar/`, ...createdCalendars.map((calendar) => calendar.href)]
-        const eventCalendars = ids.map((href, index) => ({
-          cal_type: 'event', cal_id: synologyId(href), original_cal_id: synologyId(href),
-          cal_privilege: 'RW', default_calendar: index === 0
+        const items = [{ name: `${name} calendar`, color: '#4477AA', href: `${home}calendar/` }, ...createdCalendars]
+        const eventCalendars = items.map((item, index) => ({
+          cal_type: 'event', cal_id: synologyId(item.href), original_cal_id: synologyId(item.href),
+          cal_displayname: item.name, cal_color: item.color, cal_description: 'Fixture description',
+          cal_privilege: 'RW', default_calendar: index === 0, notify_alarm_by_browser: false
         }))
         payload = { success: true, data: { list: [...eventCalendars, {
           cal_type: 'todo', cal_id: synologyId(list), original_cal_id: synologyId(list),
           cal_privilege: 'RW', default_calendar: true
         }] } }
+      } else if (authenticated && api === 'SYNO.Cal.Cal' && method === 'set') {
+        const val = (key: string) => JSON.parse(params.get(key) ?? 'null')
+        const id = val('cal_id')
+        const calendar = createdCalendars.find((item) => synologyId(item.href) === id)
+        if (!calendar || val('original_cal_id') !== id || val('cal_type') !== 'event' ||
+          val('cal_description') !== 'Fixture description' || val('notify_alarm_by_browser') !== false) {
+          payload = { success: false, error: { code: 9009 } }
+        } else {
+          calendar.name = val('cal_displayname')
+          calendar.color = val('cal_color')
+          calendarChanges.push({ id, name: calendar.name, color: calendar.color })
+          payload = { success: true }
+        }
       } else if (authenticated && api === 'SYNO.Cal.Cal' && method === 'delete') {
         const calId = JSON.parse(params.get('cal_id') ?? 'null')
         const index = createdCalendars.findIndex((calendar) => synologyId(calendar.href) === calId)
@@ -159,6 +174,7 @@ async function listenForReuseTest(name: string, taskBodies?: string[]) {
     url: `http://127.0.0.1:${address.port}${home}`,
     requests,
     createdCalendars,
+    calendarChanges,
     deletedCalendars,
     close: () => new Promise<void>((resolve) => server.close(() => resolve()))
   }
@@ -208,6 +224,25 @@ test('unifies the task agenda and manages local and Synology calendars from the 
       expect(server.createdCalendars).toEqual([{ name: '项目日历', color: expect.stringMatching(/^#[\da-f]{6}$/i),
         href: `${home}created-1/` }])
 
+      const originalColor = server.createdCalendars[0].color
+      await sidebar.getByRole('button', { name: '项目日历', exact: true }).click({ button: 'right' })
+      await page.getByRole('menuitem', { name: 'Rename calendar', exact: true }).click()
+      const rename = page.getByRole('dialog', { name: 'Rename calendar', exact: true })
+      await expect(rename.getByLabel('Calendar name')).toHaveValue('项目日历')
+      await rename.getByLabel('Calendar name').fill('项目日历已改名')
+      await rename.getByRole('button', { name: 'Save name' }).click()
+      await expect(sidebar.getByRole('button', { name: '项目日历已改名', exact: true })).toBeVisible()
+      expect(server.calendarChanges.at(-1)).toEqual({ id: '/task-test/created-1/', name: '项目日历已改名', color: originalColor })
+
+      await sidebar.getByRole('button', { name: 'More options for 项目日历已改名', exact: true }).click()
+      await page.getByRole('menu').getByRole('button', { name: '#16A34A', exact: true }).click()
+      await expect.poll(() => server.calendarChanges.at(-1)).toEqual({ id: '/task-test/created-1/', name: '项目日历已改名', color: '#16A34A' })
+      server.createdCalendars[0].color = '#4A90E2'
+      await page.evaluate(() => window.imokecal.sync.triggerNow())
+      await expect.poll(() => page.evaluate(async () =>
+        (await window.imokecal.calendars.list()).find((calendar) => calendar.name === '项目日历已改名')?.color.toUpperCase()))
+        .toBe('#4A90E2')
+
       const deleteDialog = page.getByRole('dialog', { name: 'Delete calendar', exact: true })
       async function askDelete(name: string) {
         await sidebar.getByRole('button', { name: `More options for ${name}`, exact: true }).click()
@@ -219,14 +254,14 @@ test('unifies the task agenda and manages local and Synology calendars from the 
       await deleteDialog.getByRole('button', { name: 'Delete calendar', exact: true }).click()
       await expect(sidebar.getByText('Local category', { exact: true })).toHaveCount(0)
 
-      await askDelete('项目日历')
+      await askDelete('项目日历已改名')
       await expect(deleteDialog.getByText(/all its events from Synology/)).toBeVisible()
       await deleteDialog.getByRole('button', { name: 'Cancel', exact: true }).click()
       expect(server.deletedCalendars).toEqual([])
-      await askDelete('项目日历')
+      await askDelete('项目日历已改名')
       await deleteDialog.getByRole('button', { name: 'Delete calendar', exact: true }).click()
       await expect(deleteDialog).toHaveCount(0)
-      await expect(sidebar.getByText('项目日历', { exact: true })).toHaveCount(0)
+      await expect(sidebar.getByText('项目日历已改名', { exact: true })).toHaveCount(0)
       expect(server.createdCalendars).toEqual([])
       expect(server.deletedCalendars).toEqual(['/task-test/created-1/'])
 
@@ -277,6 +312,14 @@ test('reuses saved Synology connections in either workspace on confirmation', as
     const running = await launchApp()
     const { page } = running
     try {
+      const taskServerButton = page.getByRole('button', { name: 'Task servers', exact: true })
+      const addTaskDialog = page.getByRole('dialog', { name: 'Add task server' })
+      const fromCalendar = page.getByRole('region', { name: 'Reuse a saved Synology calendar connection' })
+      await taskServerButton.click()
+      await expect(addTaskDialog).toBeVisible()
+      await expect(fromCalendar).toHaveCount(0)
+      await addTaskDialog.getByRole('button', { name: 'Close', exact: true }).click()
+
       const calendar = await page.evaluate(async (url) => window.imokecal.auth.connectCalDav({
         provider: 'generic', serverUrl: url, username: 'task-test', password: 'fixture-only', name: 'Calendar first'
       }), calendarServer.url)
@@ -285,13 +328,15 @@ test('reuses saved Synology connections in either workspace on confirmation', as
       await expect(page.getByText('Calendar source calendar', { exact: true })).toBeVisible()
       await expect(page.getByRole('banner').getByRole('button', { name: 'Calendar', exact: true })).toHaveCount(0)
 
-      const fromCalendar = page.getByRole('region', { name: 'Reuse a saved Synology calendar connection' })
-      await expect(fromCalendar.getByText(/Calendar first · task-test@/)).toBeVisible()
+      await expect(fromCalendar).toHaveCount(0)
       expect(calendarServer.requests.tasks).toBe(0)
       const candidates = await page.evaluate(() => window.imokecal.connections.listReusable('tasks'))
       expect(candidates).toHaveLength(1)
       expect(Object.keys(candidates[0]).sort()).toEqual(['host', 'id', 'name', 'username'])
-      await fromCalendar.getByRole('button', { name: 'Use for Tasks' }).click()
+      await page.getByRole('button', { name: 'Add task server', exact: true }).click()
+      await expect(addTaskDialog.locator(fromCalendar).getByText(/Calendar first · task-test@/)).toBeVisible()
+      await addTaskDialog.getByRole('button', { name: 'Use for Tasks' }).click()
+      await expect(addTaskDialog).toBeHidden()
       await showOtherOpenTasks(page)
       await expect(page.getByRole('checkbox', { name: 'Calendar source task' })).toBeVisible()
       await expect(fromCalendar).toHaveCount(0)
@@ -316,14 +361,73 @@ test('reuses saved Synology connections in either workspace on confirmation', as
       await page.getByRole('button', { name: 'Task servers', exact: true }).click()
       await page.getByRole('button', { name: 'Remove server Calendar first', exact: true }).click()
       await page.getByRole('button', { name: 'Remove task server', exact: true }).click()
-      await expect(page.getByRole('button', { name: 'Use for Tasks' })).toBeVisible()
+      await expect(page.getByRole('dialog', { name: 'Remove task server' })).toBeHidden()
+      await expect(fromCalendar).toHaveCount(0)
       await expect(page.getByText('Calendar source calendar', { exact: true })).toBeVisible()
+      await taskServerButton.click()
+      await expect(fromCalendar).toHaveCount(0)
+      await page.getByRole('dialog', { name: 'Task servers' }).getByRole('button', { name: 'Add task server' }).click()
+      await expect(addTaskDialog.getByRole('button', { name: 'Use for Tasks' })).toBeVisible()
       expect(running.errors).toEqual([])
     } finally {
       await running.close()
     }
   } finally {
     await Promise.all([calendarServer.close(), taskServer.close()])
+  }
+})
+
+test('calendar servers store separate foreground and background intervals', async () => {
+  const first = await listenForReuseTest('First schedule')
+  const second = await listenForReuseTest('Second schedule')
+  try {
+    const running = await launchApp()
+    const { page } = running
+    try {
+      for (const [name, { url }] of [['First schedule', first], ['Second schedule', second]] as const) {
+        const result = await page.evaluate(({ url, name }) => window.imokecal.auth.connectCalDav({
+          provider: 'generic', serverUrl: url, username: 'task-test', password: 'fixture-only', name
+        }), { url, name })
+        expect(result.success, result.message).toBe(true)
+      }
+      await page.reload()
+      const settings = page.getByRole('dialog', { name: 'Settings' })
+      await page.getByRole('button', { name: 'Settings', exact: true }).click()
+      await settings.getByRole('button', { name: 'Calendar', exact: true }).click()
+      await settings.getByRole('button', { name: 'Calendar accounts', exact: true }).click()
+      const accounts = page.getByRole('dialog', { name: 'Calendar accounts' })
+      const details = page.getByRole('dialog', { name: 'Account', exact: true })
+      const foreground = details.getByRole('spinbutton', { name: 'Foreground sync interval (minutes)' })
+      const background = details.getByRole('spinbutton', { name: 'Background sync interval (minutes)' })
+      const open = (name: string) => accounts.getByRole('button', { name: new RegExp(`^${name}`) }).click()
+      await open('First schedule')
+      await expect(foreground).toHaveValue('1')
+      await expect(background).toHaveValue('5')
+      await background.fill('0')
+      await background.press('Enter')
+      await expect(background).toHaveValue('5')
+      await foreground.fill('2')
+      await foreground.press('Enter')
+      await background.fill('15')
+      await background.press('Enter')
+      await expect.poll(() => page.evaluate(async () => {
+        const account = (await window.imokecal.auth.listAccounts()).find(({ name }) => name === 'First schedule')
+        return [account?.calendarForegroundSyncIntervalMinutes, account?.calendarBackgroundSyncIntervalMinutes]
+      })).toEqual([2, 15])
+      await details.getByRole('button', { name: 'Back' }).click()
+      await open('Second schedule')
+      await expect(foreground).toHaveValue('1')
+      await expect(background).toHaveValue('5')
+      await details.getByRole('button', { name: 'Back' }).click()
+      await open('First schedule')
+      await expect(foreground).toHaveValue('2')
+      await expect(background).toHaveValue('15')
+      expect(running.errors).toEqual([])
+    } finally {
+      await running.close()
+    }
+  } finally {
+    await Promise.all([first.close(), second.close()])
   }
 })
 
@@ -795,8 +899,19 @@ test('reads an existing task and confirms complete and reopen through CalDAV', a
       await expect(dialog.getByRole('button', { name: 'Save task' })).toBeDisabled()
       await expect(dialog.getByRole('button', { name: 'Add reminder' })).toBeDisabled()
       await dialog.getByLabel('Task name').fill('Review 群晖任务')
-      await dialog.getByLabel('Due date (optional)').fill('2026-12-01')
-      await dialog.getByLabel('Due time (optional)').fill('22:00')
+      await dialog.getByLabel('Due date (optional)').evaluate((date) => {
+        const data = new DataTransfer()
+        data.setData('text/plain', '2026/12/01 23:00')
+        date.focus()
+        date.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: data }))
+      })
+      await expect(dialog.getByLabel('Due date (optional)')).toHaveValue('2026-12-01')
+      const dueTime = dialog.getByLabel('Due time (optional)')
+      await expect(dueTime).toHaveValue('23:00')
+      await dueTime.focus()
+      await dueTime.evaluate((input: HTMLInputElement) => input.setSelectionRange(1, 1))
+      await dueTime.press('2')
+      await expect(dueTime).toHaveValue('22:00')
       await dialog.getByLabel('Task description').fill('Keep the checklist\nConfirm the schedule')
       await dialog.getByRole('button', { name: 'Add reminder' }).click()
       await dialog.getByRole('combobox', { name: 'Reminders 1' }).selectOption('15')
@@ -968,7 +1083,7 @@ test('reads an existing task and confirms complete and reopen through CalDAV', a
       await page.getByRole('dialog', { name: 'New task' }).getByRole('button', { name: 'Cancel' }).click()
       const settings = page.getByRole('dialog', { name: 'Settings' })
       await calendarHeader.getByRole('button', { name: 'Settings' }).click()
-      await settings.getByRole('button', { name: 'Task view', exact: true }).click()
+      await settings.getByRole('button', { name: 'Tasks', exact: true }).click()
       const display = settings.getByRole('button', { name: 'Show tasks on calendar' })
       await expect(display).toHaveAttribute('aria-pressed', 'true')
       await display.click()

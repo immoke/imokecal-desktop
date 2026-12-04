@@ -13,6 +13,7 @@ export type AccountsView =
   | { name: 'account'; accountId: string }
   | { name: 'remove'; accountId: string }
   | { name: 'removeCalendar'; calendarId: string; eventCount: number; synology?: boolean }
+  | { name: 'renameCalendar'; calendarId: string; synology: boolean }
   | { name: 'add' }
   | { name: 'connect'; provider: 'google' | 'graph' | 'icloud' | 'caldav' }
   | { name: 'local' }

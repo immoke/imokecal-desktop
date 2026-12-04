@@ -11,6 +11,7 @@ import {
   X
 } from 'lucide-react'
 import { startOfWeek } from '@shared/week-start'
+import { parsePastedDateTime, type PastedDateTime } from '@shared/pasted-date-time'
 import { useDisplayPreferences } from '../../context/DisplayPreferencesContext'
 import { weekdayShortLabels } from '../../i18n/weekday-labels'
 import { useToday } from '../../hooks/use-now'
@@ -20,6 +21,8 @@ interface DatePickerProps {
   onChange: (value: string) => void
   placeholder?: string
   label?: string
+  ariaLabel?: string
+  onPasteDateTime?: (value: PastedDateTime) => void
   minDate?: string
   maxDate?: string
   disabled?: boolean
@@ -36,6 +39,8 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   onChange,
   placeholder = i18n.t('ui.selectPlaceholder'),
   label,
+  ariaLabel,
+  onPasteDateTime,
   minDate,
   maxDate,
   disabled = false,
@@ -443,8 +448,16 @@ export const DatePicker: React.FC<DatePickerProps> = ({
         ref={triggerRef}
         type="button"
         disabled={disabled}
+        aria-label={ariaLabel ? `${ariaLabel}${parsedValue ? ` ${displayLabel}` : ''}` : undefined}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
+        onPaste={onPasteDateTime ? (event) => {
+          const parsed = parsePastedDateTime(event.clipboardData.getData('text/plain'), dateFormat)
+          if (!parsed || disabled || isOutOfRange(DateTime.fromISO(parsed.date))) return
+          event.preventDefault()
+          onPasteDateTime(parsed)
+          setIsOpen(false)
+        } : undefined}
         onClick={() => {
           if (disabled) return
           if (isOpen) setIsOpen(false)

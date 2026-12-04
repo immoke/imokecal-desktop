@@ -3,11 +3,16 @@ import { useTranslation } from 'react-i18next'
 import { Pencil, Plus, Server, Trash2, X } from 'lucide-react'
 import type { TaskServer } from '@shared/task-model'
 import type { TaskWorkspace } from '../hooks/use-task-workspace'
+import ConnectionReuseBar from './ConnectionReuseBar'
 
 type Screen = { mode: 'list' } | { mode: 'add' } | { mode: 'edit' | 'remove'; server: TaskServer }
 const fieldClass = 'mt-1 block w-full rounded-md border border-hairline bg-surface px-2.5 py-1.5 text-sm text-primary'
 
-export default function TaskServersDialog({ workspace, onClose }: { workspace: TaskWorkspace; onClose: () => void }) {
+export default function TaskServersDialog({ workspace, connectionRefreshKey, onClose }: {
+  workspace: TaskWorkspace
+  connectionRefreshKey: string
+  onClose: () => void
+}) {
   const { t } = useTranslation()
   const [screen, setScreen] = useState<Screen>(workspace.sources.length ? { mode: 'list' } : { mode: 'add' })
   const server = screen.mode === 'edit' || screen.mode === 'remove' ? screen.server : undefined
@@ -44,6 +49,16 @@ export default function TaskServersDialog({ workspace, onClose }: { workspace: T
       onClose()
     } catch (error) {
       setError(error instanceof Error ? error.message : String(error))
+      setSubmitting(false)
+    }
+  }
+
+  async function reuseServer(sourceId: string) {
+    setSubmitting(true)
+    try {
+      await workspace.reuseServer(sourceId)
+      onClose()
+    } finally {
       setSubmitting(false)
     }
   }
@@ -90,6 +105,10 @@ export default function TaskServersDialog({ workspace, onClose }: { workspace: T
           </>
         ) : (
           <>
+            {mode === 'add' && (
+              <ConnectionReuseBar target="tasks" compact refreshKey={connectionRefreshKey}
+                onReuse={reuseServer} disabled={submitting || workspace.busy} />
+            )}
             {mode === 'remove' ? (
               <p className="text-sm text-primary">{t('tasks.removeServerConfirm', { name: server?.name })}</p>
             ) : (

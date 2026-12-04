@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>使用文档｜iMoke Calendar</title>
+    <link rel="icon" href="mark.svg">
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main>
+      <header class="site-header">
+        <a class="brand" href="./"><img src="mark.svg" alt="" width="40" height="40"><span>iMoke Calendar</span></a>
+        <nav aria-label="站点导航"><a href="./#download">下载</a><a href="updates/">在线更新</a></nav>
+      </header>
+      <h1>使用文档</h1>
+
+      <section id="install">
+        <h2>安装绿色版</h2>
+        <p>下载 Windows x64 绿色版，将整个 ZIP 解压到可写目录，再双击 <code>imokecal-desktop.exe</code>。首次使用时可以先选择语言和农历设置。</p>
+      </section>
+
+      <section id="accounts">
+        <h2>连接日历和任务</h2>
+        <ul>
+          <li>在「设置 → 日历 → 日历账户」添加 CalDAV、Google 或 Microsoft 365 账户。进入某个账户即可设置前台和后台同步间隔。</li>
+          <li>在「设置 → 任务 → 任务服务器」连接群晖。已有可用的群晖日历账户时，可以在添加任务服务器窗口复用连接。</li>
+          <li>可在「设置 → 日历」导入 <code>.ics</code>，或通过日历账户页添加在线订阅。</li>
+        </ul>
+      </section>
+
+      <section id="update">
+        <h2>在线更新</h2>
+        <p>在「设置 → 在线更新」手动检查，或从「设置 → 通用」开启自动检查。有新版时会显示版本号和本次下载大小。选择「下载并更新」后，独立更新器会等待日历退出、校验并替换程序包，然后重新打开日历。</p>
+        <p>也可以从 GitHub 发行页下载本地覆盖更新包。先从托盘退出日历，将 ZIP 内容解压到原程序目录并确认覆盖，原有数据库会继续使用。</p>
+        <p>需要更换 Windows 运行时时，软件会提示下载完整绿色包。已有在线更新功能的版本才会读取本网站的更新目录。</p>
+      </section>
+
+      <section id="backup">
+        <h2>备份与恢复</h2>
+        <p>通过「设置 → 备份与恢复」保存数据库备份。恢复会用选定的备份替换本机数据库，并重新启动应用。</p>
+      </section>
+      <footer class="site-footer"><a href="privacy.html">隐私政策</a><a href="mailto:imoke@imoke.net">imoke@imoke.net</a></footer>
+    </main>
+  </body>
+</html>

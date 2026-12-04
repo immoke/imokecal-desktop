@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  DEFAULT_NETWORK_TEST_URL, PROXY_MODES, isManualProxyMode, type NetworkProxyConfig, type NetworkProxyInput,
+  PROXY_MODES, isManualProxyMode, type NetworkProxyConfig, type NetworkProxyInput,
   type NetworkProxyProblem, type NetworkProxyState, type NetworkProxyTestResult, type ProxyMode
 } from '@shared/network-proxy'
 import { CustomSelect, TextInput } from './ui'
@@ -160,7 +160,6 @@ function ProxyForm({ initial, api }: {
       </label>
       {customTest && <TextInput label={t('network.testUrl')} value={testUrl} onChange={edit(setTestUrl)}
         type="url" maxLength={2048} variant="boxed" disabled={busy} />}
-      {!customTest && <p className="break-all text-xs text-muted">{t('network.defaultTest', { url: DEFAULT_NETWORK_TEST_URL })}</p>}
       {saved.unavailable && <p role="alert" className="text-xs text-today">{t('network.unavailable')}</p>}
       {problem && <p role="alert" className="text-xs text-today">{t(`network.problems.${problem}`)}</p>}
       {result && <p role={result.success ? 'status' : 'alert'} className={result.success ? 'text-xs text-primary' : 'text-xs text-today'}>
