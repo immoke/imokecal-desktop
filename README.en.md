@@ -112,7 +112,7 @@ The current release workflow builds a Windows x64 portable ZIP. [Downloads and r
 
 - **Windows portable:** Extract the entire `imokecal-desktop-<version>-windows-x64-portable.zip` to a writable folder and run `imokecal-desktop.exe` directly. Keep `portable.flag` and the other files beside it. The first launch creates `imokecal.sqlite` in the same folder.
 
-The first launch lets you choose a language, lunar dates, holidays, startup behaviour, and calendars. Manage update checks in *Settings → General → Check for updates*. To upgrade the portable build, quit imokecal, extract the complete ZIP, and keep the existing database. The first launch copies a database with the previous filename to `imokecal.sqlite`.
+The first launch lets you choose a language, lunar dates, holidays, startup behaviour, and calendars. Choose whether to check at startup in *Settings → General*, or check manually in *Settings → Online update*. To upgrade the portable build, quit imokecal, extract the complete ZIP, and keep the existing database. The first launch copies a database with the previous filename to `imokecal.sqlite`.
 
 ### Build it yourself
 

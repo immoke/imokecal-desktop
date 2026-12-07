@@ -194,7 +194,7 @@ export const zhCN = {
     backup: '备份数据库…',
     backupDone: '备份已保存',
     backupFailed: '备份失败',
-    checkForUpdates: '自动检查更新',
+    checkForUpdates: '启动时检查更新',
     autoBackup: '自动备份',
     showLog: '查看日志',
     showLogFailed: '无法打开日志',

@@ -16,7 +16,7 @@ import { registerReminderIpcHandlers } from './ipc/reminders-ipc'
 import { getSyncWorker } from './ipc/auth-sync-ipc'
 import { denyUnusedPermissions, devServerUrl, guardIpcSenders, lockDownContents } from './web-contents-guard'
 import { refreshHolidayCalendars } from './holidays/holiday-subscription'
-import { portableUpdateInProgress, startAutoUpdates } from './portable-update'
+import { checkForUpdatesAtStartup, portableUpdateInProgress } from './portable-update'
 import { defaultsForSystem } from '@shared/locale-defaults'
 import { windowsShortDateFormat } from './system-date-format'
 import { IPC_CHANNELS } from '@shared/ipc-contract'
@@ -300,7 +300,7 @@ if (!gotTheLock) {
     queueOpenedFiles(icsPathsIn(process.argv.slice(1)))
 
     app.on('activate', () => showMainWindow())
-    startAutoUpdates()
+    checkForUpdatesAtStartup()
     startAutoBackups(app.getPath('userData'))
   })
 

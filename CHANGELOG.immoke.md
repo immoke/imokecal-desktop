@@ -2,6 +2,11 @@
 
 本页记录 immoke 分支的公开版本与待发布版本，按版本从新到旧排列。
 
+## 1.2.0.11
+
+- 在线更新只在启动时或手动点击「设置 → 在线更新」时检查。通用设置中的开关改为「启动时检查更新」。
+- GitHub Release 的 Windows 更新 ZIP 内含 updates 目录、版本文件和签名清单，解压到官网根目录即可部署。适用的 1.2.0.9 和 1.2.0.10 绿色版均可直接在线升级。 [发行说明](docs/releases/1.2.0.11.md) · [GitHub 发行页](https://github.com/immoke/imokecal-desktop/releases/tag/v1.2.0.11)
+
 ## 1.2.0.10
 
 - 「内置日历」新增独立的「中国油价调整日历」。首次设置及「添加账户 → 内置日历」均可一键启用，并随在线订阅刷新。 [油价日历数据](https://github.com/immoke/china-oil-ics)

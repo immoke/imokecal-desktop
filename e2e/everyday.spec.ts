@@ -111,7 +111,7 @@ test('settings group account management and actions under their matching section
     )).toBe('Online updates run in the Windows portable build.')
     await enter('General')
     await expect(settings.getByText('Language', { exact: true })).toBeVisible()
-    await expect(settings.getByRole('button', { name: 'Check for updates automatically' })).toBeVisible()
+    await expect(settings.getByRole('button', { name: 'Check for updates at startup' })).toBeVisible()
     await expect(settings.getByText(/imokecal\.imoke\.(net|org)|Online update|Check now/)).toHaveCount(0)
     const appearance = settings.getByRole('heading', { name: 'Appearance' })
     await expect(appearance).toBeVisible()

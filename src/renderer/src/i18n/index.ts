@@ -201,7 +201,7 @@ export const resources = {
         backup: 'Back up database…',
         backupDone: 'Backup saved',
         backupFailed: 'Backup failed',
-        checkForUpdates: 'Check for updates automatically',
+        checkForUpdates: 'Check for updates at startup',
         autoBackup: 'Back up automatically',
         showLog: 'Show log file',
         showLogFailed: 'The log file could not be opened',

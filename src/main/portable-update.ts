@@ -20,7 +20,6 @@ import { describeError, fetchWithTimeout, readBytesWithin, readTextWithin } from
 import publicKey from './update-public-key.json'
 import { checkPublishedRelease, RELEASES_PAGE } from './updater'
 
-const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000
 const UPDATE_MANIFEST_FILES = ['latest-zip.json', 'latest.json']
 const decompress = promisify(gunzip)
 const UPDATE_LOCK = '.imokecal-update.lock'
@@ -29,9 +28,7 @@ const UPDATE_HELPER = 'imokecal-update.exe'
 // Read and stage app.asar as a physical file outside Electron's virtual filesystem.
 const { access, mkdtemp, readFile, rm, rmdir, stat, writeFile } = promises
 
-let started = false
 let busy = false
-let notifiedVersion: string | undefined
 
 /** The updater locks this file exclusively only while it is changing the archive. */
 export function portableUpdateInProgress(resources: string): boolean {
@@ -148,8 +145,6 @@ export async function checkForPortableUpdate(manual: boolean): Promise<void> {
       if (manual) await message({ type: 'info', message: mt('update.upToDate') })
       return
     }
-    if (!manual && notifiedVersion === version) return
-    notifiedVersion = version
     if (!latest || !getPortableFolder()) {
       await offerFullDownload(version, latest ? PROJECT_WEBSITE + '#download' : RELEASES_PAGE + '/tag/v' + version)
       return
@@ -179,12 +174,7 @@ export async function checkForPortableUpdate(manual: boolean): Promise<void> {
   }
 }
 
-export function startAutoUpdates(): void {
-  if (started || !app.isPackaged || process.platform !== 'win32') return
-  started = true
-  const check = () => {
-    if (new SettingsRepo(getDatabase()).getSetting('checkForUpdates')) void checkForPortableUpdate(false)
-  }
-  void check()
-  setInterval(check, CHECK_INTERVAL_MS).unref()
+export function checkForUpdatesAtStartup(): void {
+  if (!app.isPackaged || process.platform !== 'win32') return
+  if (new SettingsRepo(getDatabase()).getSetting('checkForUpdates')) void checkForPortableUpdate(false)
 }

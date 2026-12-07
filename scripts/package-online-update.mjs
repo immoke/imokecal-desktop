@@ -4,11 +4,12 @@ import console from 'node:console'
 import process from 'node:process'
 import { spawnSync } from 'node:child_process'
 import { createReadStream, readFileSync } from 'node:fs'
-import { mkdir, mkdtemp, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { createRequire } from 'node:module'
 import { URL, fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
+import { gzipSync } from 'node:zlib'
 import { zipSync } from 'fflate'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -81,34 +82,13 @@ function sign(manifest, privateFile) {
   return JSON.stringify({ payload: payload.toString('base64'), signature: signature.toString('base64') }) + '\n'
 }
 
-async function writeUpdate(output, version, name, packageBytes, envelope) {
-  await mkdir(output, { recursive: true })
-  const stage = await mkdtemp(join(output, '.portable-update-'))
-  try {
-    const stagedVersion = join(stage, version)
-    await mkdir(stagedVersion)
-    await writeFile(join(stagedVersion, name), packageBytes, { flag: 'wx' })
-    const stagedManifest = join(stage, 'latest-zip.json')
-    await writeFile(stagedManifest, envelope, { flag: 'wx' })
-    try {
-      await rename(stagedVersion, join(output, version))
-    } catch (error) {
-      const existing = await readFile(join(output, version, name)).catch(() => undefined)
-      if (!existing || !existing.equals(packageBytes)) throw error
-    }
-    await rename(stagedManifest, join(output, 'latest-zip.json'))
-  } finally {
-    await rm(stage, { recursive: true, force: true })
-  }
-}
-
 async function run() {
   const { values } = parseArgs({ options: {
     target: { type: 'string' }, base: { type: 'string', multiple: true }, out: { type: 'string' },
     'signing-key': { type: 'string' }
   } })
   if (!values.target || !values.out || !values.base?.length || values.base.length > 16) {
-    throw new Error('Usage: node scripts/package-online-update.mjs --target <fresh win-unpacked> --base <installed release directory> --out <website updates directory>')
+    throw new Error('Usage: node scripts/package-online-update.mjs --target <fresh win-unpacked> --base <installed release directory> --out <release output directory>')
   }
   const target = resolve(values.target)
   const output = resolve(values.out)
@@ -137,16 +117,25 @@ async function run() {
     if (!isNewer(version, archiveVersion(previousArchive))) throw new Error('The target version must be newer than every base version.')
   }
 
-  const name = product + '-' + version + '-windows-x64-update.zip'
-  const packageBytes = Buffer.from(zipSync({ 'resources/app.asar': file }, { mtime: new Date(2000, 0, 1) }))
-  if (packageBytes.length > maxPackage) throw new Error('The update ZIP exceeds the updater size limit.')
-  const entry = { file: version + '/' + name, format: 'asar-zip', ...digest(packageBytes) }
+  // The outer ZIP is unpacked by the publisher. Sign the compressed file
+  // the app actually downloads, which lets the ZIP carry the signed manifest.
+  const packageBytes = gzipSync(file, { level: 9 })
+  if (packageBytes.length > maxPackage) throw new Error('The update payload exceeds the updater size limit.')
+  const entry = { file: version + '/app.asar.gz', format: 'asar-gzip', ...digest(packageBytes) }
   const manifest = { schema: 1, product, version, runtimeSha256: [...runtimeSha256], target: digest(file), packages: [entry] }
   const privateFile = resolve(values['signing-key'] ?? join(root, '.update-signing/private-key.dpapi'))
-  await writeUpdate(output, version, name, packageBytes, sign(manifest, privateFile))
-  console.log(JSON.stringify({
-    version, manifest: join(output, 'latest-zip.json'), zip: join(output, version, name), bytes: entry.bytes
-  }, null, 2))
+  const signedManifest = Buffer.from(sign(manifest, privateFile))
+  // The original updater still requests latest.json. Both clients can use
+  // the same signed manifest and payload.
+  const zip = zipSync({
+    ['updates/' + entry.file]: packageBytes,
+    'updates/latest-zip.json': signedManifest,
+    'updates/latest.json': signedManifest
+  }, { level: 0, mtime: new Date(2000, 0, 1) })
+  await mkdir(output, { recursive: true })
+  const archive = join(output, product + '-' + version + '-windows-x64-update.zip')
+  await writeFile(archive, zip, { flag: 'wx' })
+  console.log(JSON.stringify({ version, zip: archive, bytes: zip.length }, null, 2))
 }
 
 run().catch((error) => {

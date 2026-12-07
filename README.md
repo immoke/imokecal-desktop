@@ -98,7 +98,7 @@ OAuth 令牌与 CalDAV 密码通过 Electron `safeStorage` 加密保存。同步
 
 - **Windows 绿色版**。将 `imokecal-desktop-<version>-windows-x64-portable.zip` 完整解压到可写目录，运行 `imokecal-desktop.exe`。将 `portable.flag` 和其他文件保留在原目录。首次启动会在同目录创建 `imokecal.sqlite`。
 
-首次启动可选择语言、农历、节假日、开机启动及需要接入的日历。在「设置 → 常规 → 检查更新」管理 [GitHub Releases](https://github.com/immoke/imokecal-desktop/releases) 更新检查。绿色版发现更新后会提示下载。绿色版升级时先退出程序，再完整解压新包并保留原数据库。首次启动会将旧文件名的数据库复制为 `imokecal.sqlite`。
+首次启动可选择语言、农历、节假日、开机启动及需要接入的日历。在「设置 → 通用」可设为启动时检查更新，也可在「设置 → 在线更新」手动检查。绿色版发现更新后会提示下载。绿色版升级时先退出程序，再完整解压新包并保留原数据库。首次启动会将旧文件名的数据库复制为 `imokecal.sqlite`。
 
 ### 从源码构建
 
@@ -255,7 +255,7 @@ npm run build
 - `dev` 启用热重载，`typecheck` 检查主进程和渲染进程，`lint` 运行 ESLint，`build` 将生产构建输出到 `out/`。
 - 单元测试使用 Vitest。可用 `npx vitest run tests/expand-occurrences.test.ts` 运行单个文件，或用 `-t "<名称>"` 筛选测试。
 - 桌面端到端测试使用 Playwright，需要可用的显示环境。CalDAV 集成测试使用独立的 Radicale，可通过 `IMOKECAL_RADICALE` 指定其可执行文件。
-- 完整绿色版通过版本标签触发 GitHub Actions 打包。在线增量包可直接生成并上传到自建站点。 [在线更新与站点部署](docs/online-updates.md) · [完整包工作流](.github/workflows/release.yml)
+- 完整绿色版通过版本标签触发 GitHub Actions 打包。GitHub Release 的更新 ZIP 可直接解压到自建站点根目录，内含签名清单和更新文件。 [在线更新与站点部署](docs/online-updates.md) · [完整包工作流](.github/workflows/release.yml)
 
 | 文档 | 内容 |
 | --- | --- |
