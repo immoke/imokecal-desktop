@@ -19,6 +19,8 @@ import { showFriendlyError, toast } from '../ui'
 import { useSyncStatus } from '../../hooks/use-sync-status'
 
 interface SidebarCalendarsProps {
+  sectionCollapsed: boolean
+  onToggleSection: () => void
   accounts: CalendarAccount[]
   calendars: Calendar[]
   onToggleVisibility: (cal: Calendar) => void
@@ -48,6 +50,8 @@ function readCollapsed(): Set<string> {
  * the calendar is, grouped by account the way OneCalendar's list is.
  */
 export const SidebarCalendars: React.FC<SidebarCalendarsProps> = ({
+  sectionCollapsed,
+  onToggleSection,
   accounts,
   calendars,
   onToggleVisibility,
@@ -102,7 +106,11 @@ export const SidebarCalendars: React.FC<SidebarCalendarsProps> = ({
   return (
     <section className="flex shrink-0 flex-col gap-1" aria-label={t('calendarList.title')}>
       <div className="flex items-center justify-between px-1.5">
-        <span className="text-[11px] font-medium text-muted">{t('calendarList.title')}</span>
+        <button type="button" aria-expanded={!sectionCollapsed} onClick={onToggleSection}
+          className="flex min-h-6 flex-1 cursor-pointer items-center gap-1.5 text-left text-xs font-medium text-secondary hover:text-primary">
+          {sectionCollapsed ? <ChevronRight size={13} /> : <ChevronDown size={13} />}
+          {t('calendarList.title')}
+        </button>
         <button
           type="button"
           className="gc-icon-btn h-6 w-6"
@@ -114,7 +122,7 @@ export const SidebarCalendars: React.FC<SidebarCalendarsProps> = ({
         </button>
       </div>
 
-      {groups.map((group) => {
+      {!sectionCollapsed && groups.map((group) => {
         const isCollapsed = collapsed.has(group.key)
         const syncError = group.account ? accountErrors[group.account.id] : undefined
         const synology = synologyAccounts.has(group.key)

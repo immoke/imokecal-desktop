@@ -1,6 +1,6 @@
 import type { Calendar, CalendarAccount } from '@shared/event-model'
 import { compareAccountsForSidebar, compareCalendarsForSidebar } from '@shared/calendar-order'
-import { CHINA_CALENDAR_URL } from '@shared/holiday-calendars'
+import { BUILTIN_CALENDAR_FEEDS } from '@shared/holiday-calendars'
 
 /**
  * How accounts and calendars are presented: grouped the way OneCalendar does it,
@@ -24,9 +24,9 @@ export interface CalendarGroup {
 /** The account seeded for calendars that live only on this computer. */
 export const LOCAL_ACCOUNT_ID = 'account-local-primary'
 
-/** Built-in holidays are identified by their type or their built-in feed URL. */
-function isHolidayCalendar(cal: Calendar): boolean {
-  return Boolean(cal.holidayType) || cal.subscriptionUrl === CHINA_CALENDAR_URL
+/** Built-in calendars are identified by their generated type or their feed URL. */
+function isBuiltinCalendar(cal: Calendar): boolean {
+  return Boolean(cal.holidayType) || Object.values(BUILTIN_CALENDAR_FEEDS).some(({ url }) => cal.subscriptionUrl === url)
 }
 
 export function providerKind(account: CalendarAccount): ProviderKind {
@@ -54,7 +54,7 @@ export function groupCalendars(accounts: CalendarAccount[], calendars: Calendar[
   const known = new Set(accounts.map((a) => a.id))
 
   for (const cal of calendars) {
-    if (isHolidayCalendar(cal)) {
+    if (isBuiltinCalendar(cal)) {
       holidays.push(cal)
       continue
     }

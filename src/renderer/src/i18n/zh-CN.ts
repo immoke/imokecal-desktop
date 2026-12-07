@@ -47,6 +47,7 @@ export const zhCN = {
     createList: '新建分类', editList: '修改分类', deleteList: '删除分类',
     createTask: '新建任务', taskTitle: '任务名称', taskCategory: '分类', taskDueDate: '到期日（可选）', saveTask: '保存任务',
     titlePlaceholder: '输入标题', taskDueTime: '到期时间（可选）', taskDescription: '任务描述', descriptionPlaceholder: '添加描述',
+    allDay: '全天', allDayReminderTime: '全天任务默认提醒时间', requiredDueTime: '到期时间（必填）',
     atDue: '到期时', removeReminder: '移除提醒 {{number}}', reminderNeedsDue: '选择到期日后可添加提醒',
     taskOptions: '任务「{{name}}」的选项', editTask: '编辑', deleteTask: '删除任务',
     deleteTaskConfirm: '从群晖服务器删除任务「{{name}}」？',
@@ -347,11 +348,21 @@ export const zhCN = {
     repeatWeekday: '星期',
     repeatYearly: '每年',
     repeatLunar: '每年（农历）',
-    repeatCustom: '自定义（RRULE）',
+    repeatCustom: '自定义…',
+    customRepeat: {
+      title: '自定义重复周期', period: '重复周期', interval: '间隔', unit: '周期单位',
+      units: { DAILY_one: '日', DAILY_other: '日', WEEKLY_one: '周', WEEKLY_other: '周',
+        MONTHLY_one: '月', MONTHLY_other: '月', YEARLY_one: '年', YEARLY_other: '年' },
+      weekdays: '重复日', monthPattern: '重复方式', monthDay: '每月第几日', monthWeekday: '每月第几个星期几',
+      dayNumber: '每月日期', weekNumber: '每月第几周', count: '重复次数', until: '结束日期',
+      ordinal: { '1': '第一个', '2': '第二个', '3': '第三个', '4': '第四个', '5': '第五个' },
+      every_one: '每{{unit}}', every_other: '每隔 {{count}} {{unit}}', onWeekdays: '在{{days}}', onMonthDay: '在 {{day}} 日',
+      onMonthWeekday: '在{{ordinal}}{{weekday}}', endsCount_one: '共 {{count}} 次', endsCount_other: '共 {{count}} 次', endsDate: '截至 {{date}}',
+      complex: '应用后会替换此日程原有的高级重复规则。', apply: '应用'
+    },
     editSeries: '修改系列',
     seriesOccurrence: '此日程属于重复系列。',
     seriesUnavailable: '无法打开重复系列',
-    customRrulePlaceholder: 'RFC 5545 RRULE（例如 FREQ=WEEKLY;BYDAY=MO,WE,FR;COUNT=10）',
     repeatEvery: '每隔',
     repeatUnitDaily: '天',
     repeatUnitWeekly: '周',
@@ -410,8 +421,9 @@ export const zhCN = {
     copyWholeSeries: '复制整个重复系列'
   },
   holidays: {
-    title: '节假日日历',
+    title: '内置日历',
     china: '中国日历（在线）',
+    chinaOil: '中国油价调整日历',
     international: '国际节假日',
     enable: '+ 启用',
     changeFailed: '无法更新此日历订阅，请重试。'
@@ -541,7 +553,7 @@ export const zhCN = {
         title: '通过链接订阅'
       },
       holidays: {
-        title: '公共节假日'
+        title: '内置日历'
       },
       local: {
         title: '此电脑',

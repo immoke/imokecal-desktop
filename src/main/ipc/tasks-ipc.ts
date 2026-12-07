@@ -4,12 +4,34 @@ import { IPC_CHANNELS } from '@shared/ipc-contract'
 import { MAX_REMINDER_MINUTES } from '@shared/reminders'
 import {
   MAX_TASK_DESCRIPTION_LENGTH, MAX_TASK_REMINDERS, MAX_TASK_TITLE_LENGTH,
-  type CalDavTaskListChange, type CreateTaskInput, type TaskDetails, type TaskServerInput
+  type CalDavTaskList, type CalDavTaskListChange, type CreateTaskInput, type TaskDetails, type TaskServerInput
 } from '@shared/task-model'
 import { getTaskServer, listTaskServers, removeTaskServer, saveTaskServer } from '../task-servers'
 import { CalDavAdapter } from '../sync/caldav-adapter'
 import { CalDavTaskSession } from '../sync/caldav-tasks'
 import { changeSynologyTaskList } from '../sync/synology-calendars'
+
+const session = new CalDavTaskSession()
+const listing = new Map<string, Promise<CalDavTaskList[]>>()
+
+export function* pendingTaskReminders() {
+  for (const server of listTaskServers()) yield* session.pendingReminders(server.id)
+}
+
+export async function refreshTaskReminderSources(): Promise<void> {
+  await Promise.allSettled(listTaskServers().map((server) => listTasks(server.id)))
+}
+
+function listTasks(accountId: string): Promise<CalDavTaskList[]> {
+  const pending = listing.get(accountId)
+  if (pending) return pending
+  const { adapter, url, credentials } = connectedAdapter(accountId)
+  const request = session.list(accountId, adapter, url, credentials.username).finally(() => {
+    if (listing.get(accountId) === request) listing.delete(accountId)
+  })
+  listing.set(accountId, request)
+  return request
+}
 
 function connectedAdapter(accountId: string) {
   const server = getTaskServer(accountId)
@@ -78,7 +100,6 @@ function createInput(input: unknown): CreateTaskInput {
 }
 
 export function registerTasksIpcHandlers(): void {
-  const session = new CalDavTaskSession()
   const { SERVERS, SAVE_SERVER, REMOVE_SERVER, LIST, CREATE, UPDATE, DELETE, SET_COMPLETED, CHANGE_LIST } = IPC_CHANNELS.TASKS
   for (const channel of Object.values(IPC_CHANNELS.TASKS)) ipcMain.removeHandler(channel)
 
@@ -95,8 +116,7 @@ export function registerTasksIpcHandlers(): void {
   })
   ipcMain.handle(LIST, (_event, accountId: unknown) => {
     if (typeof accountId !== 'string') throw new Error('Invalid CalDAV account')
-    const { adapter, url, credentials } = connectedAdapter(accountId)
-    return session.list(accountId, adapter, url, credentials.username)
+    return listTasks(accountId)
   })
   ipcMain.handle(CREATE, (_event, accountId: unknown, input: unknown) => {
     if (typeof accountId !== 'string') throw new Error('Invalid task server')

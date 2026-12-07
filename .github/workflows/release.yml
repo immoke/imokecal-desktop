@@ -1,5 +1,6 @@
 # Builds one Windows x64 portable ZIP.
-# The upstream release stays a draft for review. Forks publish after packaging.
+# Upstream stays a draft. iMoke Calendar waits for the locally signed update
+# ZIP before publishing the same build as a full package and an upgrade.
 #
 # Set the npm/updater SemVer in package.json and the public version in
 # shortVersion, then tag the commit with v<shortVersion>.
@@ -142,7 +143,21 @@ jobs:
             target_sha="$(git ls-remote origin "refs/tags/$RELEASE_TAG" | cut -f1)"
           fi
           test "$target_sha" = "$GITHUB_SHA"
-          gh release upload "$RELEASE_TAG" "$asset" --clobber
+          if [ "$REQUIRES_SIGNED_UPGRADE" = true ]; then
+            # An upgrade ZIP is generated from this exact full package. Keep
+            # that artifact stable when the workflow is rerun.
+            asset_name="${asset##*/}"
+            if ! gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' | grep -Fx "$asset_name"; then
+              gh release upload "$RELEASE_TAG" "$asset"
+            fi
+            update_name="imokecal-desktop-$version-windows-x64-update.zip"
+            if ! gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' | grep -Fx "$update_name"; then
+              echo "The release is still a draft while the signed upgrade is prepared."
+              exit 0
+            fi
+          else
+            gh release upload "$RELEASE_TAG" "$asset" --clobber
+          fi
 
           if [ "$IS_FORK" = true ]; then
             # Republishing an older commit must leave the update channel on main's release.
@@ -154,5 +169,6 @@ jobs:
         env:
           GH_REPO: ${{ github.repository }}
           IS_FORK: ${{ github.event.repository.fork }}
+          REQUIRES_SIGNED_UPGRADE: ${{ github.repository == 'immoke/imokecal-desktop' }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ needs.verify.outputs.tag }}

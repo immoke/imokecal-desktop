@@ -22,6 +22,7 @@ const STRINGS: Record<AppLocale, Record<string, string>> = {
     'tray.quit': 'Quit',
     'tray.stillRunningTitle': 'imokecal-desktop is still running',
     'tray.stillRunningBody': 'Reminders will still ring. Click the tray icon for upcoming events and tasks, or open the full calendar from the tray menu.',
+    'notify.taskDue': 'Task due {date} at {time}',
     'notify.now': 'Starting now',
     'notify.inMinutes': 'In {n} min, at {time}',
     'notify.todayAt': 'Today at {time}',
@@ -61,6 +62,7 @@ const STRINGS: Record<AppLocale, Record<string, string>> = {
       'The database {path} was last used by a newer version of imokecal-desktop (data version {version}; this version reads up to {known}). This version will not open it, so that nothing in it is changed. Install the newer imokecal-desktop again to use it.'
   },
   'zh-CN': {
+    'notify.taskDue': '任务到期时间 {date} {time}',
     'outlook.openClassic': "请打开经典版 Outlook 并登录 Microsoft 365，然后读取本机日历。",
     'outlook.calendarUnavailable': "当前 Outlook 配置中找不到所选日历。",
     'outlook.exportFailed': "无法从经典版 Outlook 读取日历。",

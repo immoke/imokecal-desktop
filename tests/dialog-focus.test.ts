@@ -35,6 +35,15 @@ describe('trappedTabTarget', () => {
   })
 })
 
+it('renders search as a persistent input', () => {
+  const noop = () => {}
+  const html = renderToString(React.createElement(SearchPaletteModal, {
+    isOpen: false, onOpen: noop, onClose: noop, calendars: [], onSelectEvent: noop
+  }))
+  expect(html).toContain('type="search"')
+  expect(html).not.toContain('aria-modal')
+})
+
 describe('overlays', () => {
   const calendar = {
     id: 'cal1',
@@ -55,7 +64,6 @@ describe('overlays', () => {
       'sync conflicts',
       React.createElement(SyncConflictsModal, { isOpen: true, conflicts: [], onClose: noop, onResolve: async () => {} })
     ],
-    ['search', React.createElement(SearchPaletteModal, { isOpen: true, onClose: noop, calendars: [], onSelectEvent: noop })],
     [
       'import',
       React.createElement(ImportIcsDialog, {

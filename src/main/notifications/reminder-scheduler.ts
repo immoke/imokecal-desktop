@@ -10,12 +10,20 @@ import { IPC_CHANNELS, type ActiveReminder } from '@shared/ipc-contract'
 import type { ExpandedOccurrence } from '@shared/event-model'
 import { effectiveReminders, reminderAnchorMs, dueReminders, describeReminderWhen } from '@shared/reminders'
 import { formatClockTime } from '@shared/time-format'
+import type { CalDavTask } from '@shared/task-model'
+import { taskReminderTimes } from './task-reminder-times'
 
 const TICK_MS = 30_000
+const BACKGROUND_TASK_REFRESH_MS = 5 * 60_000
 /** How long past its fire time an at-start reminder may still ring. Longer
  *  than a tick, so one late timer never swallows it. */
 const GRACE_MS = 2 * 60_000
 const DAY_MS = 24 * 60 * 60_000
+
+interface TaskReminderSources {
+  pending: () => Iterable<{ key: string; task: CalDavTask }>
+  refresh: () => Promise<void>
+}
 
 /**
  * Rings event reminders and keeps the ones that have rung until the user deals
@@ -46,6 +54,7 @@ export class ReminderScheduler {
   private settingsRepo: SettingsRepo
   private reminderLog: ReminderLogRepo
   private timer: NodeJS.Timeout | null = null
+  private nextBackgroundTaskRefresh = 0
   /** `${occurrenceId}|${minutesBefore}` -> the occurrence's anchor, so entries
    *  can be dropped once they can no longer come due. Mirrors `reminder_log`. */
   private fired: Map<string, number>
@@ -58,7 +67,8 @@ export class ReminderScheduler {
 
   constructor(
     db: ISqliteDatabase,
-    private showMainWindow: () => void
+    private showMainWindow: () => void,
+    private taskSources?: TaskReminderSources
   ) {
     this.eventsRepo = new EventsRepo(db)
     this.calendarsRepo = new CalendarsRepo(db)
@@ -107,6 +117,12 @@ export class ReminderScheduler {
   private safeTick(): void {
     try {
       this.tick()
+      const now = Date.now()
+      // When launched directly into the tray, load tasks without a renderer.
+      if (this.taskSources && now >= this.nextBackgroundTaskRefresh && BrowserWindow.getAllWindows().length === 0) {
+        this.nextBackgroundTaskRefresh = now + BACKGROUND_TASK_REFRESH_MS
+        void this.taskSources.refresh().catch(() => {})
+      }
     } catch {
       // Next tick tries again.
     }
@@ -183,8 +199,28 @@ export class ReminderScheduler {
       changed = true
     }
 
+    this.ringDueTasks(nowMs, newlyFired)
     this.reminderLog.add(newlyFired)
     if (changed) this.broadcast()
+  }
+
+  private ringDueTasks(nowMs: number, newlyFired: { key: string; anchorMs: number }[]): void {
+    if (!this.taskSources) return
+    const allDayTime = this.settingsRepo.getSetting('taskAllDayReminderTime')
+    const timeFormat = this.settingsRepo.getSetting('timeFormat')
+    for (const { key, task } of this.taskSources.pending()) {
+      const schedule = taskReminderTimes(task, allDayTime)
+      if (!schedule) continue
+      for (const fireMs of schedule.times) {
+        const ringKey = ['task', key, fireMs].join('|')
+        if (fireMs > nowMs || nowMs - fireMs >= GRACE_MS || this.fired.has(ringKey)) continue
+        this.fired.set(ringKey, fireMs)
+        newlyFired.push({ key: ringKey, anchorMs: fireMs })
+        const date = schedule.anchor.setLocale(getMainLocale()).toFormat('ccc d LLL')
+        const time = formatClockTime(schedule.anchor, timeFormat)
+        this.showNotification(task.title, mt('notify.taskDue', { date, time }))
+      }
+    }
   }
 
   private ring(occurrence: ExpandedOccurrence, nowMs: number): void {
@@ -240,11 +276,14 @@ export class ReminderScheduler {
   }
 
   private notify(occ: ExpandedOccurrence, nowMs: number): void {
+    const location = occ.location ? ' · ' + occ.location : ''
+    this.showNotification(occ.title, this.describeWhen(occ, nowMs) + location)
+  }
+
+  private showNotification(title: string, body: string): void {
     if (!Notification.isSupported()) return
-    const location = occ.location ? ` · ${occ.location}` : ''
-    const body = `${this.describeWhen(occ, nowMs)}${location}`
     const notification = new Notification({
-      title: occ.title,
+      title,
       // Linux notification servers read the body as markup - links, images -
       // and a place comes from whoever sent the invitation.
       body: process.platform === 'linux' ? escapeNotificationMarkup(body) : body,

@@ -3,6 +3,7 @@ import { ipcMain } from 'electron'
 import { IPC_CHANNELS } from '@shared/ipc-contract'
 import { isAppLocale, isAppSettingKey, isCalendarSyncIntervalKey, isCalendarSyncIntervalMinutes, type AppSettings } from '@shared/settings-contract'
 import { isCalendarView } from '@shared/visible-range'
+import { isTaskReminderTime } from '@shared/task-model'
 import { SettingsRepo } from '../db/repos/settings-repo'
 import { getDatabase } from '../db/database'
 import { applySettingEffect } from '../setting-effects'
@@ -34,6 +35,7 @@ export function registerSettingsIpcHandlers(): void {
     if (key === 'locale' && !isAppLocale(value)) throw new Error('Invalid app language')
     if (key === 'defaultView' && !isCalendarView(value)) throw new Error('Invalid value for setting defaultView')
     if (key === 'showTasksOnCalendar' && typeof value !== 'boolean') throw new Error('Invalid value for setting showTasksOnCalendar')
+    if (key === 'taskAllDayReminderTime' && !isTaskReminderTime(value)) throw new Error('Invalid all-day task reminder time')
     if (key === 'defaultTimeZone' && value !== '' && (typeof value !== 'string' || !IANAZone.isValidZone(value))) {
       throw new Error('Invalid default time zone')
     }

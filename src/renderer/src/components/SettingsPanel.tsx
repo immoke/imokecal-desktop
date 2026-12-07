@@ -22,7 +22,8 @@ import {
 } from 'lucide-react'
 import { useSettings } from '../context/SettingsContext'
 import { useDialogFocus } from '../hooks/use-dialog-focus'
-import { NumberInput, CustomSelect, toast } from './ui'
+import { NumberInput, CustomSelect, TimePicker, toast } from './ui'
+import { isTaskReminderTime } from '@shared/task-model'
 import { SNAP_STEP_OPTIONS } from '../dnd/resize-math'
 import { EVENT_LENGTH_OPTIONS, newEventMinutes } from '@shared/event-length'
 import { ALL_DAY_REMINDER_PRESETS, TIMED_REMINDER_PRESETS } from '@shared/reminders'
@@ -279,6 +280,11 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = (props) => {
                     <Row label={t('tasks.showOnCalendar')}>
                       <Toggle label={t('tasks.showOnCalendar')} on={settings.showTasksOnCalendar}
                         onChange={(next) => void setSetting('showTasksOnCalendar', next)} />
+                    </Row>
+                    <Row label={t('tasks.allDayReminderTime')}>
+                      <TimePicker ariaLabel={t('tasks.allDayReminderTime')} value={settings.taskAllDayReminderTime}
+                        onChange={(next) => { if (isTaskReminderTime(next)) void setSetting('taskAllDayReminderTime', next) }}
+                        boxed align="right" />
                     </Row>
                   </section>
                 </>

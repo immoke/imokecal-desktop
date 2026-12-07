@@ -4,7 +4,7 @@ import { AlignLeft, Bell, Clock, Inbox, Minus, Plus, Type, X, type LucideIcon } 
 import { TIMED_REMINDER_PRESETS } from '@shared/reminders'
 import { parsePastedDateTime } from '@shared/pasted-date-time'
 import {
-  MAX_TASK_DESCRIPTION_LENGTH, MAX_TASK_REMINDERS, MAX_TASK_TITLE_LENGTH,
+  isTaskReminderTime, MAX_TASK_DESCRIPTION_LENGTH, MAX_TASK_REMINDERS, MAX_TASK_TITLE_LENGTH,
   type CalDavTask, type CalDavTaskList, type CreateTaskInput, type TaskDetails, type UpdateTaskInput
 } from '@shared/task-model'
 import { useDisplayPreferences } from '../context/DisplayPreferencesContext'
@@ -37,6 +37,7 @@ export function TaskEditorDialog(props: TaskEditorDialogProps) {
   const [listId, setListId] = useState(props.mode === 'delete' ? '' : props.defaultListId)
   const [dueDate, setDueDate] = useState(initial?.dueDate ?? (props.mode === 'create' ? props.defaultDueDate : ''))
   const [dueTime, setDueTime] = useState(initial?.dueTime ?? '')
+  const [allDay, setAllDay] = useState(!initial?.dueTime)
   const [description, setDescription] = useState(initial?.description ?? '')
   const [reminders, setReminders] = useState(initial?.reminderMinutes ?? [])
   const [submitting, setSubmitting] = useState(false)
@@ -46,7 +47,8 @@ export function TaskEditorDialog(props: TaskEditorDialogProps) {
   const readOnly = props.mode === 'edit' && props.task.readOnly && !seriesTextOnly
   const heading = t(props.mode === 'create' ? 'tasks.createTask' : deleting ? 'tasks.deleteTask' :
     readOnly ? 'tasks.taskDetails' : 'tasks.editTask')
-  const canSave = !readOnly && !submitting && (deleting || (title.trim() && (seriesTextOnly || dueDate || reminders.length === 0) &&
+  const validDeadline = allDay ? Boolean(dueDate || reminders.length === 0) : Boolean(dueDate && isTaskReminderTime(dueTime))
+  const canSave = !readOnly && !submitting && (deleting || (title.trim() && (seriesTextOnly || validDeadline) &&
     props.lists.some((list) => list.id === listId)))
   const onClose = props.onClose
   const nextReminder = TIMED_REMINDER_PRESETS.find((minutes) => !reminders.includes(minutes))
@@ -63,7 +65,7 @@ export function TaskEditorDialog(props: TaskEditorDialogProps) {
     setError('')
     try {
       const details: TaskDetails = {
-        title: title.trim(), dueDate: dueDate || undefined, dueTime: dueTime || null
+        title: title.trim(), dueDate: dueDate || undefined, dueTime: allDay ? null : dueTime
       }
       if (props.mode === 'delete') await props.onSave()
       else if (props.mode === 'edit') {
@@ -109,8 +111,8 @@ export function TaskEditorDialog(props: TaskEditorDialogProps) {
                   value={title} disabled={submitting} onChange={(event) => setTitle(event.target.value)} />
               </TaskField>
               <TaskField icon={Clock}>
-                <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-2">
-                  <input type="date" className={fieldClass} aria-label={t('tasks.taskDueDate')} value={dueDate}
+                <div className="flex flex-wrap items-center gap-2">
+                  <input type="date" className={fieldClass + ' flex-1 basis-36'} aria-label={t('tasks.taskDueDate')} value={dueDate}
                     disabled={submitting || seriesTextOnly} onChange={(event) => changeDate(event.target.value)}
                     onPaste={(event) => {
                       if (submitting || seriesTextOnly || readOnly) return
@@ -118,10 +120,22 @@ export function TaskEditorDialog(props: TaskEditorDialogProps) {
                       if (!parsed) return
                       event.preventDefault()
                       changeDate(parsed.date)
-                      if (parsed.time) setDueTime(parsed.time)
+                      if (parsed.time) {
+                        setAllDay(false)
+                        setDueTime(parsed.time)
+                      }
                     }} />
-                  <TimePicker ariaLabel={t('tasks.taskDueTime')} value={dueTime} onChange={setDueTime}
-                    disabled={submitting || seriesTextOnly || readOnly || !dueDate} clearable boxed align="right" />
+                  <label className="flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap text-xs text-secondary">
+                    <input type="checkbox" checked={allDay} disabled={submitting || seriesTextOnly}
+                      onChange={(event) => setAllDay(event.target.checked)} />
+                    {t('tasks.allDay')}
+                  </label>
+                  {!allDay && (
+                    <div className="min-w-28 flex-1">
+                      <TimePicker ariaLabel={t('tasks.requiredDueTime')} value={dueTime} onChange={setDueTime}
+                        disabled={submitting || seriesTextOnly || readOnly || !dueDate} boxed align="right" />
+                    </div>
+                  )}
                 </div>
               </TaskField>
               <TaskField icon={Inbox}>

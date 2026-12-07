@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { DateTime } from 'luxon'
 import type { Calendar, CalendarAccount, ExpandedOccurrence } from '@shared/event-model'
 import MiniCalendar from '../MiniCalendar'
@@ -20,7 +20,7 @@ interface AppSidebarProps {
   onAddCalendar: (accountId?: string) => void
   onDeleteCalendar: (calendar: Calendar, synology: boolean) => void
   onRenameCalendar: (calendar: Calendar, synology: boolean) => void
-  afterCalendars?: React.ReactNode
+  afterCalendars?: (collapsed: boolean, onToggle: () => void) => React.ReactNode
 }
 
 export const AppSidebar: React.FC<AppSidebarProps> = ({
@@ -41,6 +41,11 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
   onRenameCalendar,
   afterCalendars
 }) => {
+  const [collapsed, setCollapsed] = useState<'calendar' | 'tasks' | null>(null)
+  const toggle = (section: 'calendar' | 'tasks'): void => {
+    setCollapsed((current) => current === section ? null : section)
+  }
+
   return (
     <aside className="flex w-64 shrink-0 flex-col gap-4 overflow-y-auto border-r border-hairline bg-sidebar p-3.5 select-none [&>*]:shrink-0">
       <MiniCalendar
@@ -52,6 +57,8 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         onNextMonth={onNextMonth}
       />
       <SidebarCalendars
+        sectionCollapsed={collapsed === 'calendar'}
+        onToggleSection={() => toggle('calendar')}
         accounts={accounts}
         calendars={calendars}
         onToggleVisibility={onToggleCalendarVisibility}
@@ -62,7 +69,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         onDeleteCalendar={onDeleteCalendar}
         onRenameCalendar={onRenameCalendar}
       />
-      {afterCalendars}
+      {afterCalendars?.(collapsed === 'tasks', () => toggle('tasks'))}
     </aside>
   )
 }

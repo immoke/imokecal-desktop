@@ -59,6 +59,7 @@ describe('IPC Channels and Contracts', () => {
           showWeekNumbers: true,
           showMiniCalendar: false,
           showTasksOnCalendar: true,
+          taskAllDayReminderTime: '09:00',
           firstDayOfWeek: 1,
           timeFormat: '24h',
           dateFormat: 'yyyy/MM/dd',

@@ -1,7 +1,8 @@
 import { createHash, generateKeyPairSync, sign } from 'node:crypto'
+import { zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import {
-  applyUpdateDelta, isNewerUpdateVersion, selectUpdatePackage, verifyPortableManifest, verifyUpdateBytes
+  applyUpdateDelta, isNewerUpdateVersion, selectUpdatePackage, unpackPortableUpdateZip, verifyPortableManifest, verifyUpdateBytes
 } from '../src/main/portable-update-format'
 
 const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
@@ -48,6 +49,38 @@ describe('portable update manifest', () => {
 })
 
 describe('portable update archive', () => {
+  it('selects and verifies the same ZIP that can be extracted over the program folder', () => {
+    const archive = Buffer.from('new application archive')
+    const digest = (data: Buffer) => ({ bytes: data.length, sha256: createHash('sha256').update(data).digest('hex') })
+    const zip = Buffer.from(zipSync({ 'resources/app.asar': archive }))
+    const entry = { file: '1.2.0.10/imokecal-desktop-1.2.0.10-windows-x64-update.zip', format: 'asar-zip', ...digest(zip) }
+    const target = digest(archive)
+    const checked = verifyPortableManifest(JSON.stringify(signed({ ...manifest, target, packages: [entry] })), key)
+    expect(selectUpdatePackage(checked, runtime, base)).toEqual(entry)
+    expect(selectUpdatePackage(checked, runtime, 'd'.repeat(64))).toEqual(entry)
+    expect(selectUpdatePackage(checked, 'd'.repeat(64), base)).toBeUndefined()
+    expect(selectUpdatePackage(checked, runtime, target.sha256)).toBeUndefined()
+    verifyUpdateBytes(zip, entry)
+    expect(unpackPortableUpdateZip(zip, target)).toEqual(archive)
+    expect(() => unpackPortableUpdateZip(zip, { ...target, sha256: result })).toThrow('Update file verification failed')
+    expect(() => verifyPortableManifest(JSON.stringify(signed({
+      ...manifest, packages: [{ ...entry, file: '1.2.0.10/archive.gz' }]
+    })), key)).toThrow('Invalid update package')
+  })
+
+  it('rejects ZIP entries outside the one application archive or with invalid sizes', () => {
+    const file = Buffer.from('not a real application')
+    const expected = { bytes: file.length, sha256: createHash('sha256').update(file).digest('hex') }
+    const invalid: Array<Record<string, Uint8Array>> = [
+      { '../resources/app.asar': file },
+      { 'resources/app.asar': file, 'imokecal.sqlite': file },
+      { 'resources/app.asar': Buffer.alloc(2 * file.length) }
+    ]
+    for (const entries of invalid) {
+      expect(() => unpackPortableUpdateZip(Buffer.from(zipSync(entries)), expected)).toThrow('Invalid portable update ZIP entry')
+    }
+  })
+
   it('rebuilds files with literal and copied bytes and detects corrupted results', () => {
     const source = Buffer.from('abcdef')
     const patch = Buffer.from([6, 6, 0x90, 2, 2, 88, 89, 0x91, 4, 2])

@@ -13,6 +13,10 @@ export const MAX_TASK_TITLE_LENGTH = 255
 export const MAX_TASK_DESCRIPTION_LENGTH = 8192
 export const MAX_TASK_REMINDERS = 5
 
+export function isTaskReminderTime(value: unknown): value is string {
+  return typeof value === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value)
+}
+
 export interface TaskDetails {
   title: string
   dueDate?: string

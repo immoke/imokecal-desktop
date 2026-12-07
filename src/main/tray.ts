@@ -1,3 +1,4 @@
+import { execFile } from 'node:child_process'
 import { app, BrowserWindow, ipcMain, Menu, nativeImage, screen, Tray, type Rectangle } from 'electron'
 import { join } from 'node:path'
 import { IPC_CHANNELS } from '@shared/ipc-contract'
@@ -7,6 +8,8 @@ import { devServerUrl, lockDownContents } from './web-contents-guard'
 import { windowBackground } from './window-background'
 
 const WINDOWS_TRAY_BLUR_DELAY_MS = 150
+const DEFAULT_DOUBLE_CLICK_MS = 500
+const TRAY_CLICK_DISPATCH_MARGIN_MS = 30
 
 let trayInstance: Tray | null = null
 let panel: BrowserWindow | null = null
@@ -99,7 +102,39 @@ export function refreshTrayMenu(): void {
   if (hasTray() && process.platform !== 'win32') trayInstance?.setContextMenu(buildMenu())
 }
 
-export function setupTray(showMainWindow: () => void): Tray {
+function bindWindowsTrayClicks(tray: Tray, toggleMainWindow: () => void): void {
+  let doubleClickMs = DEFAULT_DOUBLE_CLICK_MS
+  let singleClick: ReturnType<typeof setTimeout> | undefined
+  const registry = join(process.env.SystemRoot ?? 'C:/Windows', 'System32', 'reg.exe')
+  execFile(registry, ['query', 'HKCU\\Control Panel\\Mouse', '/v', 'DoubleClickSpeed'],
+    { windowsHide: true, timeout: 2000 }, (error, stdout) => {
+      const milliseconds = Number(stdout.match(/\bDoubleClickSpeed\s+REG_SZ\s+(\d+)/i)?.[1])
+      if (!error && milliseconds > 0 && milliseconds <= 5000) doubleClickMs = milliseconds
+    })
+
+  tray.on('click', (_event, bounds) => {
+    // Keep the intent even if the native tray click makes the old panel lose focus.
+    const openedAgenda = panelView === 'agenda' ? panel : null
+    clearTimeout(singleClick)
+    singleClick = setTimeout(() => {
+      if (tray.isDestroyed()) return
+      if (!openedAgenda) showPanel('agenda', bounds)
+      else if (panel === openedAgenda) closePanel()
+    }, doubleClickMs + TRAY_CLICK_DISPATCH_MARGIN_MS)
+    singleClick.unref()
+  })
+  // Electron sends the first click before it can report the native double-click.
+  tray.on('double-click', () => {
+    clearTimeout(singleClick)
+    toggleMainWindow()
+  })
+  tray.on('right-click', (_event, bounds) => {
+    clearTimeout(singleClick)
+    showPanel('menu', bounds)
+  })
+}
+
+export function setupTray(showMainWindow: () => void, toggleMainWindow: () => void): Tray {
   openMain = showMainWindow
   if (trayInstance && !trayInstance.isDestroyed()) return trayInstance
 
@@ -107,14 +142,8 @@ export function setupTray(showMainWindow: () => void): Tray {
   trayInstance = new Tray(nativeImage.createFromPath(process.platform === 'win32' ? APP_ICON_ICO : APP_ICON_PNG))
   trayInstance.setToolTip(APP_NAME)
   refreshTrayMenu()
-  trayInstance.on('click', (_event, bounds) => showPanel('agenda', bounds))
-  if (process.platform === 'win32') {
-    // Windows reports a quick second click as a double-click event.
-    trayInstance.on('double-click', () => {
-      if (panelView === 'agenda') closePanel()
-    })
-    trayInstance.on('right-click', (_event, bounds) => showPanel('menu', bounds))
-  }
+  if (process.platform === 'win32') bindWindowsTrayClicks(trayInstance, toggleMainWindow)
+  else trayInstance.on('click', (_event, bounds) => showPanel('agenda', bounds))
   ipcMain.removeHandler(IPC_CHANNELS.TRAY.ACTION)
   ipcMain.handle(IPC_CHANNELS.TRAY.ACTION, (event, action: unknown) => {
     if (event.sender !== panel?.webContents) throw new Error('Invalid tray window')

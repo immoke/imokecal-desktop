@@ -55,6 +55,30 @@ describe('ReminderScheduler', () => {
       reminders
     })
 
+  it('rings the all-day task default and its extra reminder at separate times', () => {
+    const settings = new SettingsRepo(db)
+    settings.setSetting('taskAllDayReminderTime', '09:00')
+    scheduler = new ReminderScheduler(db, showMainWindow, {
+      pending: () => [{
+        key: 'task-resource',
+        task: {
+          id: 'temporary-id', listId: 'list', title: 'Prepare report', dueDate: '2026-12-07',
+          reminderMinutes: [15], completed: false, readOnly: false
+        }
+      }],
+      refresh: async () => {}
+    })
+    const atNine = new Date(2026, 11, 7, 9).getTime()
+    scheduler.tick(atNine - 16 * MIN)
+    expect(shown).toHaveLength(0)
+    scheduler.tick(atNine - 15 * MIN)
+    scheduler.tick(atNine - 14 * MIN)
+    expect(shown.map((notice) => notice.title)).toEqual(['Prepare report'])
+    scheduler.tick(atNine)
+    scheduler.tick(atNine + MIN)
+    expect(shown.map((notice) => notice.title)).toEqual(['Prepare report', 'Prepare report'])
+  })
+
   it('rings a timed event\'s reminder at its time, once', () => {
     timed('2026-04-01T09:00:00.000Z')
     const start = Date.parse('2026-04-01T09:00:00Z')

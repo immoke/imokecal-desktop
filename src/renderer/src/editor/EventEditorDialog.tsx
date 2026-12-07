@@ -52,6 +52,7 @@ import { newEventEnd } from '@shared/event-length'
 import { editorCommandForKey, isTextField } from '@shared/keyboard-commands'
 import { leadingEmoji, titleFromSuggestion, withLeadingEmoji, withoutLeadingEmoji } from '@shared/title-emoji'
 import { useDialogFocus } from '../hooks/use-dialog-focus'
+import { CustomRecurrenceDialog, customRecurrenceFromRule, formatCustomRecurrence, type CustomRecurrence } from './CustomRecurrenceDialog'
 
 export interface EventEditorInitialData {
   occurrence?: ExpandedOccurrence
@@ -153,7 +154,7 @@ function monthlyOrdinal(parts: Record<string, string>): MonthlyOrdinal | undefin
   return undefined
 }
 
-/** Compound rules outside the available repeat controls stay in the RRULE editor. */
+/** Compound rules outside the available repeat controls retain their stored values. */
 function isSimpleRrule(parts: Record<string, string>): boolean {
   if (!Object.keys(parts).every((key) => RRULE_KNOWN_KEYS.has(key))) return false
   if (parts.BYSETPOS) return Boolean(monthlyOrdinal(parts))
@@ -465,7 +466,9 @@ export const EventEditorDialog: React.FC<EventEditorDialogProps> = ({
 
   const repeatTouched = useRef(false)
   const [recurrencePreset, setRecurrencePreset] = useState<string>(initial.recurrencePreset)
-  const [customRrule, setCustomRrule] = useState<string>(initial.customRrule)
+  const customRrule = initial.customRrule
+  const [customRecurrence, setCustomRecurrence] = useState<CustomRecurrence>()
+  const [customRecurrenceOpen, setCustomRecurrenceOpen] = useState(false)
   const [recurrenceInterval, setRecurrenceInterval] = useState<number>(initial.recurrenceInterval)
   const [ordinalEdit, setOrdinalEdit] = useState<MonthlyOrdinal>()
   const [recurrenceByDay, setRecurrenceByDay] = useState<string[]>(initial.recurrenceByDay)
@@ -851,7 +854,11 @@ export const EventEditorDialog: React.FC<EventEditorDialogProps> = ({
   const ordinal = ordinalEdit ?? monthlyOrdinal(storedRuleParts)
 
   const buildRrule = (): string | undefined => {
-    if (recurrencePreset === 'custom') return customRrule.trim() || undefined
+    if (recurrencePreset === 'custom') {
+      return customRecurrence
+        ? formatCustomRecurrence(customRecurrence, allDay, allDay ? 'utc' : editZone(tzid))
+        : customRrule.trim() || undefined
+    }
     const freq = RECURRENCE_FREQ[recurrencePreset]
     if (!freq) return undefined
 
@@ -989,6 +996,7 @@ export const EventEditorDialog: React.FC<EventEditorDialogProps> = ({
   }
 
   const onKeyDown = useEffectEvent((e: KeyboardEvent) => {
+    if (customRecurrenceOpen) return
     if (e.key === 'Escape') {
       // A picker popover stops its own Escape from reaching this handler, so
       // arriving here means nothing smaller is open.
@@ -1119,7 +1127,8 @@ export const EventEditorDialog: React.FC<EventEditorDialogProps> = ({
           panelSide === 'right' ? 'right-0 border-l border-hairline gc-slide-right' : 'left-0 border-r border-hairline gc-slide-left'
         }`}
         role="dialog"
-        aria-modal="true"
+        aria-modal={!customRecurrenceOpen}
+        inert={customRecurrenceOpen}
         aria-label={editorTitle}
         tabIndex={-1}
         onKeyDown={onDialogKeyDown}
@@ -1311,6 +1320,10 @@ export const EventEditorDialog: React.FC<EventEditorDialogProps> = ({
                   <CustomSelect
                     value={recurrencePreset}
                     onChange={(val) => {
+                      if (val === 'custom') {
+                        setCustomRecurrenceOpen(true)
+                        return
+                      }
                       editRepeat(setRecurrencePreset, val)
                       if (val === 'lunar-yearly' && recurrencePreset !== val) {
                         const date = DateTime.fromISO(startDateStr)
@@ -1445,13 +1458,10 @@ export const EventEditorDialog: React.FC<EventEditorDialogProps> = ({
 
                 {recurrencePreset === 'custom' && (
                   <FormRow label="" divider>
-                    <TextInput
-                      value={customRrule}
-                      onChange={(val) => editRepeat(setCustomRrule, val)}
-                      placeholder={t('editor.customRrulePlaceholder')}
-                      inputClassName="font-mono text-xs"
-                      variant="boxed"
-                    />
+                    <button type="button" className="gc-btn" onClick={() => setCustomRecurrenceOpen(true)}>
+                      <Repeat className="h-3.5 w-3.5" />
+                      {t('editor.customRepeat.title')}
+                    </button>
                   </FormRow>
                 )}
 
@@ -1731,6 +1741,23 @@ export const EventEditorDialog: React.FC<EventEditorDialogProps> = ({
           </div>
         )}
       </div>
+      {customRecurrenceOpen && (
+        <CustomRecurrenceDialog
+          startDate={startDateStr}
+          initial={customRecurrence ?? customRecurrenceFromRule(
+            recurrencePreset === 'custom' && customRrule ? storedRuleParts : parseRruleParts(buildRrule() ?? ''),
+            DateTime.fromISO(startDateStr).isValid ? DateTime.fromISO(startDateStr) : DateTime.local(),
+            allDay ? 'utc' : editZone(tzid)
+          )}
+          complexRule={Boolean(!customRecurrence && customRrule && !isSimpleRrule(storedRuleParts))}
+          onClose={() => setCustomRecurrenceOpen(false)}
+          onApply={(value) => {
+            setCustomRecurrence(value)
+            editRepeat(setRecurrencePreset, 'custom')
+            setCustomRecurrenceOpen(false)
+          }}
+        />
+      )}
     </div>
   )
 }

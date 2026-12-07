@@ -1,11 +1,13 @@
 import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Plus, RefreshCw, Server } from 'lucide-react'
+import { ChevronDown, ChevronRight, Plus, RefreshCw, Server } from 'lucide-react'
 import type { useTaskWorkspace } from '../../hooks/use-task-workspace'
 import { SidebarTaskAgenda } from './SidebarTaskAgenda'
 import { SidebarTaskLists } from './SidebarTaskLists'
 
 interface Props extends Pick<ComponentProps<typeof SidebarTaskAgenda>, 'sources' | 'tab' | 'onTabChange' | 'error' | 'onToggle' | 'entries'> {
+  collapsed: boolean
+  onToggleSection: () => void
   workspace: ReturnType<typeof useTaskWorkspace>
   canCreate: boolean
   onCreate: () => void
@@ -13,14 +15,18 @@ interface Props extends Pick<ComponentProps<typeof SidebarTaskAgenda>, 'sources'
   onOpenServers: () => void
 }
 
-export function SidebarTasks({ workspace, canCreate, onCreate, onSync, onOpenServers, ...agenda }: Props) {
+export function SidebarTasks({ workspace, collapsed, onToggleSection, canCreate, onCreate, onSync, onOpenServers, ...agenda }: Props) {
   const { t } = useTranslation()
   const hasSources = workspace.sources.length > 0
 
   return (
-    <section aria-label={t('tasks.title')} className="shrink-0 border-t border-hairline pt-2">
+    <section aria-label={t('tasks.title')} className="shrink-0">
       <div className="flex items-center gap-1 px-1.5">
-        <h2 className="mr-auto text-[11px] font-medium text-muted">{t('tasks.title')}</h2>
+        <button type="button" aria-expanded={!collapsed} onClick={onToggleSection}
+          className="flex min-h-6 flex-1 cursor-pointer items-center gap-1.5 text-left text-xs font-medium text-secondary hover:text-primary">
+          {collapsed ? <ChevronRight size={13} /> : <ChevronDown size={13} />}
+          {t('tasks.title')}
+        </button>
         {hasSources && (
           <>
             <button type="button" className="gc-icon-btn" aria-label={t('tasks.refreshOnCalendar')}
@@ -38,7 +44,7 @@ export function SidebarTasks({ workspace, canCreate, onCreate, onSync, onOpenSer
           <Server className="h-3.5 w-3.5" />
         </button>
       </div>
-      {hasSources ? (
+      {!collapsed && (hasSources ? (
         <SidebarTaskAgenda {...agenda} busy={workspace.busy} loading={workspace.loading}
           categories={<SidebarTaskLists workspace={workspace} onSelectCategory={() => agenda.onTabChange('pending')} />}
           error={agenda.error || workspace.error} />
@@ -46,7 +52,7 @@ export function SidebarTasks({ workspace, canCreate, onCreate, onSync, onOpenSer
         <button type="button" className="gc-btn mt-1" onClick={onOpenServers}>
           {t('tasks.addAccount')}
         </button>
-      )}
+      ))}
     </section>
   )
 }

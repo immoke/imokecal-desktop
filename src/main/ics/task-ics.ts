@@ -51,6 +51,7 @@ export function readTaskIcs(ics: string) {
     }))).sort((a, b) => a - b),
     completed: status === 'COMPLETED' || Number(complete) === 100 || task.hasProperty('completed'),
     completedAt: completion instanceof ICAL.Time ? DateTime.fromISO(completion.toString()).toUTC().toISO() ?? undefined : undefined,
+    cancelled: status === 'CANCELLED',
     readOnly: status === 'CANCELLED' || recurring,
     canEditSeries
   }

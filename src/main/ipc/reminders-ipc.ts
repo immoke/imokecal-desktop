@@ -2,6 +2,7 @@ import { ipcMain } from 'electron'
 import { IPC_CHANNELS } from '@shared/ipc-contract'
 import { getDatabase } from '../db/database'
 import { ReminderScheduler } from '../notifications/reminder-scheduler'
+import { pendingTaskReminders, refreshTaskReminderSources } from './tasks-ipc'
 
 let scheduler: ReminderScheduler | null = null
 
@@ -12,7 +13,10 @@ let scheduler: ReminderScheduler | null = null
  */
 export function registerReminderIpcHandlers(showMainWindow: () => void): ReminderScheduler {
   if (!scheduler) {
-    scheduler = new ReminderScheduler(getDatabase(), showMainWindow)
+    scheduler = new ReminderScheduler(getDatabase(), showMainWindow, {
+      pending: pendingTaskReminders,
+      refresh: refreshTaskReminderSources
+    })
     scheduler.start()
   }
   const active = scheduler

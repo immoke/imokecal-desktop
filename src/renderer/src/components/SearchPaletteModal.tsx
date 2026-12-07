@@ -13,7 +13,6 @@ import type { Calendar, EventSearchResult } from '@shared/event-model'
 import { formatClockTime, type TimeFormatPref } from '@shared/time-format'
 import { DEFAULT_APP_SETTINGS } from '@shared/settings-contract'
 import { useDisplayPreferences } from '../context/DisplayPreferencesContext'
-import { useDialogFocus } from '../hooks/use-dialog-focus'
 
 /** The dates a search result stands for: a series' date nearest to now, else its own. */
 function resultSpan(event: EventSearchResult): { startUtc: string; endUtc: string; allDay: boolean } {
@@ -53,6 +52,7 @@ export function resultDate(event: EventSearchResult): string {
 
 interface SearchPaletteModalProps {
   isOpen: boolean
+  onOpen: () => void
   onClose: () => void
   calendars: Calendar[]
   onSelectEvent: (event: EventSearchResult, targetDate: string) => void
@@ -60,6 +60,7 @@ interface SearchPaletteModalProps {
 
 export const SearchPaletteModal: React.FC<SearchPaletteModalProps> = ({
   isOpen,
+  onOpen,
   onClose,
   calendars,
   onSelectEvent
@@ -71,13 +72,14 @@ export const SearchPaletteModal: React.FC<SearchPaletteModalProps> = ({
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [isLoading, setIsLoading] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
-  const { ref: dialogRef, onKeyDown: onDialogKeyDown } = useDialogFocus<HTMLDivElement>(isOpen)
+  const rootRef = useRef<HTMLDivElement>(null)
 
   const calendarMap = new Map(calendars.map((c) => [c.id, c]))
 
   /** An empty search shows nothing, not what the last one found. */
   function changeQuery(next: string): void {
     setQuery(next)
+    setIsLoading(Boolean(next.trim()))
     if (!next.trim()) setResults([])
   }
 
@@ -91,10 +93,18 @@ export const SearchPaletteModal: React.FC<SearchPaletteModalProps> = ({
   }
 
   useEffect(() => {
-    if (!isOpen) return
-    const timer = setTimeout(() => inputRef.current?.focus(), 50)
-    return () => clearTimeout(timer)
+    if (isOpen) inputRef.current?.focus()
+    else inputRef.current?.blur()
   }, [isOpen])
+
+  useEffect(() => {
+    if (!isOpen) return
+    const closeOutside = (event: PointerEvent): void => {
+      if (!rootRef.current?.contains(event.target as Node)) onClose()
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    return () => document.removeEventListener('pointerdown', closeOutside)
+  }, [isOpen, onClose])
 
   // Real-time search query
   useEffect(() => {
@@ -105,8 +115,10 @@ export const SearchPaletteModal: React.FC<SearchPaletteModalProps> = ({
     // newer one.
     let stale = false
     const timer = setTimeout(async () => {
-      if (!window.imokecal?.events?.search) return
-      setIsLoading(true)
+      if (!window.imokecal?.events?.search) {
+        setIsLoading(false)
+        return
+      }
       try {
         const res = await window.imokecal.events.search(trimmed, 30)
         if (stale) return
@@ -127,10 +139,10 @@ export const SearchPaletteModal: React.FC<SearchPaletteModalProps> = ({
 
   // Keyboard navigation
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'ArrowDown') {
+    if (e.key === 'ArrowDown' && results.length > 0) {
       e.preventDefault()
       setSelectedIndex((prev) => (prev < results.length - 1 ? prev + 1 : 0))
-    } else if (e.key === 'ArrowUp') {
+    } else if (e.key === 'ArrowUp' && results.length > 0) {
       e.preventDefault()
       setSelectedIndex((prev) => (prev > 0 ? prev - 1 : results.length - 1))
     } else if (e.key === 'Enter') {
@@ -138,7 +150,9 @@ export const SearchPaletteModal: React.FC<SearchPaletteModalProps> = ({
       if (results[selectedIndex]) {
         handleSelect(results[selectedIndex])
       }
-    } else if (e.key === 'Escape') {
+    } else if (e.key === 'Escape' && isOpen) {
+      e.preventDefault()
+      e.stopPropagation()
       onClose()
     }
   }
@@ -148,48 +162,34 @@ export const SearchPaletteModal: React.FC<SearchPaletteModalProps> = ({
     onClose()
   }
 
-  if (!isOpen) return null
-
   return (
-    <div
-      className="gc-overlay items-start pt-20 select-none"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose()
-      }}
-    >
-      <div
-        ref={dialogRef}
-        className="gc-dialog w-full max-w-2xl max-h-[80vh]"
-        role="dialog"
-        aria-modal="true"
-        aria-label={t('search.placeholder')}
-        tabIndex={-1}
-        onKeyDown={onDialogKeyDown}
-      >
-        {/* Search Header Input */}
-        <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center gap-3 bg-slate-50 dark:bg-slate-950/60">
-          <Search className="h-5 w-5 text-slate-400 shrink-0" />
-          <input
-            ref={inputRef}
-            type="text"
-            value={query}
-            onChange={(e) => changeQuery(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder={t('search.placeholder')}
-            className="w-full bg-transparent border-none text-slate-800 dark:text-slate-100 text-sm placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-hidden"
-          />
-          {query && (
-            <button
-              onClick={() => changeQuery('')}
-              className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-md cursor-pointer"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
-        </div>
+    <div ref={rootRef} className="relative w-full min-w-0" onBlur={(event) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) onClose()
+    }}>
+      <div className="flex h-8 w-full items-center gap-2 rounded-md border border-hairline bg-sidebar px-2.5 focus-within:border-accent">
+        <Search className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+        <input
+          ref={inputRef}
+          type="search"
+          value={query}
+          onFocus={onOpen}
+          onChange={(e) => changeQuery(e.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder={t('search.placeholder')}
+          aria-label={t('actions.search')}
+          className="w-full min-w-0 bg-transparent text-sm text-primary outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
+        />
+        {query && (
+          <button type="button" aria-label={t('ui.clear')} onMouseDown={(event) => event.preventDefault()}
+            onClick={() => { changeQuery(''); inputRef.current?.focus() }}
+            className="shrink-0 cursor-pointer rounded p-0.5 text-muted hover:text-primary">
+            <X className="h-3.5 w-3.5" />
+          </button>
+        )}
+      </div>
 
-        {/* Results List */}
-        <div className="flex-1 overflow-y-auto p-2 space-y-1">
+      {isOpen && query.trim() && (
+        <div aria-label={t('actions.search')} className="absolute top-full left-1/2 z-50 mt-1.5 max-h-[65vh] w-md max-w-[90vw] -translate-x-1/2 space-y-1 overflow-y-auto rounded-lg border border-hairline bg-dialog p-2 shadow-xl">
           {/* The last results stay up while the next search runs: hiding them
               behind this made the list flicker on every keystroke. */}
           {isLoading && results.length === 0 && (
@@ -210,6 +210,7 @@ export const SearchPaletteModal: React.FC<SearchPaletteModalProps> = ({
             return (
               <div
                 key={evt.id}
+                onMouseDown={(event) => event.preventDefault()}
                 onClick={() => handleSelect(evt)}
                 onMouseEnter={() => setSelectedIndex(idx)}
                 className={`p-3 rounded-xl cursor-pointer transition-all flex items-start justify-between gap-3 ${
@@ -269,7 +270,7 @@ export const SearchPaletteModal: React.FC<SearchPaletteModalProps> = ({
             )
           })}
         </div>
-      </div>
+      )}
     </div>
   )
 }

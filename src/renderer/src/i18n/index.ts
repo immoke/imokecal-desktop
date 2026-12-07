@@ -55,6 +55,7 @@ export const resources = {
         createList: 'New category', editList: 'Edit category', deleteList: 'Delete category',
         createTask: 'New task', taskTitle: 'Task name', taskCategory: 'Category', taskDueDate: 'Due date (optional)', saveTask: 'Save task',
         titlePlaceholder: 'Enter a title', taskDueTime: 'Due time (optional)', taskDescription: 'Task description', descriptionPlaceholder: 'Add a description',
+        allDay: 'All day', allDayReminderTime: 'All-day task reminder time', requiredDueTime: 'Due time (required)',
         atDue: 'When due', removeReminder: 'Remove reminder {{number}}', reminderNeedsDue: 'Choose a due date to add reminders',
         taskOptions: 'Task options for {{name}}', editTask: 'Edit', deleteTask: 'Delete task',
         deleteTaskConfirm: 'Delete the task “{{name}}” from the Synology server?',
@@ -351,11 +352,22 @@ export const resources = {
         repeatWeekday: 'Weekday',
         repeatYearly: 'Yearly',
         repeatLunar: 'Yearly (Chinese lunar calendar)',
-        repeatCustom: 'Custom (RRULE)',
+        repeatCustom: 'Custom…',
+        customRepeat: {
+          title: 'Custom recurrence', period: 'Repeat interval', interval: 'Interval', unit: 'Unit',
+          units: { DAILY_one: 'day', DAILY_other: 'days', WEEKLY_one: 'week', WEEKLY_other: 'weeks',
+            MONTHLY_one: 'month', MONTHLY_other: 'months', YEARLY_one: 'year', YEARLY_other: 'years' },
+          weekdays: 'Repeat on', monthPattern: 'Monthly pattern', monthDay: 'Day of the month', monthWeekday: 'Weekday of the month',
+          dayNumber: 'Day number', weekNumber: 'Week of the month', count: 'Number of occurrences', until: 'Last date',
+          ordinal: { '1': 'first', '2': 'second', '3': 'third', '4': 'fourth', '5': 'fifth' },
+          every_one: 'Every {{unit}}', every_other: 'Every {{count}} {{unit}}',
+          onWeekdays: 'on {{days}}', onMonthDay: 'on day {{day}}', onMonthWeekday: 'on the {{ordinal}} {{weekday}}',
+          endsCount_one: 'for {{count}} occurrence', endsCount_other: 'for {{count}} occurrences', endsDate: 'through {{date}}',
+          complex: 'Applying these options will replace the existing advanced recurrence.', apply: 'Apply'
+        },
         editSeries: 'Edit series',
         seriesOccurrence: 'This event is part of a recurring series.',
         seriesUnavailable: 'Could not open the recurring series',
-        customRrulePlaceholder: 'RFC 5545 RRULE (e.g. FREQ=WEEKLY;BYDAY=MO,WE,FR;COUNT=10)',
         repeatEvery: 'Every',
         repeatUnitDaily: 'day(s)',
         repeatUnitWeekly: 'week(s)',
@@ -406,8 +418,9 @@ export const resources = {
         copyWholeSeries: 'Copy the whole series'
       },
       holidays: {
-        title: 'Holiday calendars',
+        title: 'Built-in calendars',
         china: 'China Calendar (online)',
+        chinaOil: 'China Oil Price Adjustment Calendar',
         international: 'International holidays',
         enable: '+ Enable',
         changeFailed: 'Could not update this calendar subscription. Try again.'
@@ -526,7 +539,7 @@ export const resources = {
           icloud: { title: 'iCloud' },
           caldav: { title: 'CalDAV' },
           subscription: { title: 'Subscribe by link' },
-          holidays: { title: 'Public holidays' },
+          holidays: { title: 'Built-in calendars' },
           local: {
             title: 'On this computer',
             action: 'New calendar'

@@ -1,7 +1,7 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DateTime } from 'luxon'
-import { ChevronLeft, ChevronRight, Plus, Search, Settings } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Plus, Settings } from 'lucide-react'
 import type { CalendarViewType } from '@shared/visible-range'
 import type { Calendar, CalendarAccount } from '@shared/event-model'
 import { SyncButtons } from './SyncButtons'
@@ -23,7 +23,7 @@ interface AppHeaderProps {
   onSync: (sourceId?: string) => void
   onNewEvent: () => void
   onChangeView: (view: CalendarViewType) => void
-  onSearch: () => void
+  search: React.ReactNode
   conflictCount?: number
 }
 
@@ -46,11 +46,10 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   onSync,
   onNewEvent,
   onChangeView,
-  onSearch,
+  search,
   conflictCount
 }) => {
   const { t } = useTranslation()
-  const isYearView = currentView === 'year'
 
   return (
     <header className="relative z-20 flex h-12 shrink-0 items-center justify-between gap-2 border-b border-hairline bg-surface px-3 select-none">
@@ -63,18 +62,14 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             <ChevronRight className="h-5 w-5" />
           </button>
         </div>
-        {title && !isYearView && (
+        {title && (
           <h1 className="truncate py-0.5 text-[28px] font-normal leading-snug tracking-tight text-primary">
             {currentView === 'month' ? <MonthYearPicker date={anchorDate} onChange={onSelectDate} /> : title}
           </h1>
         )}
       </div>
 
-      {title && isYearView && (
-        <h1 className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[28px] font-normal leading-snug tracking-tight text-primary">
-          {title}
-        </h1>
-      )}
+      <div className="mx-auto flex min-w-0 max-w-lg flex-1 px-1 sm:px-3">{search}</div>
 
       <div className="flex shrink-0 items-center gap-1">
         <SyncButtons calendars={calendars} accounts={accounts} syncing={syncing} onSync={onSync} taskServers={taskServers} />
@@ -87,16 +82,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           <Plus className="h-4 w-4" />
           <span>{t('actions.newEvent')}</span>
         </button>
-        <button
-          type="button"
-          className="gc-icon-btn"
-          onClick={onSearch}
-          title={`${t('actions.search')} (Ctrl+K)`}
-          aria-label={t('actions.search')}
-        >
-          <Search className="h-4 w-4" />
-        </button>
-
         <ViewSwitcher currentView={currentView} onChange={onChangeView} />
         <button
           type="button"

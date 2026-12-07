@@ -6,6 +6,7 @@ out/
 dist/
 .update-signing/
 site/updates/latest.json
+site/updates/latest-zip.json
 site/updates/[0-9]*/
 *.tsbuildinfo
 

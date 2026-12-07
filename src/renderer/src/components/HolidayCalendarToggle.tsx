@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Check, Loader2 } from 'lucide-react'
 import type { Calendar } from '@shared/event-model'
-import { CHINA_CALENDAR_URL, type HolidayCalendarOption } from '@shared/holiday-calendars'
+import { getBuiltinCalendarFeed, type HolidayCalendarOption } from '@shared/holiday-calendars'
 
 const OPTIONS = [
   { type: 'china', icon: '🇨🇳' },
+  { type: 'chinaOil', icon: '⛽' },
   { type: 'international', icon: '🌐' }
 ] as const
 
@@ -37,9 +38,10 @@ export default function HolidayCalendarToggle({ calendars, onCalendarsChanged }:
   return (
     <div className="space-y-1 select-none">
       {OPTIONS.map(({ type, icon }) => {
-        const subscribed = calendars.some((calendar) => type === 'china'
-          ? calendar.subscriptionUrl === CHINA_CALENDAR_URL
-          : calendar.holidayType === type)
+        const feed = getBuiltinCalendarFeed(type)
+        const subscribed = calendars.some((calendar) =>
+          feed ? calendar.subscriptionUrl === feed.url : calendar.holidayType === type
+        )
         return (
           <button key={type} type="button" aria-label={t(`holidays.${type}`)} aria-pressed={subscribed}
             disabled={Boolean(loadingType)} onClick={() => void handleToggle(type, subscribed)}

@@ -12,7 +12,7 @@ import { getMainLocale, mt } from './i18n-main'
 import { log } from './log'
 import { getPortableFolder } from './portable-folder'
 import {
-  applyUpdateDelta, isNewerUpdateVersion, selectUpdatePackage, UPDATE_MAX_ARCHIVE_BYTES,
+  applyUpdateDelta, isNewerUpdateVersion, selectUpdatePackage, unpackPortableUpdateZip, UPDATE_MAX_ARCHIVE_BYTES,
   UPDATE_MAX_MANIFEST_BYTES, verifyPortableManifest, verifyUpdateBytes, type PortableUpdatePackage
 } from './portable-update-format'
 import { appUserAgent, releaseVersion } from './release-version'
@@ -21,7 +21,7 @@ import publicKey from './update-public-key.json'
 import { checkPublishedRelease, RELEASES_PAGE } from './updater'
 
 const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000
-const MANIFEST_URL = UPDATE_DIRECTORY + 'latest.json'
+const UPDATE_MANIFEST_FILES = ['latest-zip.json', 'latest.json']
 const decompress = promisify(gunzip)
 const UPDATE_LOCK = '.imokecal-update.lock'
 const UPDATE_HELPER = 'imokecal-update.exe'
@@ -52,13 +52,20 @@ async function fileHash(file: string): Promise<string> {
 const updateHeaders = () => ({ 'User-Agent': appUserAgent() })
 
 async function fetchManifest(): Promise<{ envelope: string; data: ReturnType<typeof verifyPortableManifest> } | undefined> {
-  const response = await fetchWithTimeout(MANIFEST_URL, {
-    redirect: 'error', headers: { ...updateHeaders(), 'Cache-Control': 'no-cache' }
-  }, 12_000)
-  if (response.status === 404) return undefined
-  if (!response.ok) throw new Error(`Update site HTTP ${response.status}`)
-  const envelope = await readTextWithin(response, MANIFEST_URL, UPDATE_MAX_MANIFEST_BYTES, 12_000)
-  return { envelope, data: verifyPortableManifest(envelope, publicKey) }
+  for (const name of UPDATE_MANIFEST_FILES) {
+    const url = UPDATE_DIRECTORY + name
+    const response = await fetchWithTimeout(url, {
+      redirect: 'error', headers: { ...updateHeaders(), 'Cache-Control': 'no-cache' }
+    }, 12_000)
+    if (response.status === 404) {
+      await response.body?.cancel().catch(() => {})
+      continue
+    }
+    if (!response.ok) throw new Error(`Update site HTTP ${response.status}`)
+    const envelope = await readTextWithin(response, url, UPDATE_MAX_MANIFEST_BYTES, 12_000)
+    return { envelope, data: verifyPortableManifest(envelope, publicKey) }
+  }
+  return undefined
 }
 
 function message(options: Electron.MessageBoxOptions): Promise<Electron.MessageBoxReturnValue> {
@@ -91,15 +98,16 @@ async function installPortableUpdate(
   const compressed = Buffer.from(await readBytesWithin(response, url, selected.bytes, 180_000))
   verifyUpdateBytes(compressed, selected)
   const targetDigest = latest.data.target
-  const bytes = await decompress(compressed, {
-    maxOutputLength: selected.format === 'asar-gzip' ? targetDigest.bytes : UPDATE_MAX_ARCHIVE_BYTES + 4 * 1024 * 1024
-  })
-  let archive: Buffer = bytes
+  let archive = selected.format === 'asar-zip'
+    ? unpackPortableUpdateZip(compressed, targetDigest)
+    : await decompress(compressed, {
+      maxOutputLength: selected.format === 'asar-gzip' ? targetDigest.bytes : UPDATE_MAX_ARCHIVE_BYTES + 4 * 1024 * 1024
+    })
   if (selected.format === 'git-delta-gzip') {
     if ((await stat(currentAsar)).size > UPDATE_MAX_ARCHIVE_BYTES) throw new Error('Installed archive exceeds the delta limit')
-    archive = applyUpdateDelta(await readFile(currentAsar), bytes, targetDigest.bytes)
+    archive = applyUpdateDelta(await readFile(currentAsar), archive, targetDigest.bytes)
   }
-  verifyUpdateBytes(archive, targetDigest)
+  if (selected.format !== 'asar-zip') verifyUpdateBytes(archive, targetDigest)
 
   const stage = await mkdtemp(join(process.resourcesPath, '.imokecal-update-'))
   try {

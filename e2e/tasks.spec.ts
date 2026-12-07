@@ -484,26 +484,28 @@ test('opens the Windows tray agenda, completes a task and syncs without opening 
       await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].close())
       await expect.poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)).toBe(0)
 
-      async function emitTray(type: 'click' | 'double-click' | 'right-click', panelLosesFocus = false) {
-        await app.evaluate(({ BrowserWindow }, { type, panelLosesFocus }) => {
+      type TrayGesture = 'click' | 'double-click' | 'right-click'
+      async function emitTray(types: TrayGesture[], panelLosesFocus = false) {
+        return app.evaluate(({ BrowserWindow }, { types, panelLosesFocus }) => {
           const tray = (globalThis as typeof globalThis & { imokecalTestTray: import('electron').Tray }).imokecalTestTray
           if (panelLosesFocus) BrowserWindow.getAllWindows()[0].emit('blur')
-          tray.emit(type, {}, { x: 120, y: 650, width: 16, height: 16 })
-        }, { type, panelLosesFocus })
+          return types.map((type) => {
+            tray.emit(type, {}, { x: 120, y: 650, width: 16, height: 16 })
+            return BrowserWindow.getAllWindows().length
+          })
+        }, { types, panelLosesFocus })
       }
 
       async function clickTray(type: 'click' | 'right-click') {
         const opened = app.waitForEvent('window')
-        await emitTray(type)
+        await emitTray([type])
         return opened
       }
 
-      for (const type of ['click', 'double-click'] as const) {
-        const opened = await clickTray('click')
-        await expect(opened.getByRole('heading', { name: '最近日程' })).toBeVisible()
-        await emitTray(type, true)
-        await expect.poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)).toBe(0)
-      }
+      const opened = await clickTray('click')
+      await expect(opened.getByRole('heading', { name: '最近日程' })).toBeVisible()
+      await emitTray(['click'], true)
+      await expect.poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)).toBe(0)
 
       const agenda = await clickTray('click')
       await expect(agenda.getByRole('heading', { name: '最近日程' })).toBeVisible()
@@ -526,6 +528,34 @@ test('opens the Windows tray agenda, completes a task and syncs without opening 
       expect(await saved.text()).toContain('STATUS:COMPLETED')
       expect(taskBody).toContain('PERCENT-COMPLETE:100')
       await agenda.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })))
+      await expect.poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)).toBe(0)
+
+      const doubleClickedCalendar = app.waitForEvent('window')
+      expect(await emitTray(['click', 'double-click'])).toEqual([0, 1])
+      const main = await doubleClickedCalendar
+      await expect(main.getByRole('banner').getByRole('button', { name: '立即同步' })).toBeVisible()
+      const readMain = () => app.evaluate(({ BrowserWindow }) => {
+        const window = BrowserWindow.getAllWindows()[0]
+        return { id: window.id, visible: window.isVisible(), minimized: window.isMinimized() }
+      })
+      await expect.poll(async () => (await readMain()).visible).toBe(true)
+      const { id } = await readMain()
+      await main.evaluate(() => window.imokecal.settings.set('closeToTray', false))
+      expect(await emitTray(['click', 'double-click'])).toEqual([1, 1])
+      await expect.poll(readMain).toEqual({ id, visible: false, minimized: false })
+      expect(await emitTray(['click', 'double-click'])).toEqual([1, 1])
+      await expect.poll(readMain).toEqual({ id, visible: true, minimized: false })
+      await main.evaluate(() => window.imokecal.settings.set('closeToTray', true))
+      await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].minimize())
+      await expect.poll(async () => (await readMain()).minimized).toBe(true)
+      expect(await emitTray(['click', 'double-click'])).toEqual([1, 1])
+      await expect.poll(readMain).toEqual({ id, visible: true, minimized: false })
+      const besideMain = await clickTray('click')
+      await expect(besideMain.getByRole('heading', { name: '最近日程' })).toBeVisible()
+      expect(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)).toBe(2)
+      await besideMain.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })))
+      await expect.poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)).toBe(1)
+      await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].close())
       await expect.poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)).toBe(0)
 
       const menu = await clickTray('right-click')
@@ -902,6 +932,13 @@ test('reads an existing task and confirms complete and reopen through CalDAV', a
       await expect(dialog.getByRole('button', { name: 'Save task' })).toBeDisabled()
       await expect(dialog.getByRole('button', { name: 'Add reminder' })).toBeDisabled()
       await dialog.getByLabel('Task name').fill('Review 群晖任务')
+      const allDay = dialog.getByRole('checkbox', { name: 'All day', exact: true })
+      await expect(allDay).toBeChecked()
+      await expect(dialog.getByLabel('Due time (required)')).toHaveCount(0)
+      await allDay.uncheck()
+      await expect(dialog.getByLabel('Due time (required)')).toBeVisible()
+      await expect(dialog.getByRole('button', { name: 'Save task' })).toBeDisabled()
+      await allDay.check()
       await dialog.getByLabel('Due date (optional)').evaluate((date) => {
         const data = new DataTransfer()
         data.setData('text/plain', '2026/12/01 23:00')
@@ -909,7 +946,7 @@ test('reads an existing task and confirms complete and reopen through CalDAV', a
         date.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: data }))
       })
       await expect(dialog.getByLabel('Due date (optional)')).toHaveValue('2026-12-01')
-      const dueTime = dialog.getByLabel('Due time (optional)')
+      const dueTime = dialog.getByLabel('Due time (required)')
       await expect(dueTime).toHaveValue('23:00')
       await dueTime.focus()
       await dueTime.evaluate((input: HTMLInputElement) => input.setSelectionRange(1, 1))
@@ -938,7 +975,7 @@ test('reads an existing task and confirms complete and reopen through CalDAV', a
       dialog = page.getByRole('dialog', { name: 'New task' })
       await expect(dialog.getByLabel('Task name')).toHaveValue('Review 群晖任务')
       await expect(dialog.getByLabel('Due date (optional)')).toHaveValue('2026-12-01')
-      await expect(dialog.getByLabel('Due time (optional)')).toHaveValue('22:00')
+      await expect(dialog.getByLabel('Due time (required)')).toHaveValue('22:00')
       await expect(dialog.getByLabel('Task description')).toHaveValue('Keep the checklist\nConfirm the schedule')
       await expect(dialog.getByRole('combobox', { name: 'Reminders 1' })).toHaveValue('15')
       await expect(dialog.getByRole('combobox', { name: 'Category', exact: true })).toHaveValue(origin + custom)
@@ -965,7 +1002,7 @@ test('reads an existing task and confirms complete and reopen through CalDAV', a
       dialog = page.getByRole('dialog', { name: 'Edit', exact: true })
       await expect(dialog.getByLabel('Task name')).toHaveValue('Review 群晖任务')
       await expect(dialog.getByLabel('Due date (optional)')).toHaveValue('2026-12-01')
-      await expect(dialog.getByLabel('Due time (optional)')).toHaveValue('22:00')
+      await expect(dialog.getByLabel('Due time (required)')).toHaveValue('22:00')
       const taskCategory = dialog.getByRole('combobox', { name: 'Category', exact: true })
       await expect(taskCategory).toHaveValue(origin + custom)
       await taskCategory.selectOption({ label: 'Inbox test' })
@@ -973,7 +1010,7 @@ test('reads an existing task and confirms complete and reopen through CalDAV', a
       await expect(dialog.getByRole('combobox', { name: 'Reminders 1' })).toHaveValue('15')
       await dialog.getByLabel('Task name').fill('Edited 群晖任务')
       await dialog.getByLabel('Due date (optional)').fill('2026-12-02')
-      await dialog.getByLabel('Due time (optional)').fill('21:35')
+      await dialog.getByLabel('Due time (required)').fill('21:35')
       await dialog.getByLabel('Task description').fill('Updated notes')
       await dialog.getByRole('button', { name: 'Remove reminder 1' }).click()
       await dialog.getByRole('button', { name: 'Add reminder' }).click()

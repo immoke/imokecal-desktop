@@ -13,7 +13,16 @@ test.afterAll(async () => {
 
 test('opens on a fresh profile without errors', async () => {
   const { page, errors } = running
-  await expect(page.getByText('Calendars', { exact: true }).first()).toBeVisible()
+  const calendars = page.getByRole('button', { name: 'Calendars', exact: true })
+  const tasks = page.getByRole('button', { name: 'Tasks', exact: true })
+  await expect(page.getByRole('searchbox', { name: 'Search' })).toBeVisible()
+  await calendars.click()
+  await expect(calendars).toHaveAttribute('aria-expanded', 'false')
+  await expect(tasks).toHaveAttribute('aria-expanded', 'true')
+  await tasks.click()
+  await expect(tasks).toHaveAttribute('aria-expanded', 'false')
+  await expect(calendars).toHaveAttribute('aria-expanded', 'true')
+  await tasks.click()
   expect(errors).toEqual([])
 })
 
@@ -37,9 +46,8 @@ test('finds an event without its accents, edits it in its own zone, and recolour
     return created.id
   })
 
-  // The shortcut, not the header's Search button: the header auto-hides 150 ms
-  // after load, and clicking into it raced its slide-in and out.
   await page.keyboard.press('Control+k')
+  await expect(page.getByRole('searchbox', { name: 'Search' })).toBeFocused()
   await page.getByPlaceholder('Search (Ctrl+K)').fill('cafe')
   await page.getByText('New York café meeting').first().click()
 

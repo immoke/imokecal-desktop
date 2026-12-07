@@ -14,6 +14,7 @@ interface ListedTask {
   ics: string
   uid: string
   listReadOnly: boolean
+  cancelled: boolean
 }
 
 type TaskCopy = NonNullable<ReturnType<typeof readTaskIcs>>
@@ -59,7 +60,8 @@ function listedTask(item: CalDavItem, id: string, listId: string, listReadOnly: 
     etag: item.etag,
     ics: item.ics,
     uid: parsed.uid,
-    listReadOnly
+    listReadOnly,
+    cancelled: parsed.cancelled
   }
 }
 
@@ -137,6 +139,14 @@ export class CalDavTaskSession {
     this.snapshots.set(accountId, snapshot)
     this.collections.set(accountId, lists)
     return lists
+  }
+
+  *pendingReminders(accountId: string) {
+    for (const { task, uid, href, cancelled } of this.snapshots.get(accountId)?.values() ?? []) {
+      if (!task.dueDate || task.completed || cancelled) continue
+      const key = createHash('sha256').update(JSON.stringify([accountId, uid, href])).digest('hex')
+      yield { key, task }
+    }
   }
 
   forget(accountId: string): void {

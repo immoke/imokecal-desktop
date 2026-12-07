@@ -209,6 +209,15 @@ if (!gotTheLock) {
     mainWindow.focus()
   }
 
+  function toggleMainWindow(): void {
+    if (isQuitting) return
+    if (mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible() && !mainWindow.isMinimized()) {
+      mainWindow.hide()
+      return
+    }
+    showMainWindow()
+  }
+
   // Launching again while running opens the existing app instead of a second
   // copy - and hands over any .ics file it was asked to open.
   app.on('second-instance', (_event, argv) => {
@@ -280,7 +289,7 @@ if (!gotTheLock) {
     ipcMain.handle(IPC_CHANNELS.NETWORK.TEST_PROXY, (_event, input: unknown) => networkProxy.test(input))
     registerReminderIpcHandlers(showMainWindow)
     try {
-      setupTray(showMainWindow)
+      setupTray(showMainWindow, toggleMainWindow)
     } catch {
       // No system tray on this desktop - the app runs without one.
     }

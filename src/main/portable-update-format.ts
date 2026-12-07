@@ -1,4 +1,5 @@
 import { createHash, createPublicKey, verify, type JsonWebKey } from 'node:crypto'
+import { unzipSync } from 'fflate'
 import { PRODUCT_NAME } from '@shared/app-identity'
 
 export const UPDATE_MAX_MANIFEST_BYTES = 128 * 1024
@@ -11,7 +12,7 @@ interface Digest {
 }
 
 export type PortableUpdatePackage = Digest & (
-  { file: string; format: 'asar-gzip' } |
+  { file: string; format: 'asar-gzip' | 'asar-zip' } |
   { file: string; format: 'git-delta-gzip'; fromSha256: string }
 )
 
@@ -61,10 +62,12 @@ function parseManifest(value: unknown): PortableUpdateManifest {
   for (const entry of manifest.packages) {
     const pkg = object(entry)
     if (!pkg || !digest(pkg, UPDATE_MAX_PACKAGE_BYTES) || typeof pkg.file !== 'string' ||
-      !pkg.file.startsWith(prefix) || !/^[a-z0-9][a-z0-9._-]{0,128}\.gz$/.test(pkg.file.slice(prefix.length)) ||
-      (pkg.format !== 'asar-gzip' && !(pkg.format === 'git-delta-gzip' && sha256String(pkg.fromSha256)))) {
+      !pkg.file.startsWith(prefix) || !/^[a-z0-9][a-z0-9._-]{0,128}\.(?:gz|zip)$/.test(pkg.file.slice(prefix.length))) {
       throw new Error('Invalid update package')
     }
+    const validFormat = pkg.file.endsWith('.zip') ? pkg.format === 'asar-zip'
+      : pkg.format === 'asar-gzip' || (pkg.format === 'git-delta-gzip' && sha256String(pkg.fromSha256))
+    if (!validFormat) throw new Error('Invalid update package')
   }
   return manifest as unknown as PortableUpdateManifest
 }
@@ -87,7 +90,7 @@ export function selectUpdatePackage(
   manifest: PortableUpdateManifest, runtimeHash: string, baseHash: string
 ): PortableUpdatePackage | undefined {
   if (!manifest.runtimeSha256.includes(runtimeHash) || manifest.target.sha256 === baseHash) return undefined
-  return manifest.packages.filter((pkg) => pkg.format === 'asar-gzip' || pkg.fromSha256 === baseHash)
+  return manifest.packages.filter((pkg) => pkg.format !== 'git-delta-gzip' || pkg.fromSha256 === baseHash)
     .sort((a, b) => a.bytes - b.bytes)[0]
 }
 
@@ -95,6 +98,27 @@ export function verifyUpdateBytes(bytes: Buffer, expected: Digest): void {
   if (bytes.length !== expected.bytes || createHash('sha256').update(bytes).digest('hex') !== expected.sha256) {
     throw new Error('Update file verification failed')
   }
+}
+
+const PORTABLE_ZIP_ENTRY = 'resources/app.asar'
+
+/** Read only the one allowed program file. Nothing from the ZIP is written to disk here. */
+export function unpackPortableUpdateZip(bytes: Buffer, expected: Digest): Buffer {
+  let seen = false
+  const zip = unzipSync(bytes, {
+    filter(entry) {
+      if (seen || entry.name !== PORTABLE_ZIP_ENTRY || entry.originalSize !== expected.bytes) {
+        throw new Error('Invalid portable update ZIP entry')
+      }
+      seen = true
+      return true
+    }
+  })
+  const file = zip[PORTABLE_ZIP_ENTRY]
+  if (!file) throw new Error('Missing application archive in the update ZIP')
+  const archive = Buffer.from(file.buffer, file.byteOffset, file.byteLength)
+  verifyUpdateBytes(archive, expected)
+  return archive
 }
 
 /** Apply a Git pack delta. Both input sizes and every copy/literal range are checked. */

@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { launchApp, newProfile } from './app'
-import { CHINA_CALENDAR_URL } from '../src/shared/holiday-calendars'
+import { CHINA_CALENDAR_URL, CHINA_OIL_CALENDAR_URL } from '../src/shared/holiday-calendars'
 
 // What a new user does in the first five minutes: gets welcomed, makes an
 // event by clicking the grid, opens it, right-clicks it.
@@ -173,18 +173,23 @@ test('settings group account management and actions under their matching section
   }
 })
 
-test('China Calendar can be enabled during setup and managed under Public holidays', async () => {
+test('Chinese and oil price calendars can be enabled independently as built-in calendars', async () => {
   const running = await launchApp({ welcome: true })
   try {
     const { page, app } = running
-    await app.evaluate((_electron, url) => {
+    await app.evaluate((_electron, urls) => {
       const realFetch = globalThis.fetch
-      globalThis.fetch = (input, init) => input === url ? Promise.resolve(new Response([
-        'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//imokecal//Holiday test//EN',
-        'BEGIN:VEVENT', 'UID:china-feed-test', 'DTSTAMP:20261001T000000Z',
-        'DTSTART;VALUE=DATE:20261001', 'SUMMARY:China Calendar fixture', 'END:VEVENT', 'END:VCALENDAR', ''
-      ].join('\r\n'), { headers: { 'Content-Type': 'text/calendar' } })) : realFetch(input, init)
-    }, CHINA_CALENDAR_URL)
+      const feeds = new Map([[urls.china, 'China Calendar fixture'], [urls.oil, 'China Oil Price fixture']])
+      globalThis.fetch = (input, init) => {
+        const title = typeof input === 'string' ? feeds.get(input) : undefined
+        if (!title) return realFetch(input, init)
+        return Promise.resolve(new Response([
+          'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//imokecal//Built-in calendar test//EN',
+          'BEGIN:VEVENT', 'UID:' + title, 'DTSTAMP:20261001T000000Z',
+          'DTSTART;VALUE=DATE:20261001', 'SUMMARY:' + title, 'END:VEVENT', 'END:VCALENDAR', ''
+        ].join('\r\n'), { headers: { 'Content-Type': 'text/plain' } }))
+      }
+    }, { china: CHINA_CALENDAR_URL, oil: CHINA_OIL_CALENDAR_URL })
     await page.getByRole('button', { name: 'English', exact: true }).click()
     const welcome = page.getByRole('dialog', { name: 'Welcome to imokecal-desktop' })
     await expect(welcome).toBeVisible()
@@ -192,6 +197,10 @@ test('China Calendar can be enabled during setup and managed under Public holida
     const setupOption = welcome.getByRole('button', { name: 'China Calendar (online)', exact: true })
     await setupOption.click()
     await expect(setupOption).toHaveAttribute('aria-pressed', 'true')
+    const oilSetup = welcome.getByRole('button', { name: 'China Oil Price Adjustment Calendar', exact: true })
+    await expect(oilSetup).toHaveAttribute('aria-pressed', 'false')
+    await oilSetup.click()
+    await expect(oilSetup).toHaveAttribute('aria-pressed', 'true')
     expect(await page.evaluate(async (url) => {
       await Promise.all([window.imokecal.holidays.subscribe('china'), window.imokecal.holidays.subscribe('china')])
       return (await window.imokecal.calendars.list()).filter((calendar) => calendar.subscriptionUrl === url).length
@@ -200,17 +209,31 @@ test('China Calendar can be enabled during setup and managed under Public holida
     await welcome.getByRole('button', { name: 'Not now' }).click()
     await expect(welcome).toBeHidden()
     const sidebar = page.getByRole('region', { name: 'Calendars', exact: true })
-    const holidayGroup = sidebar.getByRole('button', { name: 'Holiday calendars', exact: true })
+    const holidayGroup = sidebar.getByRole('button', { name: 'Built-in calendars', exact: true })
     const chinaCalendar = sidebar.getByText('中国日历', { exact: true })
     await expect(chinaCalendar).toBeVisible()
+    await expect(sidebar.getByText('中国油价调整日历', { exact: true })).toBeVisible()
     await holidayGroup.click()
     await expect(chinaCalendar).toBeHidden()
     await holidayGroup.click()
     await expect(chinaCalendar).toBeVisible()
     await sidebar.getByRole('button', { name: 'New calendar', exact: true }).click()
     await page.getByRole('dialog', { name: 'New calendar' }).getByRole('button', { name: 'Add account', exact: true }).click()
-    await page.getByRole('button', { name: 'Public holidays', exact: true }).click()
+    await page.getByRole('dialog', { name: 'Add account' }).getByRole('button', { name: 'Built-in calendars', exact: true }).click()
     const manageOption = page.getByRole('button', { name: 'China Calendar (online)', exact: true })
+    const oilManage = page.getByRole('button', { name: 'China Oil Price Adjustment Calendar', exact: true })
+    await expect(oilManage).toHaveAttribute('aria-pressed', 'true')
+    await oilManage.click()
+    await expect(oilManage).toHaveAttribute('aria-pressed', 'false')
+    await expect(manageOption).toHaveAttribute('aria-pressed', 'true')
+    expect(await page.evaluate(async () => (await window.imokecal.events.search('China Oil Price fixture')).length)).toBe(0)
+    await oilManage.click()
+    await expect(oilManage).toHaveAttribute('aria-pressed', 'true')
+    expect(await page.evaluate(async (url) => {
+      const calendars = await window.imokecal.calendars.list()
+      return calendars.filter((calendar) => calendar.subscriptionUrl === url && calendar.isReadOnly).length
+    }, CHINA_OIL_CALENDAR_URL)).toBe(1)
+    expect(await page.evaluate(async () => (await window.imokecal.events.search('China Oil Price fixture')).length)).toBe(1)
     await expect(manageOption).toHaveAttribute('aria-pressed', 'true')
     await manageOption.click()
     await expect(manageOption).toHaveAttribute('aria-pressed', 'false')

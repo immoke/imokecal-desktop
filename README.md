@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.2.0.8-5865F2?style=flat-square" alt="版本 1.2.0.8">
+  <img src="https://img.shields.io/github/v/release/immoke/imokecal-desktop?style=flat-square&amp;color=5865F2" alt="GitHub release">
   <img src="https://img.shields.io/badge/Windows-10%2F11-1A73E8?style=flat-square" alt="Windows">
   <img src="https://img.shields.io/badge/Electron-44-47848F?style=flat-square" alt="Electron">
   <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square" alt="React">
@@ -48,6 +48,12 @@
 ### 在同一窗口使用多个账户
 
 Google 日历、Microsoft 365、Outlook.com 和 CalDAV 可以并行同步。CalDAV 支持 iCloud、Nextcloud、群晖、Fastmail、Radicale 等服务器，各同步引擎独立处理失败。
+
+### 测试范围与问题反馈
+
+项目主要在群晖 Synology Calendar 套件上测试，覆盖日历和任务同步。其他平台及第三方日历服务尚未在真实环境中验证。
+
+遇到问题，欢迎提交 Issue。请注明应用版本、Windows 版本、日历平台及版本，并附上复现步骤。有条件的话，也请提供可复现的脱敏测试环境。 [提交 Issue](https://github.com/immoke/imokecal-desktop/issues/new)
 
 ### 处理同步冲突
 
@@ -131,7 +137,7 @@ MICROSOFT_CLIENT_SECRET=
 
 在日历左侧的「任务」区域打开「任务服务器」，填写群晖 Calendar 的 CalDAV 地址和账号。日历账户和任务服务器可分别配置，也可复用已连接的群晖账户。
 
-在首次设置或「添加账户 → 节假日日历」中启用「中国日历（在线）」，即可订阅 ChinaCalendar。 [订阅来源](https://yangh9.github.io/ChinaCalendar/calendar.ics)
+在首次设置或「添加账户 → 内置日历」中，可以分别启用「中国日历（在线）」和「中国油价调整日历」。 [中国日历来源](https://yangh9.github.io/ChinaCalendar/calendar.ics) · [油价日历来源](https://github.com/immoke/china-oil-ics)
 
 ### 数据、备份与日志
 

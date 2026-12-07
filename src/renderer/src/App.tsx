@@ -169,7 +169,7 @@ const CalendarApp: React.FC = () => {
   const { clientXOf, lastX } = useLastPointer()
   const commands = useEventCommands({ calendars, reload, undo, dragSnapMinutes, openEditor, closeEditor, clientXOf })
   const { moveOccurrence, deleteOccurrence } = commands
-  const header = useAutoHideHeader(settings.autoHideHeader)
+  const header = useAutoHideHeader(settings.autoHideHeader && !isSearchPaletteOpen)
   const ics = useIcsIntake()
   const icsInputRef = useRef<HTMLInputElement>(null)
 
@@ -587,7 +587,19 @@ const CalendarApp: React.FC = () => {
       onSync={syncFromToolbar}
       onNewEvent={() => openEditorForDate(anchorDate)}
       onChangeView={setCurrentView}
-      onSearch={() => setIsSearchPaletteOpen(true)}
+      search={
+        <SearchPaletteModal
+          isOpen={isSearchPaletteOpen}
+          onOpen={() => setIsSearchPaletteOpen(true)}
+          onClose={() => setIsSearchPaletteOpen(false)}
+          calendars={calendars}
+          onSelectEvent={(event, targetDate) => {
+            setAnchorDate(DateTime.fromISO(targetDate))
+            // A series opens on the date shown, as a click on it in the calendar does.
+            openEditor(event.occurrence ? { occurrence: event.occurrence } : { event })
+          }}
+        />
+      }
       onOpenMenu={() => {
         setSettingsSection(null)
         setIsSettingsOpen(true)
@@ -679,8 +691,10 @@ const CalendarApp: React.FC = () => {
             onAddCalendar={(accountId) => setAccountsDialog([{ name: 'newCalendar', accountId }])}
             onDeleteCalendar={(calendar, synology) => void requestCalendarDeletion(calendar, synology)}
             onRenameCalendar={(calendar, synology) => setAccountsDialog([{ name: 'renameCalendar', calendarId: calendar.id, synology }])}
-            afterCalendars={
+            afterCalendars={(collapsed, onToggleSection) => (
               <SidebarTasks
+                collapsed={collapsed}
+                onToggleSection={onToggleSection}
                 workspace={taskWorkspace}
                 sources={taskSources}
                 canCreate={Boolean(calendarTaskServer)}
@@ -693,7 +707,7 @@ const CalendarApp: React.FC = () => {
                 onCreate={() => newCalendarTask()}
                 onOpenServers={() => setShowTaskServers(true)}
               />
-            }
+            )}
           />
         )}
 
@@ -786,17 +800,6 @@ const CalendarApp: React.FC = () => {
             setCalendarTaskEditor(null)
           }} />
       )}
-
-      <SearchPaletteModal
-        isOpen={isSearchPaletteOpen}
-        onClose={() => setIsSearchPaletteOpen(false)}
-        calendars={calendars}
-        onSelectEvent={(event, targetDate) => {
-          setAnchorDate(DateTime.fromISO(targetDate))
-          // A series opens on the date shown, as a click on it in the calendar does.
-          openEditor(event.occurrence ? { occurrence: event.occurrence } : { event })
-        }}
-      />
 
       <KeyboardShortcutsModal
         isOpen={isShortcutsModalOpen}

@@ -61,3 +61,36 @@ test('edits one quarterly occurrence by default and opens the original series on
     await running.close()
   }
 })
+
+test('builds custom recurrence from the calendar form', async () => {
+  const running = await launchApp()
+  try {
+    const { page } = running
+    await page.getByRole('button', { name: 'Create', exact: true }).click()
+    const editor = page.getByRole('dialog', { name: 'New event' })
+    await editor.getByPlaceholder('Event title…').fill('Monthly report cadence')
+    await editor.getByRole('button', { name: 'Does not repeat', exact: true }).click()
+    await page.getByRole('button', { name: 'Custom…', exact: true }).click()
+    const form = page.getByRole('dialog', { name: 'Custom recurrence' })
+    await expect(form).toBeVisible()
+    await form.getByLabel('Unit', { exact: true }).selectOption('DAILY')
+    await form.getByLabel('Interval', { exact: true }).fill('3')
+    await expect(form.getByText('Every 3 days', { exact: true })).toBeVisible()
+    await form.getByLabel('Unit', { exact: true }).selectOption('YEARLY')
+    await expect(form.getByText('Every 3 years', { exact: true })).toBeVisible()
+    await form.getByLabel('Unit', { exact: true }).selectOption('MONTHLY')
+    await form.getByRole('radio', { name: 'Weekday of the month', exact: true }).check()
+    await form.getByLabel('Week of the month', { exact: true }).selectOption('2')
+    await form.getByLabel('Weekday', { exact: true }).selectOption('TH')
+    await form.getByRole('radio', { name: 'After', exact: true }).check()
+    await form.getByLabel('Number of occurrences', { exact: true }).fill('4')
+    await form.getByRole('button', { name: 'Apply', exact: true }).click()
+    await expect(form).toBeHidden()
+    await page.keyboard.press('Control+Enter')
+    await expect(editor).toBeHidden()
+    const results = await page.evaluate(() => window.imokecal.events.search('Monthly report cadence', 5))
+    expect(results[0]?.rrule).toBe('FREQ=MONTHLY;INTERVAL=3;BYDAY=TH;BYSETPOS=2;COUNT=4')
+  } finally {
+    await running.close()
+  }
+})

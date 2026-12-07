@@ -42,6 +42,7 @@ export interface AppSettings {
   showMiniCalendar: boolean
   /** Draw tasks with a due date on the calendar grid. */
   showTasksOnCalendar: boolean
+  taskAllDayReminderTime: string
   /** The day weeks start on: 0 = Sunday, 1 = Monday, 6 = Saturday. Until it is
    *  chosen it follows the computer's region (see `defaultsForSystem`). */
   firstDayOfWeek: number
@@ -124,6 +125,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   // starts shown. Only the default moves: a user who switched it off stays off.
   showMiniCalendar: true,
   showTasksOnCalendar: true,
+  taskAllDayReminderTime: '09:00',
   firstDayOfWeek: 1, // ISO standard Monday
   timeFormat: '24h',
   dateFormat: 'dd/MM/yyyy',

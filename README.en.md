@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.2.0.8-5865F2?style=flat-square" alt="Version 1.2.0.8">
+  <img src="https://img.shields.io/github/v/release/immoke/imokecal-desktop?style=flat-square&amp;color=5865F2" alt="GitHub release">
   <img src="https://img.shields.io/badge/Windows-10%2F11-1A73E8?style=flat-square" alt="Windows">
   <img src="https://img.shields.io/badge/Electron-44-47848F?style=flat-square" alt="Electron">
   <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square" alt="React">
@@ -58,6 +58,12 @@ SQLite is the **source of truth for the UI**. With no network you can still brow
 ### 3. Three providers, one window, no favourites
 
 Google Calendar, Microsoft 365 / Outlook.com and CalDAV (iCloud, Nextcloud, Synology, Fastmail, Radicale, any other server) sync **side by side**, each engine with its own `.catch` — one broken provider cannot block or cancel the other two.
+
+### Testing and bug reports
+
+Testing focuses on calendar and task sync with Synology Calendar. Other platforms and calendar services have yet to be verified with live accounts.
+
+When reporting a bug, include the app version, Windows version, calendar service and server version, and steps to reproduce it. If possible, provide a sanitized test environment where the issue can be reproduced. [Open an issue](https://github.com/immoke/imokecal-desktop/issues/new)
 
 ### 4. Conflicts are surfaced, not silently overwritten
 
