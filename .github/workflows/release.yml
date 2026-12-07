@@ -127,7 +127,7 @@ jobs:
           test -s "$asset"
 
           notes=()
-          if [ "$IS_FORK" = true ] && [ -f "docs/releases/$version.md" ]; then
+          if [ "$PUBLISH_RELEASE" = true ] && [ -f "docs/releases/$version.md" ]; then
             notes=(--notes-file "docs/releases/$version.md")
           fi
           if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
@@ -159,7 +159,7 @@ jobs:
             gh release upload "$RELEASE_TAG" "$asset" --clobber
           fi
 
-          if [ "$IS_FORK" = true ]; then
+          if [ "$PUBLISH_RELEASE" = true ]; then
             # Republishing an older commit must leave the update channel on main's release.
             current="$(gh api "repos/$GH_REPO/contents/package.json" --jq .content | base64 --decode | jq -r '.shortVersion // .version')"
             latest=false
@@ -168,7 +168,7 @@ jobs:
           fi
         env:
           GH_REPO: ${{ github.repository }}
-          IS_FORK: ${{ github.event.repository.fork }}
+          PUBLISH_RELEASE: ${{ github.event.repository.fork || github.repository == 'immoke/imokecal-desktop' }}
           REQUIRES_SIGNED_UPGRADE: ${{ github.repository == 'immoke/imokecal-desktop' }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ needs.verify.outputs.tag }}
