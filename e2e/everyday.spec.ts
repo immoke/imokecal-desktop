@@ -246,6 +246,35 @@ test('Chinese and oil price calendars can be enabled independently as built-in c
   }
 })
 
+test('new events remember the last calendar after saving and reloading', async () => {
+  const running = await launchApp()
+  try {
+    const { page } = running
+    const calendar = await page.evaluate(() =>
+      window.imokecal.calendars.create({ name: 'Planning', color: '#3085D6' })
+    )
+    await page.reload()
+    const create = page.getByRole('button', { name: 'Create', exact: true })
+    const editor = page.getByRole('dialog', { name: 'New event' })
+    const calendarPicker = editor.locator('div.group', { has: page.getByText('Calendar', { exact: true }) })
+      .locator('button[aria-haspopup="listbox"]')
+    await create.click()
+    await calendarPicker.click()
+    await page.getByRole('button', { name: 'Planning', exact: true })
+      .and(page.locator('button:not([tabindex="-1"])')).click()
+    await editor.getByPlaceholder('Event title…').fill('Plan the next release')
+    await page.keyboard.press('Control+Enter')
+    await expect(editor).toBeHidden()
+    expect(await page.evaluate(() => window.imokecal.settings.get('lastCreatedEventCalendarId'))).toBe(calendar.id)
+
+    await page.reload()
+    await create.click()
+    await expect(calendarPicker).toHaveText('Planning')
+  } finally {
+    await running.close()
+  }
+})
+
 test('a click on the grid or an event opens the editor; right-click duplicates', async () => {
   const running = await launchApp()
   try {

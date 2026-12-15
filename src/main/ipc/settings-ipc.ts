@@ -35,6 +35,9 @@ export function registerSettingsIpcHandlers(): void {
     if (key === 'locale' && !isAppLocale(value)) throw new Error('Invalid app language')
     if (key === 'defaultView' && !isCalendarView(value)) throw new Error('Invalid value for setting defaultView')
     if (key === 'showTasksOnCalendar' && typeof value !== 'boolean') throw new Error('Invalid value for setting showTasksOnCalendar')
+    if ((key === 'lastCreatedEventCalendarId' || key === 'lastCreatedTaskCategory') && typeof value !== 'string') {
+      throw new Error('Invalid calendar or task category setting')
+    }
     if (key === 'taskAllDayReminderTime' && !isTaskReminderTime(value)) throw new Error('Invalid all-day task reminder time')
     if (key === 'defaultTimeZone' && value !== '' && (typeof value !== 'string' || !IANAZone.isValidZone(value))) {
       throw new Error('Invalid default time zone')

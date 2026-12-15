@@ -43,6 +43,7 @@ interface EventCommandDeps {
   dragSnapMinutes: number
   openEditor: (data: EventEditorInitialData) => void
   closeEditor: () => void
+  onEventCreated?: (calendarId: string) => Promise<void>
   clientXOf: (occurrenceId: string) => number | undefined
 }
 
@@ -216,6 +217,7 @@ export function useEventCommands(deps: EventCommandDeps) {
       if (payload.isNew) {
         const created = await events.create(payload.input as CreateEventInput)
         if (isCopy) pushUndo(() => events.delete(created.id))
+        await deps.onEventCreated?.(created.calendarId)
         closeEditor()
         await reload()
       } else if (payload.eventId) {

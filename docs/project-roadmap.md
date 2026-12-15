@@ -180,6 +180,15 @@ consent screen, register the Microsoft public client, optionally set up Windows 
 
 ## Open Items / Known Gaps
 
+### Next Release
+
+- [x] Remember the calendar or task category from the last successful creation and preselect
+  it for the next new item of the same type.
+- [ ] Add Matomo startup analytics to the desktop client using site ID 14. Keep calendar and
+  task content, account details, and local paths out of analytics requests.
+- [ ] Show a Windows notification at the lower right when an event or task is due. Verify
+  both types of alerts while the main window is open and while the app runs in the tray.
+
 These are non-blocking items that remain for post-0.1.0:
 
 ### Must Validate Before "Daily Driver" Gate

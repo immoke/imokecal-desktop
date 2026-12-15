@@ -60,6 +60,17 @@ import WelcomeDialog, { type WelcomeNext } from './components/WelcomeDialog'
 
 export type { CalendarViewType }
 
+function readLastTaskCategory(value: string): { serverId: string; listId: string } | undefined {
+  if (!value) return undefined
+  try {
+    const pair: unknown = JSON.parse(value)
+    if (Array.isArray(pair) && pair.length === 2 && typeof pair[0] === 'string' && typeof pair[1] === 'string') {
+      return { serverId: pair[0], listId: pair[1] }
+    }
+  } catch { /* Ignore an invalid preference. */ }
+  return undefined
+}
+
 /** The dialog's start when nothing more specific was asked for; stable so it never resets the stack. */
 const ACCOUNTS_LIST: AccountsView[] = [{ name: 'list' }]
 
@@ -139,6 +150,9 @@ const CalendarApp: React.FC = () => {
   // Held back until the settings are in: the week start decides the range.
   const data = useCalendarData(queryRange, ready)
   const { calendars, accounts, occurrences, conflicts, reload } = data
+  const lastEventCalendarId = calendars.find((calendar) =>
+    calendar.id === settings.lastCreatedEventCalendarId && !calendar.isReadOnly
+  )?.id
   const taskWorkspace = useTaskWorkspace(ready && !welcomeOpen)
   const { sources: taskServers, snapshots: taskSnapshots, selectedList, account: taskAccount } = taskWorkspace
   const taskSources = useMemo(() => selectedList && taskAccount
@@ -167,7 +181,12 @@ const CalendarApp: React.FC = () => {
   ])
   const undo = useUndoStack(reload)
   const { clientXOf, lastX } = useLastPointer()
-  const commands = useEventCommands({ calendars, reload, undo, dragSnapMinutes, openEditor, closeEditor, clientXOf })
+  const commands = useEventCommands({
+    calendars, reload, undo, dragSnapMinutes, openEditor, closeEditor, clientXOf,
+    onEventCreated: async (calendarId) => {
+      await setSetting('lastCreatedEventCalendarId', calendarId, { quiet: true })
+    }
+  })
   const { moveOccurrence, deleteOccurrence } = commands
   const header = useAutoHideHeader(settings.autoHideHeader && !isSearchPaletteOpen)
   const ics = useIcsIntake()
@@ -240,10 +259,11 @@ const CalendarApp: React.FC = () => {
       openEditor({
         initialStart: date.set({ hour: 9, minute: 0, second: 0 }),
         initialUsesWallTime: true,
+        initialCalendarId: lastEventCalendarId,
         initialClientX: clientX
       })
     },
-    [wasJustDragging, openEditor]
+    [wasJustDragging, openEditor, lastEventCalendarId]
   )
 
   /** A click or drag on an empty slot of the hour grid or the all-day lane.
@@ -251,9 +271,10 @@ const CalendarApp: React.FC = () => {
   const openEditorForSlot = useCallback(
     (start: DateTime, end: DateTime, allDay?: boolean, clientX?: number) => {
       if (wasJustDragging()) return
-      openEditor({ initialStart: start, initialEnd: end, initialAllDay: allDay, initialClientX: clientX })
+      openEditor({ initialStart: start, initialEnd: end, initialAllDay: allDay,
+        initialCalendarId: lastEventCalendarId, initialClientX: clientX })
     },
-    [wasJustDragging, openEditor]
+    [wasJustDragging, openEditor, lastEventCalendarId]
   )
 
   const handleSelectOccurrence = useCallback(
@@ -300,8 +321,13 @@ const CalendarApp: React.FC = () => {
 
   function newCalendarTask(day?: DateTime) {
     if (!calendarTaskServer) return
-    setCalendarTaskEditor({ mode: 'create', serverId: calendarTaskServer.id, dueDate: day?.toISODate() ?? '',
-      listId: calendarTaskServer.id === taskAccount?.id ? selectedList?.id : undefined })
+    const saved = readLastTaskCategory(settings.lastCreatedTaskCategory)
+    const remembered = saved && taskServers.some((server) => server.id === saved.serverId) &&
+      taskSnapshots[saved.serverId]?.lists.some((list) => list.id === saved.listId && list.canEdit) ? saved : undefined
+    const target = taskAccount && selectedList?.canEdit
+      ? { serverId: taskAccount.id, listId: selectedList.id }
+      : remembered ?? { serverId: calendarTaskServer.id }
+    setCalendarTaskEditor({ mode: 'create', ...target, dueDate: day?.toISODate() ?? '' })
   }
 
   async function toggleTask(task: CalDavTask, serverId: string) {
@@ -771,7 +797,8 @@ const CalendarApp: React.FC = () => {
           defaultDueDate={calendarTaskEditor.dueDate} defaultListId={calendarTaskEditorList.id}
           onClose={() => setCalendarTaskEditor(null)}
           onSave={async (details) => {
-            await taskWorkspace.createTask(details, calendarTaskEditor.serverId)
+            const created = await taskWorkspace.createTask(details, calendarTaskEditor.serverId)
+            await setSetting('lastCreatedTaskCategory', JSON.stringify([calendarTaskEditor.serverId, created.listId]), { quiet: true })
             setTaskTab('pending')
             if (selectedList && taskAccount?.id === calendarTaskEditor.serverId && selectedList.id !== details.listId) {
               taskWorkspace.selectList(details.listId)
